@@ -240,6 +240,12 @@ client; the storefront has no password, identity store or account linking of its
   `customerAccount.handleAuthStatus()` (redirect to login when signed out); the `account` layout
   and order routes go straight to `customerAccount.query()` with the session's token. The `api.*`
   profile and rating endpoints check `isLoggedIn()` and answer 401 instead.
+- The `account.profile` name form requires both first and last name.
+  `validateCustomerName()` (`app/lib/profile/customer-name.ts`) trims them and returns a
+  `required` code per blank or missing field; the action then answers 400 with
+  `fieldErrors` and does not call Shopify. The inputs are `required` in the browser too,
+  but the server check is what counts (it also covers names made only of spaces).
+  A customer created through Google sign-in has no name until they fill in both.
 - **Sign-in methods are configured in the Shopify admin, not in code.** Sign in with Google
   (US-078) is Shopify Customer Accounts' social sign-in: Settings → Customer accounts →
   Authentication → Google. An authorized administrator creates a Google Cloud OAuth client
