@@ -1,6 +1,7 @@
 import {Icon} from '~/components/shared/Icon';
 import {useFittingRoom} from '~/lib/fitting-room';
 import {useTranslation} from '~/lib/i18n';
+import {loginUrl} from '~/lib/redirect';
 import {ProductActionButton} from './ProductActionButton';
 
 export function FittingRoomButton({
@@ -34,7 +35,9 @@ export function FittingRoomButton({
       }
       onClick={() => {
         if (!isLoggedIn) {
-          window.location.assign('/account/login');
+          window.location.assign(
+            loginUrl(`${window.location.pathname}${window.location.search}`),
+          );
           return;
         }
 

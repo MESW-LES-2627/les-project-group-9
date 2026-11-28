@@ -18,6 +18,7 @@ npx playwright install chromium
 | `tests/unit` | Unit tests for `app/lib` and API routes | Vitest (node) |
 | `tests/components/<group>` | Component tests, grouped like `app/components/<group>` (the fitting-room and `Favorites` tests currently sit at the top of `tests/components`) | Vitest + React Testing Library (jsdom) |
 | `tests/e2e` | End-to-end tests of the shopper flows | Playwright (Chromium) |
+| `tests/staging` | Opt-in checks against the real staging store and storefront; never in CI | Vitest (`*.staging.ts`), Playwright (`*.staging.spec.ts`) |
 
 ## Unit and component tests
 
@@ -105,7 +106,8 @@ npx playwright test --ui                     # step through tests in a browser
 | `customization.spec.ts` | A product with an engraving limit shows the engraving row and live preview. A valid engraving is added to the bag and shown on the cart line; over-limit and disallowed-character engravings show a message and disable Add to bag. Skips when no product in the store has an engraving option (mock.shop has none) |
 | `cart.spec.ts` | Empty cart; adding a product updates the cart count; change a line's quantity and remove it |
 | `search.spec.ts` | Empty search; no results; searching from the search page and from the header |
-| `favorites.spec.ts` | Logged-out shoppers are sent to log in from the favorites page, product page and product cards |
+| `favorites.spec.ts` | Logged-out shoppers are sent to log in from the favorites page, product page and product cards, with `return_to` set to the page they came from (US-078) |
+| `login-redirect.spec.ts` | US-078: `/account/login` with a cross-site `Referer` or an external `return_to` redirects to itself with `return_to=/account` before anything reaches Shopify |
 | `fitting-room.spec.ts` | With `/api/profile` mocked as a logged-in shopper: a piece without a model is listed, its checkbox is disabled and marked No 3D; two try-on variants selected together open one look, and the desktop QR link carries both variant ids. With a phone user agent, the same look opens the camera dialog and falls back to the photo upload when permission is denied. The look tests skip when the active catalog has fewer than two distinct try-on variants. |
 | `try-on.spec.ts` | On the CI catalog, products without a transparent overlay have no Try on button. On a store with a supported piece: the desktop QR dialog, the `?tryOn=1` deep link (parameter cleared) and, with a phone user agent, the camera dialog falling back to the photo upload when permission is denied. The gate test runs only when `PUBLIC_STORE_DOMAIN=mock.shop` is set in the Playwright process environment (not via `.env`; currently skipped in CI); the flow tests scan up to 20 products and skip when none is try-on capable. |
 | `preferences.spec.ts` | Allergen and ring-size deletion (US-068): a deleted allergen stops triggering the warning and a deleted ring size stops being shown |
@@ -120,7 +122,24 @@ npx playwright test --ui                     # step through tests in a browser
 | `product-reviews.spec.ts` | US-060: a product page has a "Reviews" region that finishes loading and shows a known state (on mock.shop: not available) or a summary; when the invitation shows, its link goes to `/account/orders`. No product names or prices |
 | `localized-flows.spec.ts` | In fresh `pt-PT` and `fr-FR` browsers: home (title, announcement, hero link), collection (sort and "pieces loaded" label), product page (add to bag or sold out, description accordion), empty bag, search, logged-out favorites, 404 page. Interface text only; catalog content is not asserted |
 
-Customer account routes (`/account/*`) are not covered, because they need Shopify Customer Account OAuth.
+Customer account routes (`/account/*`) are not covered, because they need Shopify Customer Account OAuth. Only the storefront's own `return_to` check on `/account/login` runs here (`login-redirect.spec.ts`).
+
+### Sign in with Google (US-078): what each layer proves
+
+| Layer | Where | What it proves |
+| --- | --- | --- |
+| Unit | `redirect.test.ts` | `resolveLoginReturnTo`: same-origin `return_to`/`redirect` kept; external, protocol-relative and auth-route targets fall back to `/account`; a same-host `Referer` is used (scheme ignored), a cross-site or malformed one is not; the result is stable. `loginUrl` encodes the return path |
+| Route integration | `account-login.test.ts` | The real `account_.login` loader with a fake `customerAccount`: a safe `return_to` starts Shopify login with the country, locale and hints; otherwise it redirects once to itself with a safe `return_to` and never calls Shopify |
+| Component | `FavoriteButton.test.tsx`, `FittingRoomButton.test.tsx`, `Favorites.test.tsx` | Logged-out buttons and links send the current page as `return_to` |
+| E2E (preview) | `favorites.spec.ts`, `login-redirect.spec.ts` | See the table above |
+| Live staging (opt-in) | `tests/staging/google-sign-in.staging.spec.ts`, `npm run test:staging:google-sign-in` (`playwright.staging.config.ts`) | On the deployed staging storefront, desktop Chrome and a Pixel 7 profile: home → Account (or the phone menu's My account) → Shopify's hosted login shows a Google option and the email field → Google's `accounts.google.com` page opens → Back returns to the hosted login (Google and email still offered) → Back returns to the store home page. Enters no credentials and signs nobody in. Never part of `npm run test:e2e` or CI. Needs `STAGING_URL` (public `https://` URL) in the shell; it sends no extra headers, so a password-protected Oxygen deployment must be made reachable another way |
+| **Not automated** | — | Completing a real Google sign-in, returning with a session, the orders of an existing customer, cancelling on Google's consent screen, and logout. Shopify and Google own these pages and the suite must not use real Google accounts; check them by hand on staging (desktop and phone) |
+
+Run the staging check (Bash; in PowerShell set `$env:STAGING_URL` first):
+
+```bash
+STAGING_URL=https://<staging-storefront> npm run test:staging:google-sign-in
+```
 
 ### Order ratings (US-058): what each layer proves
 

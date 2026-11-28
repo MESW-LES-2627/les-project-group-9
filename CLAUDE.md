@@ -27,6 +27,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 | `npm run test:e2e` | Playwright, desktop Chromium, against `npm run preview` |
 | `npm run codegen` | Regenerate GraphQL and route types |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store (never in CI; writes only with `RATINGS_STAGING_CONFIRM_WRITES`) |
+| `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of Google sign-in on the staging storefront (needs `STAGING_URL`; never in CI; enters no credentials) |
 
 ## Verification before every commit
 

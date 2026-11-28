@@ -31,7 +31,12 @@ beforeEach(() => {
 
   Object.defineProperty(window, 'location', {
     configurable: true,
-    value: {...window.location, assign: mocks.assign},
+    value: {
+      ...window.location,
+      pathname: '/products/ring',
+      search: '?Color=Gold',
+      assign: mocks.assign,
+    },
   });
 });
 
@@ -66,7 +71,7 @@ describe('FavoriteButton', () => {
     expect(mocks.toggle).toHaveBeenCalledWith('product-1');
   });
 
-  it('sends a logged-out shopper to the login page', async () => {
+  it('sends a logged-out shopper to login, returning to this page', async () => {
     mocks.isLoggedIn = false;
 
     renderButton();
@@ -75,7 +80,9 @@ describe('FavoriteButton', () => {
       screen.getByRole('button', {name: 'Log in to save Ring to favorites'}),
     );
 
-    expect(mocks.assign).toHaveBeenCalledWith('/account/login');
+    expect(mocks.assign).toHaveBeenCalledWith(
+      '/account/login?return_to=%2Fproducts%2Fring%3FColor%3DGold',
+    );
     expect(mocks.toggle).not.toHaveBeenCalled();
   });
 });

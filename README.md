@@ -67,8 +67,10 @@ steps 1–2 of
 
 **Sign-in** uses Shopify Customer Accounts: `/account/login` redirects to Shopify's hosted
 login and `/account/authorize` completes it; the storefront keeps no passwords or identity
-store of its own. Sign in with Google (US-078) is planned, not implemented; it is meant to
-reuse Shopify Customer Accounts' social sign-in, configured in the Shopify admin. See
+store of its own. Sign in with Google (US-078) is Shopify Customer Accounts' social sign-in,
+enabled in the Shopify admin with a Google Cloud OAuth client; its credentials stay in
+Shopify, never in this repository. After login the shopper returns to a validated
+same-origin `return_to`. See
 [docs/architecture.md → Customer authentication](docs/architecture.md#customer-authentication).
 
 ## Commands
@@ -84,6 +86,7 @@ reuse Shopify Customer Accounts' social sign-in, configured in the Shopify admin
 | `npm run test:coverage` | Unit and component tests with coverage thresholds (what CI runs) |
 | `npm run test:e2e` | End-to-end tests (Playwright) |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store; never in CI (see [docs/testing.md](docs/testing.md)) |
+| `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of the Google option on the staging storefront (desktop and phone); needs `STAGING_URL`; never in CI |
 | `npm run codegen` | Regenerate GraphQL types (`*.generated.d.ts`) and route types |
 
 ## Project structure
