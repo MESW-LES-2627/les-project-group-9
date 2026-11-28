@@ -19,12 +19,15 @@ for (const viewport of [
 
     const links = discoverLinks(page);
 
-    await expect(links).toHaveText(['All pieces', 'Collections']);
+    await expect(links).toHaveText(['All pieces', 'Collections', 'Journal']);
 
     const allPieces = await links.nth(0).boundingBox();
     const collections = await links.nth(1).boundingBox();
 
+    const journal = await links.nth(2).boundingBox();
+
     expect(collections!.y).toBeGreaterThan(allPieces!.y + allPieces!.height);
+    expect(journal!.y).toBeGreaterThan(collections!.y + collections!.height);
   });
 }
 
@@ -42,6 +45,7 @@ test('the footer reaches the bottom of the window on a short page', async ({
 for (const [name, path] of [
   ['All pieces', '/collections/all'],
   ['Collections', '/collections'],
+  ['Journal', '/blogs/journal'],
 ] as const) {
   test(`Discover "${name}" opens ${path}`, async ({page}) => {
     await page.goto('/');

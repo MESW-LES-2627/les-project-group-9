@@ -1,0 +1,313 @@
+/**
+ * Allow-list HTML parsing for Shopify rich text (US-044 blog articles).
+ *
+ * The HTML is never injected as markup. It is parsed into a tree that holds only
+ * allowed elements and attributes, and React renders that tree, escaping all
+ * text. Anything else is removed: scripts, styles, frames, forms, event
+ * handlers, inline styles, classes and links with schemes other than
+ * http(s)/mailto/tel. Unknown elements are unwrapped (their text is kept).
+ *
+ * The module has no imports so that `scripts/publish-blog-drafts.ts` can load it
+ * with Node's type stripping.
+ */
+
+export type SafeElement = {
+  type: 'element';
+  tag: string;
+  attrs: Record<string, string>;
+  children: SafeNode[];
+};
+export type SafeNode = {type: 'text'; text: string} | SafeElement;
+
+/** Allowed elements and the attributes kept on each. */
+const ALLOWED: Record<string, readonly string[]> = {
+  p: [],
+  br: [],
+  hr: [],
+  h2: [],
+  h3: [],
+  h4: [],
+  h5: [],
+  h6: [],
+  ul: [],
+  ol: [],
+  li: [],
+  strong: [],
+  b: [],
+  em: [],
+  i: [],
+  u: [],
+  s: [],
+  small: [],
+  sub: [],
+  sup: [],
+  span: [],
+  blockquote: [],
+  cite: [],
+  q: [],
+  code: [],
+  pre: [],
+  figure: [],
+  figcaption: [],
+  a: ['href', 'title'],
+  img: ['src', 'alt', 'width', 'height'],
+  table: [],
+  thead: [],
+  tbody: [],
+  tr: [],
+  th: ['colspan', 'rowspan'],
+  td: ['colspan', 'rowspan'],
+};
+
+/** The page already has the article title as its only `h1`. */
+const RENAMED: Record<string, string> = {h1: 'h2'};
+
+const VOID = new Set(['br', 'hr', 'img', 'wbr', 'input', 'meta', 'link', 'source', 'area', 'base', 'col', 'embed', 'param', 'track']);
+
+/** Elements removed together with everything inside them. */
+const DROPPED = new Set(['script', 'style', 'iframe', 'object', 'embed', 'frame', 'frameset', 'template', 'noscript', 'svg', 'math', 'textarea', 'select', 'option', 'button', 'form', 'title', 'head', 'video', 'audio', 'canvas', 'dialog']);
+
+/** Elements whose content the tokenizer must skip as raw text. */
+const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title', 'xmp', 'noscript', 'iframe', 'noembed', 'noframes']);
+
+/** Containers where whitespace-only text is invalid in the DOM (hydration warnings). */
+const NO_TEXT = new Set(['table', 'thead', 'tbody', 'tr', 'ul', 'ol']);
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
+  laquo: '«', raquo: '»', hellip: '…', mdash: '—',
+  ndash: '–', middot: '·', bull: '•', copy: '©',
+  reg: '®', trade: '™', deg: '°', times: '×',
+  euro: '€', aacute: 'á', agrave: 'à', acirc: 'â',
+  atilde: 'ã', ccedil: 'ç', eacute: 'é', egrave: 'è',
+  ecirc: 'ê', iacute: 'í', oacute: 'ó', ocirc: 'ô',
+  otilde: 'õ', uacute: 'ú', ugrave: 'ù', Aacute: 'Á',
+  Eacute: 'É', Ccedil: 'Ç', Oacute: 'Ó', Uacute: 'Ú',
+};
+
+/** Decodes character references; unknown named references are kept as written. */
+export function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (match, ref: string) => {
+    if (ref.startsWith('#')) {
+      const hex = ref[1] === 'x' || ref[1] === 'X';
+      const code = Number.parseInt(ref.slice(hex ? 2 : 1), hex ? 16 : 10);
+      const valid = code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff);
+      return valid ? String.fromCodePoint(code) : '�';
+    }
+    return NAMED_ENTITIES[ref] ?? match;
+  });
+}
+
+type Token =
+  | {kind: 'text'; text: string}
+  | {kind: 'start'; tag: string; attrs: Record<string, string>; selfClosing: boolean}
+  | {kind: 'end'; tag: string};
+
+const TAG_NAME = /^[a-zA-Z][a-zA-Z0-9-]*/;
+const ATTRIBUTE = /^\s*([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/;
+
+function tokenize(html: string): Token[] {
+  const tokens: Token[] = [];
+  let text = '';
+  let i = 0;
+  const flushText = () => {
+    if (text) tokens.push({kind: 'text', text: decodeEntities(text)});
+    text = '';
+  };
+
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt === -1) {
+      text += html.slice(i);
+      break;
+    }
+    text += html.slice(i, lt);
+    i = lt;
+    const rest = html.slice(i + 1);
+
+    if (rest.startsWith('!--')) {
+      const close = html.indexOf('-->', i + 4);
+      i = close === -1 ? html.length : close + 3;
+      continue;
+    }
+    if (rest.startsWith('!') || rest.startsWith('?')) {
+      const close = html.indexOf('>', i);
+      i = close === -1 ? html.length : close + 1;
+      continue;
+    }
+    if (rest.startsWith('/')) {
+      const name = TAG_NAME.exec(rest.slice(1));
+      if (!name) {
+        text += '<';
+        i += 1;
+        continue;
+      }
+      const close = html.indexOf('>', i);
+      flushText();
+      tokens.push({kind: 'end', tag: name[0].toLowerCase()});
+      i = close === -1 ? html.length : close + 1;
+      continue;
+    }
+
+    const name = TAG_NAME.exec(rest);
+    if (!name) {
+      text += '<';
+      i += 1;
+      continue;
+    }
+    const tag = name[0].toLowerCase();
+    let cursor = i + 1 + name[0].length;
+    const attrs: Record<string, string> = {};
+    for (;;) {
+      const tail = html.slice(cursor);
+      const end = /^\s*(\/?)>/.exec(tail);
+      if (end) {
+        cursor += end[0].length;
+        flushText();
+        tokens.push({kind: 'start', tag, attrs, selfClosing: end[1] === '/'});
+        break;
+      }
+      const attribute = ATTRIBUTE.exec(tail);
+      if (!attribute || attribute[0].length === 0) {
+        // Stray "/" or an unterminated tag: skip one character, or stop at the end.
+        if (cursor >= html.length) {
+          flushText();
+          tokens.push({kind: 'start', tag, attrs, selfClosing: false});
+          break;
+        }
+        cursor += 1;
+        continue;
+      }
+      const key = attribute[1].toLowerCase();
+      if (!(key in attrs)) {
+        attrs[key] = decodeEntities(attribute[2] ?? attribute[3] ?? attribute[4] ?? '');
+      }
+      cursor += attribute[0].length;
+    }
+    i = cursor;
+
+    if (RAW_TEXT.has(tag)) {
+      const close = html.toLowerCase().indexOf(`</${tag}`, i);
+      if (close === -1) {
+        i = html.length;
+      } else {
+        const closeEnd = html.indexOf('>', close);
+        i = closeEnd === -1 ? html.length : closeEnd + 1;
+      }
+      tokens.push({kind: 'end', tag});
+    }
+  }
+  flushText();
+  return tokens;
+}
+
+const ALLOWED_SCHEMES = /^(https?|mailto|tel):/i;
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+/** Link targets: relative paths, fragments, and http(s)/mailto/tel URLs. */
+export function isSafeHref(value: string): boolean {
+  // Browsers ignore control characters and whitespace inside a scheme ("java\tscript:").
+  const compact = Array.from(value)
+    .filter((char) => {
+      const code = char.charCodeAt(0);
+      return code > 0x20 && !(code >= 0x7f && code <= 0x9f);
+    })
+    .join('');
+  if (!compact) return false;
+  return !HAS_SCHEME.test(compact) || ALLOWED_SCHEMES.test(compact);
+}
+
+/** Image sources: absolute https or protocol-relative URLs only. */
+function isSafeImageSrc(value: string): boolean {
+  return /^(https:)?\/\/[^\s/]/i.test(value.trim());
+}
+
+function sanitizeAttributes(tag: string, attrs: Record<string, string>): Record<string, string> | null {
+  const kept: Record<string, string> = {};
+  for (const name of ALLOWED[tag] ?? []) {
+    const value = attrs[name];
+    if (value === undefined) continue;
+    if (name === 'href') {
+      if (isSafeHref(value)) kept.href = value.trim();
+    } else if (name === 'src') {
+      if (isSafeImageSrc(value)) kept.src = value.trim();
+    } else if (['width', 'height', 'colspan', 'rowspan'].includes(name)) {
+      if (/^\d{1,4}$/.test(value.trim())) kept[name] = value.trim();
+    } else {
+      kept[name] = value;
+    }
+  }
+  if (tag === 'img' && !kept.src) return null;
+  if (tag === 'a' && kept.href && /^(https?:)?\/\//i.test(kept.href)) {
+    kept.rel = 'noopener noreferrer';
+  }
+  return kept;
+}
+
+type Frame = {tag: string; children: SafeNode[] | null};
+
+/** Parses HTML into a tree of allowed elements. Never throws. */
+export function parseSafeHtml(html: string | null | undefined): SafeNode[] {
+  const root: SafeNode[] = [];
+  const stack: Frame[] = [{tag: '#root', children: root}];
+
+  for (const token of tokenize(html ?? '')) {
+    const top = stack[stack.length - 1];
+    if (token.kind === 'text') {
+      if (!top.children) continue;
+      if (NO_TEXT.has(top.tag) && !token.text.trim()) continue;
+      const last = top.children[top.children.length - 1];
+      if (last?.type === 'text') last.text += token.text;
+      else top.children.push({type: 'text', text: token.text});
+      continue;
+    }
+
+    if (token.kind === 'end') {
+      const tag = RENAMED[token.tag] ?? token.tag;
+      for (let index = stack.length - 1; index > 0; index--) {
+        if (stack[index].tag === tag) {
+          stack.length = index;
+          break;
+        }
+      }
+      continue;
+    }
+
+    const tag = RENAMED[token.tag] ?? token.tag;
+    const isVoid = VOID.has(tag) || token.selfClosing;
+    if (DROPPED.has(tag)) {
+      if (!isVoid && !RAW_TEXT.has(tag)) stack.push({tag, children: null});
+      continue;
+    }
+    if (!(tag in ALLOWED)) continue;
+
+    const attrs = top.children ? sanitizeAttributes(tag, token.attrs) : null;
+    if (top.children && attrs) {
+      const element: SafeElement = {type: 'element', tag, attrs, children: []};
+      top.children.push(element);
+      if (!VOID.has(tag) && !token.selfClosing) {
+        stack.push({tag, children: element.children});
+      }
+    } else if (!isVoid) {
+      stack.push({tag, children: null});
+    }
+  }
+  return root;
+}
+
+/** Names of all elements used in an HTML fragment, lower-cased and unmodified. */
+export function listHtmlTags(html: string): string[] {
+  const tags = new Set<string>();
+  for (const token of tokenize(html)) {
+    if (token.kind === 'start') tags.add(token.tag);
+  }
+  return [...tags];
+}
+
+/** Whether any element in the fragment carries attributes. */
+export function hasHtmlAttributes(html: string): boolean {
+  return tokenize(html).some(
+    (token) => token.kind === 'start' && Object.keys(token.attrs).length > 0,
+  );
+}

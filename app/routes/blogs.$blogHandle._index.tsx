@@ -1,50 +1,38 @@
-import {Link, useLoaderData} from 'react-router';
+import {useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle._index';
-import {formatDate, translatorFromMatches, useLocale} from '~/lib/i18n';
-import {Image, getPaginationVariables} from '@shopify/hydrogen';
+import {getPaginationVariables} from '@shopify/hydrogen';
 import type {ArticleItemFragment} from 'storefrontapi.generated';
+import {ArticleCard} from '~/components/blog/ArticleCard';
 import {PaginatedResourceSection} from '~/components/shared/PaginatedResourceSection';
+import {contentMeta} from '~/lib/blog/content';
+import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
+const ARTICLES_PER_PAGE = 9;
+
 export const meta: Route.MetaFunction = ({data, matches}) => {
-  const fallback = translatorFromMatches(matches)('meta.blogs');
-  return [{title: `${data?.blog.title ?? fallback} | Jeweliette`}];
+  const t = translatorFromMatches(matches);
+  if (!data?.blog) return [{title: `${t('meta.blogs')} | Jeweliette`}];
+  return contentMeta(
+    {title: data.blog.title, seo: data.blog.seo, type: 'website'},
+    t('meta.blogsDescription'),
+  );
 };
 
-export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
-
-  return {...deferredData, ...criticalData};
-}
-
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
-async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
+/** One page of a blog's articles, newest first, in the active language. 404 when the blog does not exist. */
+export async function loader({context, request, params}: Route.LoaderArgs) {
+  if (!params.blogHandle) {
+    throw new Response('Not found', {status: 404});
+  }
   const paginationVariables = getPaginationVariables(request, {
-    pageBy: 4,
+    pageBy: ARTICLES_PER_PAGE,
   });
 
-  if (!params.blogHandle) {
-    throw new Response(`blog not found`, {status: 404});
-  }
+  const {blog} = await context.storefront.query(BLOG_QUERY, {
+    variables: {blogHandle: params.blogHandle, ...paginationVariables},
+  });
 
-  const [{blog}] = await Promise.all([
-    context.storefront.query(BLOGS_QUERY, {
-      variables: {
-        blogHandle: params.blogHandle,
-        ...paginationVariables,
-      },
-    }),
-    // Add other queries here, so that they are loaded in parallel
-  ]);
-
-  if (!blog?.articles) {
+  if (!blog) {
     throw new Response('Not found', {status: 404});
   }
 
@@ -53,77 +41,55 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   return {blog};
 }
 
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
-function loadDeferredData({context}: Route.LoaderArgs) {
-  return {};
-}
-
 export default function Blog() {
   const {blog} = useLoaderData<typeof loader>();
-  const {articles} = blog;
+  const t = useTranslation();
+  const isEmpty =
+    blog.articles.nodes.length === 0 && !blog.articles.pageInfo.hasPreviousPage;
 
   return (
-    <div className="blog">
-      <h1>{blog.title}</h1>
-      <div className="blog-grid">
-        <PaginatedResourceSection<ArticleItemFragment> connection={articles}>
+    <section className="mx-auto max-w-[1400px] px-[4vw] pb-20 pt-12">
+      <header className="mb-12 text-center">
+        <p className="text-xs uppercase tracking-[0.2em] text-primary">
+          {t('blog.eyebrow')}
+        </p>
+        <h1 className="mt-4 font-display text-[clamp(2.5rem,5vw,4rem)] leading-none">
+          {blog.title}
+        </h1>
+      </header>
+
+      {isEmpty ? (
+        <p className="py-16 text-center text-primary">{t('blog.empty')}</p>
+      ) : (
+        <PaginatedResourceSection<ArticleItemFragment>
+          ariaLabel={t('blog.articles')}
+          connection={blog.articles}
+          resourcesClassName="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {({node: article, index}) => (
-            <ArticleItem
+            <ArticleCard
               article={article}
               key={article.id}
-              loading={index < 2 ? 'eager' : 'lazy'}
+              loading={index < 3 ? 'eager' : 'lazy'}
             />
           )}
         </PaginatedResourceSection>
-      </div>
-    </div>
-  );
-}
-
-function ArticleItem({
-  article,
-  loading,
-}: {
-  article: ArticleItemFragment;
-  loading?: HTMLImageElement['loading'];
-}) {
-  const {tag} = useLocale();
-  const publishedAt = formatDate(article.publishedAt, tag);
-  return (
-    <div className="blog-article" key={article.id}>
-      <Link to={`/blogs/${article.blog.handle}/${article.handle}`}>
-        {article.image && (
-          <div className="blog-article-image">
-            <Image
-              alt={article.image.altText || article.title}
-              aspectRatio="3/2"
-              data={article.image}
-              loading={loading}
-              sizes="(min-width: 768px) 50vw, 100vw"
-            />
-          </div>
-        )}
-        <h3>{article.title}</h3>
-        <small>{publishedAt}</small>
-      </Link>
-    </div>
+      )}
+    </section>
   );
 }
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog
-const BLOGS_QUERY = `#graphql
+const BLOG_QUERY = `#graphql
   query Blog(
     $language: LanguageCode
+    $country: CountryCode
     $blogHandle: String!
     $first: Int
     $last: Int
     $startCursor: String
     $endCursor: String
-  ) @inContext(language: $language) {
+  ) @inContext(language: $language, country: $country) {
     blog(handle: $blogHandle) {
       title
       handle
@@ -135,7 +101,9 @@ const BLOGS_QUERY = `#graphql
         first: $first,
         last: $last,
         before: $startCursor,
-        after: $endCursor
+        after: $endCursor,
+        sortKey: PUBLISHED_AT,
+        reverse: true
       ) {
         nodes {
           ...ArticleItem
@@ -143,21 +111,21 @@ const BLOGS_QUERY = `#graphql
         pageInfo {
           hasPreviousPage
           hasNextPage
-          hasNextPage
           endCursor
           startCursor
         }
-
       }
     }
   }
   fragment ArticleItem on Article {
+    id
+    handle
+    title
+    excerpt
+    publishedAt
     author: authorV2 {
       name
     }
-    contentHtml
-    handle
-    id
     image {
       id
       altText
@@ -165,8 +133,6 @@ const BLOGS_QUERY = `#graphql
       width
       height
     }
-    publishedAt
-    title
     blog {
       handle
     }

@@ -1,95 +1,111 @@
-import {useLoaderData} from 'react-router';
+import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
-import {formatDate, translatorFromMatches, useLocale} from '~/lib/i18n';
 import {Image} from '@shopify/hydrogen';
+import {ArticleByline} from '~/components/blog/ArticleByline';
+import {ArticleTags} from '~/components/blog/ArticleTags';
+import {RichText} from '~/components/RichText';
+import {SafeHtml} from '~/components/shared/SafeHtml';
+import {blogPath, contentMeta} from '~/lib/blog/content';
+import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
-  const fallback = translatorFromMatches(matches)('meta.blogs');
-  return [{title: `${data?.article.title ?? fallback} | Jeweliette`}];
+  const t = translatorFromMatches(matches);
+  if (!data?.article) return [{title: `${t('meta.articleFallback')} | Jeweliette`}];
+  const {article} = data;
+  return contentMeta(
+    {
+      title: article.title,
+      seo: article.seo,
+      summary: article.excerpt,
+      image: article.image,
+      publishedAt: article.publishedAt,
+      type: 'article',
+    },
+    t('meta.blogsDescription'),
+  );
 };
 
-export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
-
-  return {...deferredData, ...criticalData};
-}
-
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
-async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
+/** A published article in the active language. 404 when the blog or the article does not exist. */
+export async function loader({context, request, params}: Route.LoaderArgs) {
   const {blogHandle, articleHandle} = params;
-
   if (!articleHandle || !blogHandle) {
     throw new Response('Not found', {status: 404});
   }
 
-  const [{blog}] = await Promise.all([
-    context.storefront.query(ARTICLE_QUERY, {
-      variables: {blogHandle, articleHandle},
-    }),
-    // Add other queries here, so that they are loaded in parallel
-  ]);
+  const {blog} = await context.storefront.query(ARTICLE_QUERY, {
+    variables: {blogHandle, articleHandle},
+  });
 
   if (!blog?.articleByHandle) {
-    throw new Response(null, {status: 404});
+    throw new Response('Not found', {status: 404});
   }
 
   redirectIfHandleIsLocalized(
     request,
-    {
-      handle: articleHandle,
-      data: blog.articleByHandle,
-    },
-    {
-      handle: blogHandle,
-      data: blog,
-    },
+    {handle: articleHandle, data: blog.articleByHandle},
+    {handle: blogHandle, data: blog},
   );
 
-  const article = blog.articleByHandle;
-
-  return {article};
-}
-
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
-function loadDeferredData({context}: Route.LoaderArgs) {
-  return {};
+  return {blog: {handle: blog.handle, title: blog.title}, article: blog.articleByHandle};
 }
 
 export default function Article() {
-  const {article} = useLoaderData<typeof loader>();
-  const {title, image, contentHtml, author} = article;
-  const {tag} = useLocale();
-
-  const publishedDate = formatDate(article.publishedAt, tag);
+  const {blog, article} = useLoaderData<typeof loader>();
+  const t = useTranslation();
 
   return (
-    <div className="article">
-      <h1>
-        {title}
-        <div>
-          <time dateTime={article.publishedAt}>{publishedDate}</time> &middot;{' '}
-          <address>{author?.name}</address>
-        </div>
-      </h1>
+    <article className="mx-auto max-w-3xl px-[5vw] pb-24 pt-12 sm:px-0">
+      <Link
+        className="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.16em] text-primary underline-offset-4 hover:underline"
+        prefetch="intent"
+        to={blogPath(blog.handle)}
+      >
+        <span aria-hidden="true" className="mr-2">
+          ←
+        </span>
+        {t('blog.backToBlog', {blog: blog.title})}
+      </Link>
 
-      {image && <Image data={image} sizes="90vw" loading="eager" />}
-      <div
-        dangerouslySetInnerHTML={{__html: contentHtml}}
-        className="article"
-      />
-    </div>
+      <header className="mt-6">
+        <h1 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] leading-tight text-ink">
+          {article.title}
+        </h1>
+        <ArticleByline
+          authorName={article.author?.name}
+          className="mt-5 text-xs uppercase tracking-[0.16em] text-primary"
+          publishedAt={article.publishedAt}
+        />
+        {article.excerpt ? (
+          <p className="mt-6 text-lg leading-8 text-primary">{article.excerpt}</p>
+        ) : null}
+      </header>
+
+      {article.image ? (
+        <figure className="mt-10 aspect-video overflow-hidden bg-secondary">
+          <Image
+            alt={article.image.altText || article.title}
+            aspectRatio="16/9"
+            className="h-full w-full object-cover"
+            data={article.image}
+            loading="eager"
+            sizes="(min-width: 768px) 768px, 100vw"
+          />
+        </figure>
+      ) : null}
+
+      <div className="mt-10">
+        <RichText>
+          <SafeHtml html={article.contentHtml} />
+        </RichText>
+      </div>
+
+      {article.tags.length > 0 ? (
+        <footer className="mt-12 border-t border-line pt-8">
+          <ArticleTags tags={article.tags} />
+        </footer>
+      ) : null}
+    </article>
   );
 }
 
@@ -103,11 +119,15 @@ const ARTICLE_QUERY = `#graphql
   ) @inContext(language: $language, country: $country) {
     blog(handle: $blogHandle) {
       handle
+      title
       articleByHandle(handle: $articleHandle) {
+        id
         handle
         title
+        excerpt
         contentHtml
         publishedAt
+        tags
         author: authorV2 {
           name
         }

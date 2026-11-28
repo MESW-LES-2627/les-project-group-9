@@ -1,80 +1,70 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs._index';
-import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {getPaginationVariables} from '@shopify/hydrogen';
-import {PaginatedResourceSection} from '~/components/shared/PaginatedResourceSection';
 import type {BlogsQuery} from 'storefrontapi.generated';
+import {PaginatedResourceSection} from '~/components/shared/PaginatedResourceSection';
+import {blogPath} from '~/lib/blog/content';
+import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
 export const meta: Route.MetaFunction = ({matches}) => {
+  const t = translatorFromMatches(matches);
   return [
-    {title: `${translatorFromMatches(matches)('meta.blogs')} | Jeweliette`},
+    {title: `${t('meta.blogs')} | Jeweliette`},
+    {name: 'description', content: t('meta.blogsDescription')},
   ];
 };
 
-export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
+/** The shop's blogs, in the active language. */
+export async function loader({context, request}: Route.LoaderArgs) {
+  const paginationVariables = getPaginationVariables(request, {pageBy: 10});
 
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
-
-  return {...deferredData, ...criticalData};
-}
-
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
-async function loadCriticalData({context, request}: Route.LoaderArgs) {
-  const paginationVariables = getPaginationVariables(request, {
-    pageBy: 10,
+  const {blogs} = await context.storefront.query(BLOGS_QUERY, {
+    variables: {...paginationVariables},
   });
 
-  const [{blogs}] = await Promise.all([
-    context.storefront.query(BLOGS_QUERY, {
-      variables: {
-        ...paginationVariables,
-      },
-    }),
-    // Add other queries here, so that they are loaded in parallel
-  ]);
-
   return {blogs};
-}
-
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
-function loadDeferredData({context}: Route.LoaderArgs) {
-  return {};
 }
 
 export default function Blogs() {
   const {blogs} = useLoaderData<typeof loader>();
   const t = useTranslation();
+  const isEmpty = blogs.nodes.length === 0 && !blogs.pageInfo.hasPreviousPage;
 
   return (
-    <div className="blogs">
-      <h1>{t('meta.blogs')}</h1>
-      <div className="blogs-grid">
-        <PaginatedResourceSection<BlogNode> connection={blogs}>
+    <section className="mx-auto max-w-[1400px] px-[4vw] pb-20 pt-12">
+      <header className="mb-12 text-center">
+        <p className="text-xs uppercase tracking-[0.2em] text-primary">
+          {t('blog.eyebrow')}
+        </p>
+        <h1 className="mt-4 font-display text-[clamp(2.5rem,5vw,4rem)] leading-none">
+          {t('meta.blogs')}
+        </h1>
+      </header>
+
+      {isEmpty ? (
+        <p className="py-16 text-center text-primary">{t('blog.blogsEmpty')}</p>
+      ) : (
+        <PaginatedResourceSection<BlogNode>
+          ariaLabel={t('meta.blogs')}
+          connection={blogs}
+          resourcesClassName="mx-auto grid max-w-3xl gap-4"
+        >
           {({node: blog}) => (
             <Link
-              className="blog"
+              className="flex min-h-11 items-center justify-between gap-4 border-b border-line py-6 font-display text-3xl text-ink"
               key={blog.handle}
               prefetch="intent"
-              to={`/blogs/${blog.handle}`}
+              to={blogPath(blog.handle)}
             >
               <h2>{blog.title}</h2>
+              <span aria-hidden="true">↗</span>
             </Link>
           )}
         </PaginatedResourceSection>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }
 
@@ -103,10 +93,6 @@ const BLOGS_QUERY = `#graphql
       nodes {
         title
         handle
-        seo {
-          title
-          description
-        }
       }
     }
   }

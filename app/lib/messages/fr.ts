@@ -47,6 +47,7 @@ export const fr: Messages = {
   // Footer
   'footer.tagline': 'Des bijoux modernes à superposer, à offrir et à garder.',
   'footer.discover': 'Découvrir',
+  'footer.journal': 'Journal',
   'footer.information': 'Informations',
   'footer.newsletterTitle': 'Nos histoires dans votre boîte mail',
   'footer.newsletterText':
@@ -592,6 +593,18 @@ export const fr: Messages = {
   'meta.pageFallback': 'Page',
   'meta.policyFallback': 'Politique',
   'meta.blogs': 'Blogs',
+  'meta.blogsDescription':
+    'Les histoires de Jeweliette sur la marque et ses pièces.',
+  'meta.articleFallback': 'Article',
+
+  // Blog (US-044)
+  'blog.eyebrow': 'Histoires et guides',
+  'blog.articles': 'Articles',
+  'blog.empty': 'Aucun article pour le moment. Revenez bientôt.',
+  'blog.blogsEmpty': 'Aucun blog pour le moment.',
+  'blog.byAuthor': 'Par {author}',
+  'blog.tags': 'Étiquettes',
+  'blog.backToBlog': 'Retour à {blog}',
 
   // Errors and content pages
   'error.label': 'Erreur {status}',
