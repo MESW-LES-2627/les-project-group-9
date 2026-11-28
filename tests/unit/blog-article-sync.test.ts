@@ -16,6 +16,7 @@ import {
   countSlotsWithoutImage,
   desiredArticle,
   imageMatchesFile,
+  normalizeBodyHtml,
   planSync,
   toArticleCreateInput,
   toArticleUpdateInput,
@@ -123,12 +124,27 @@ describe('imageMatchesFile', () => {
   });
 });
 
+describe('normalizeBodyHtml', () => {
+  it('ignores the line breaks Shopify adds between tags, not meaningful spaces', () => {
+    expect(normalizeBodyHtml('<ul>\n<li>\n<strong>A</strong> b</li>\n</ul>')).toBe('<ul><li><strong>A</strong> b</li></ul>');
+    expect(normalizeBodyHtml('<p><strong>a</strong> <em>b</em></p>')).toBe('<p><strong>a</strong> <em>b</em></p>');
+  });
+});
+
 describe('changedFields', () => {
   const desired = desiredArticle(draft(), EMPTY_MANIFEST);
   const current = shopifyArticle({body: desired.body, summary: desired.summary});
 
   it('is empty when every managed field matches (tag order ignored)', () => {
     expect(changedFields({...current, tags: ['Guides']}, desired)).toEqual([]);
+  });
+
+  it('treats a body Shopify only reformatted as unchanged', () => {
+    const item = draft({body_html: '<ul>\n<li><strong>A</strong> b</li>\n</ul>\n<figure data-image-slot="01"></figure>'});
+    const wanted = desiredArticle(item, EMPTY_MANIFEST);
+    const stored = wanted.body.replace('<li><strong>', '<li>\n<strong>');
+    expect(changedFields(shopifyArticle({body: stored, summary: wanted.summary}), wanted)).toEqual([]);
+    expect(changedFields(shopifyArticle({body: stored.replace('A</strong> b', 'A</strong>b'), summary: wanted.summary}), wanted)).toEqual(['body']);
   });
 
   it('lists each differing managed field', () => {

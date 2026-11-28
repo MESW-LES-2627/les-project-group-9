@@ -192,7 +192,8 @@ handle:
 - **update:** the article exists and a managed field differs. `articleUpdate` sends only the
   changed managed fields: body, summary, tags, author, SEO metafields and, when its hero image
   is uploaded, the featured image with its alt text.
-- **unchanged:** every managed field already matches.
+- **unchanged:** every managed field already matches. Bodies are compared ignoring the
+  line breaks Shopify adds between tags when it stores HTML (for example after `<li>`).
 - **unmanaged:** articles without a local file. Never touched.
 
 The update input never contains `isPublished`, `publishDate`, `handle`, `title` or `blogId`,

@@ -83,13 +83,22 @@ export function imageMatchesFile(url: string, filename: string): boolean {
   return name.startsWith(stem);
 }
 
+/**
+ * Shopify reformats stored HTML slightly (it adds a line break after `<li>`
+ * when a list item starts with an element). Line-break whitespace between tags
+ * is ignored when comparing; spaces between inline tags still count.
+ */
+export function normalizeBodyHtml(html: string): string {
+  return html.replace(/>[ \t]*\r?\n\s*</g, '><').trim();
+}
+
 const sameTags = (a: string[], b: string[]) =>
   a.length === b.length && [...a].sort().join('\n') === [...b].sort().join('\n');
 
 /** Managed fields whose Shopify value differs from the desired one. */
 export function changedFields(article: ShopifyArticle, desired: DesiredArticle): ManagedField[] {
   const fields: ManagedField[] = [];
-  if (article.body !== desired.body) fields.push('body');
+  if (normalizeBodyHtml(article.body) !== normalizeBodyHtml(desired.body)) fields.push('body');
   if ((article.summary ?? '') !== desired.summary) fields.push('summary');
   if (!sameTags(article.tags, desired.tags)) fields.push('tags');
   if (article.author !== desired.author) fields.push('author');
