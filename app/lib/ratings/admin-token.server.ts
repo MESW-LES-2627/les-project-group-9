@@ -27,8 +27,13 @@ const REQUEST_TIMEOUT_MS = 10_000;
 
 /** A token could not be obtained; callers must fail closed. */
 export class AdminTokenError extends Error {
-  constructor(readonly code: string) {
+  // A plain field, not a parameter property: scripts/publish-blog-drafts.ts loads
+  // this module with Node's type stripping, which cannot run parameter properties.
+  readonly code: string;
+
+  constructor(code: string) {
     super(`Admin token error: ${code}`);
+    this.code = code;
     this.name = 'AdminTokenError';
   }
 }
