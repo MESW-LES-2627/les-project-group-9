@@ -1,0 +1,19 @@
+{
+  "handle": "choosing-your-ring-size",
+  "status": "draft",
+  "title": "Choosing Your Ring Size",
+  "excerpt": "Use the measurement guide on ring pages and save your sizes for each finger in your account, so choosing a ring is quicker next time.",
+  "author": "Jeweliette",
+  "tags": ["Rings", "Guides"],
+  "seo_title": "Choosing Your Ring Size at Jeweliette",
+  "seo_description": "Find your ring size with the guide on Jeweliette ring pages and save your sizes for each finger in your account for quicker choices.",
+  "body_html": "<p>A ring you love should also be a ring you can wear comfortably. Jeweliette offers two tools to help you choose a size with more confidence.</p>\n<h2>The measurement guide</h2>\n<p>Ring product pages include a measurement guide. Open it before choosing a size and follow its steps.</p>\n<h2>Save your sizes</h2>\n<p>In your account preferences you can save a ring size for each finger. Different fingers can need different sizes, so it helps to keep them all in one place.</p>\n<h2>Tips before you choose</h2>\n<ul>\n<li>Think about which finger, and which hand, you plan to wear the ring on.</li>\n<li>Open the guide again if you are buying for a different finger than usual.</li>\n<li>When buying a gift, a ring the person already wears can be a useful reference.</li>\n</ul>\n<h2>Good to know</h2>\n<p>Saved sizes and the measurement guide are there to help you choose. They cannot guarantee the fit, so read each product's details as well.</p>",
+  "image_url": null,
+  "image_alt": "Three slim rings of different widths standing upright on a soft neutral surface.",
+  "image_prompt": "Subject: three slim rings of different band widths standing upright in a row on a soft neutral surface, with a plain fabric measuring tape loosely curled behind them (no visible numbers or markings). Composition: low eye-level angle, rings left of center in crisp focus, tape blurred behind. Lighting: soft window light from the right, subtle reflections on the bands. Style: refined editorial product photography, warm minimal palette of soft neutrals, shallow depth of field. Orientation: 16:9 landscape. No text, no numbers, no logos, no brand marks, no watermark.",
+  "review_notes": [
+    "Make sure the tips agree with the measurement guide on ring pages (components/product/RingSizeHelp.tsx); add no measuring method that the guide does not give.",
+    "Returns or size exchanges are intentionally not mentioned; TODO: link the refund policy if the team wants to.",
+    "TODO: add a featured image URL (image_url) before publishing, or publish without an image."
+  ]
+}

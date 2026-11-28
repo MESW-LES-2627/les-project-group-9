@@ -1,0 +1,19 @@
+{
+  "handle": "welcome-to-the-jeweliette-journal",
+  "status": "draft",
+  "title": "Welcome to the Jeweliette Journal",
+  "excerpt": "Stories, guides and practical notes about Jeweliette and the pieces in our collection, written to help you choose, combine and keep what you love.",
+  "author": "Jeweliette",
+  "tags": ["Brand", "Journal"],
+  "seo_title": "Welcome to the Jeweliette Journal",
+  "seo_description": "Meet the Jeweliette Journal: guides to our fitting room, try-on, personalization and preferences, to help you choose pieces with confidence.",
+  "body_html": "<p>Jeweliette is an online home for fashion jewelry and accessories: modern pieces to layer, gift and keep. The Journal is where we explain the ideas behind the store and show you how to get the most out of it.</p>\n<h2>Why we started the Journal</h2>\n<p>Shopping for jewelry online can feel distant. In a boutique you can try pieces side by side, ask about sizes and mention what you prefer to avoid. We built Jeweliette to bring some of that guidance online, and the Journal is our place to walk you through it, step by step.</p>\n<h2>What you will find here</h2>\n<ul>\n<li><strong>Guides to the store:</strong> how the fitting room, front-camera try-on, favorites and suggestions work.</li>\n<li><strong>Personalization:</strong> what you can personalize on pieces marked as customizable, and what stays as designed.</li>\n<li><strong>Your preferences:</strong> how saved ring sizes, preferred materials and allergy information shape what you see.</li>\n<li><strong>Notes on the collection:</strong> ideas for combining pieces into a look that feels like yours.</li>\n</ul>\n<h2>Our approach</h2>\n<p>We would rather inform than overpromise. Size help, suggestions and allergen warnings rely on the product information kept in our store. They support your decision; they do not replace it. Whenever something has limits, we will say so plainly.</p>\n<p>The store is available in English, Portuguese and French. Thank you for reading, and welcome.</p>",
+  "image_url": null,
+  "image_alt": "An assortment of delicate jewelry pieces arranged on a light linen surface beside an open notebook.",
+  "image_prompt": "Subject: an assortment of delicate fashion jewelry (fine chains, small hoop earrings, a slim ring) arranged loosely on a light linen surface next to an open, blank notebook and a dried flower stem. Composition: overhead flat lay, pieces grouped in the left two thirds, generous negative space on the right. Lighting: soft diffused morning daylight from the upper left, gentle shadows. Style: refined editorial product photography, warm minimal palette of soft neutrals, shallow depth of field, natural textures. Orientation: 16:9 landscape. No text, no letters, no logos, no brand marks, no watermark, no recognizable person.",
+  "review_notes": [
+    "TODO: confirm the public author name (currently the brand name).",
+    "The line 'modern pieces to layer, gift and keep' comes from the storefront footer copy (footer.tagline); confirm it is the approved brand line.",
+    "TODO: add a featured image URL (image_url) before publishing, or publish without an image."
+  ]
+}

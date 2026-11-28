@@ -11,6 +11,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 - [docs/responsive.md](docs/responsive.md): breakpoints, touch targets, mobile testing
 - [docs/testing.md](docs/testing.md): test layout and how to run the tests
 - [docs/dod.md](docs/dod.md): Definition of Done
+- [docs/blog.md](docs/blog.md): blog pages, safe article HTML, Journal drafts and their publisher (US-044)
 - [README.md](README.md): setup and contribution workflow
 
 ## Commands
@@ -26,6 +27,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 | `npm run test:coverage` | `npm test` with coverage thresholds (what CI runs) |
 | `npm run test:e2e` | Playwright, desktop Chromium, against `npm run preview` |
 | `npm run codegen` | Regenerate GraphQL and route types |
+| `npm run blog:drafts` | US-044 Journal draft publisher: dry run by default; `-- --write` creates missing drafts unpublished, only with explicit approval |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store (never in CI; writes only with `RATINGS_STAGING_CONFIRM_WRITES`) |
 
 ## Verification before every commit
@@ -44,7 +46,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 server.ts                  Oxygen worker entry: builds the Hydrogen context, handles the request
 app/root.tsx               Root loader (header, footer, cart, login state), <html> layout, error boundary
 app/routes/                File-based routes (@react-router/fs-routes); api.* are JSON endpoints
-app/components/<group>/    UI grouped by area: account, cart, collections, fitting-room,
+app/components/<group>/    UI grouped by area: account, blog, cart, collections, fitting-room,
                            layout, product, search, shared, try-on (+ RichText.tsx)
 app/lib/                   Domain logic and utilities (pure where possible)
   context.ts, session.ts, i18n.ts     Hydrogen context, cookie session, locale + translator
@@ -60,13 +62,18 @@ app/lib/                   Domain logic and utilities (pure where possible)
                                       eligibility loader, shared Admin API client,
                                       rating and comment stores, public reviews loader
   request-origin.server.ts            Same-origin check for cookie-authenticated writes
+  safe-html.ts                        Allow-list HTML parser for article bodies (no dangerouslySetInnerHTML)
+  blog/                               Blog paths and SEO meta, Journal handle, local draft rules (US-044)
+  admin-api-version.ts                The one Admin API version (ratings and the blog draft script)
 app/graphql/customer-account/  Customer Account API documents
-app/graphql/admin/         Admin API documents (no codegen; server-only)
+app/graphql/admin/         Admin API documents (no codegen; server-only or scripts)
 app/assets/                logo.svg and models/face_landmarker.task (imported with `?url`)
 app/styles/tailwind.css    Tailwind 4 theme tokens (colors, fonts, breakpoints, shadows)
 public/                    Remaining static files (none required at runtime)
 tests/{unit,components,e2e}/
 tests/staging/             Opt-in checks against a real store (never in CI)
+content/blog/journal/      Versioned English article drafts (JSON) for the Journal (US-044)
+scripts/                   Local Node scripts (type stripping, `.ts` imports); never deployed
 docs/                      Technical and process documentation
 ```
 

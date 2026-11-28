@@ -11,6 +11,7 @@
     ".react-router/types/**/*",
     "tests/**/*.ts",
     "tests/**/*.tsx",
+    "scripts/**/*.ts",
 
   ],
   "exclude": ["node_modules", "dist", "build", "packages/**/dist/**/*"],
@@ -38,6 +39,8 @@
       "~/*": ["app/*"]
     },
     "noEmit": true,
+    // scripts/ run with Node type stripping, which needs explicit `.ts` imports.
+    "allowImportingTsExtensions": true,
     "rootDirs": [".", "./.react-router/types"],
     "incremental": true,
     "composite": false,

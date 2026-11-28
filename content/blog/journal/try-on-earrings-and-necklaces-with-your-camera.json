@@ -1,0 +1,18 @@
+{
+  "handle": "try-on-earrings-and-necklaces-with-your-camera",
+  "status": "draft",
+  "title": "Try On Earrings and Necklaces with Your Camera",
+  "excerpt": "On a phone, selected earrings and necklaces can be previewed on your live front-camera image. Here is how it works and what to expect.",
+  "author": "Jeweliette",
+  "tags": ["Guides", "Try-on"],
+  "seo_title": "Try On Jewelry with Your Phone Camera | Jeweliette",
+  "seo_description": "Preview selected earrings and necklaces on your phone's front camera, use a photo instead, or scan a QR code from your computer.",
+  "body_html": "<p>It is hard to picture a pair of earrings or a necklace on yourself from a product photo. Front-camera try-on gives you a quick preview of selected pieces on your own image.</p>\n<h2>Where to find it</h2>\n<p>Look for the <strong>Try on</strong> button on a product page. It only appears for earrings and necklaces that have been prepared for try-on, so if you do not see it, that piece is not available for the camera preview.</p>\n<h2>On your phone</h2>\n<p>Allow camera access when asked, and the piece is drawn on your live front-camera image. If you prefer not to use the camera, you can use a photo instead.</p>\n<h2>On a computer</h2>\n<p>Try-on is designed for phones. On a computer you will see a QR code: scan it with your phone to continue there.</p>\n<h2>Try on several pieces</h2>\n<p>Add earrings and necklaces to the fitting room and open them together to preview the whole look at once.</p>\n<h2>What to expect</h2>\n<p>Try-on is a visual preview to help you imagine a piece. Size, color and shine on screen can differ from the real piece, so read the product details as well before you decide.</p>",
+  "image_url": null,
+  "image_alt": "A hand holding a smartphone in front of a softly lit mirror, with a pair of earrings resting on a dish nearby.",
+  "image_prompt": "Subject: a hand holding a modern smartphone (screen facing away from the viewer, no visible interface) in front of a softly lit round mirror; a small ceramic dish with a pair of drop earrings rests on the vanity in the foreground. Composition: eye level, phone and hand in the left third, earrings in sharp focus in the lower right, background softly blurred. Lighting: warm evening vanity light with gentle reflections. Style: refined editorial lifestyle photography, warm minimal palette of soft neutrals, shallow depth of field. Orientation: 16:9 landscape. No face visible, no text, no letters, no logos, no brand marks, no watermark.",
+  "review_notes": [
+    "Do not add claims about accuracy, AR surface placement or supported devices beyond what the storefront does (see docs/architecture.md, Front-camera try-on).",
+    "TODO: add a featured image URL (image_url) before publishing, or publish without an image."
+  ]
+}

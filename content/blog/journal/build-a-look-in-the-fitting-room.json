@@ -1,0 +1,19 @@
+{
+  "handle": "build-a-look-in-the-fitting-room",
+  "status": "draft",
+  "title": "Build a Look in the Fitting Room",
+  "excerpt": "The fitting room lets you gather pieces separately from your bag, see them together and decide what to keep before you buy.",
+  "author": "Jeweliette",
+  "tags": ["Guides", "Fitting room"],
+  "seo_title": "How to Use the Jeweliette Fitting Room",
+  "seo_description": "Gather pieces in the Jeweliette fitting room, see them together as one look, then remove them or move your favorites to the bag.",
+  "body_html": "<p>Choosing one piece is easy. Choosing pieces that work together is harder. The fitting room is a space to collect the pieces you are considering, separate from your shopping bag, so you can compare them before you decide.</p>\n<h2>Adding pieces</h2>\n<p>On a product page, add the version you like to the fitting room. It does not go into your bag, so there is no pressure to buy. The header shows how many pieces are waiting for you in the fitting room.</p>\n<h2>Seeing them together</h2>\n<p>Open the fitting room to see all your selected pieces in one view. This is the moment to ask simple questions: do these earrings suit that necklace? Is the look too busy, or does it need one more piece?</p>\n<h2>Trying on the look</h2>\n<p>Earrings and necklaces that support try-on can be opened together as one look with your phone's front camera. Other pieces, such as rings, bracelets and watches, stay in the fitting room for comparison but cannot be tried on with the camera.</p>\n<h2>Keeping only what you love</h2>\n<ul>\n<li><strong>Remove</strong> a piece that does not suit the look.</li>\n<li><strong>Move it to your bag</strong> when you have decided.</li>\n</ul>\n<p>Take your time. The fitting room is there so you can experiment freely, within the options available for each piece.</p>",
+  "image_url": null,
+  "image_alt": "Several pairs of earrings and a pendant necklace laid out side by side on a soft fabric tray, as if being compared.",
+  "image_prompt": "Subject: two or three pairs of minimal earrings and one pendant necklace laid out side by side on a soft cream fabric jewelry tray, suggesting pieces being compared and combined. Composition: three-quarter top-down angle, tray centered slightly right, the blurred edge of a mirror in the background. Lighting: warm, soft side light like a boutique fitting area, subtle highlights on metal. Style: refined editorial product photography, warm minimal palette of soft neutrals, shallow depth of field. Orientation: 16:9 landscape. No text, no letters, no logos, no brand marks, no watermark, no recognizable person.",
+  "review_notes": [
+    "Check that the actions named in the text (remove, move to bag) still match the fitting room UI before publishing.",
+    "Try-on works only for earring and necklace variants with a try-on overlay in Shopify; confirm the pieces you feature alongside this article support it.",
+    "TODO: add a featured image URL (image_url) before publishing, or publish without an image."
+  ]
+}
