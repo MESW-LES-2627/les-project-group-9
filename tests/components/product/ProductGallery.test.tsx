@@ -1,6 +1,7 @@
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {ProductGallery} from '~/components/product/ProductGallery';
+import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
 
 vi.mock('@shopify/hydrogen', () => ({
   Image: ({data, alt}: {data: {url: string}; alt: string}) => (
@@ -90,6 +91,14 @@ describe('ProductGallery', () => {
     expect(
       screen.queryByRole('button', {name: /Show image/}),
     ).not.toBeInTheDocument();
+  });
+
+  it('says there is no image when the product has neither images nor a model', () => {
+    render(<ProductGallery images={[]} variantImage={null} title="Ring" />);
+
+    expect(screen.getByText('No image available')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows no 3D entry when the product has no model', () => {
@@ -219,6 +228,46 @@ describe('ProductGallery with a 3D model', () => {
     expect(container.querySelector('model-viewer')).toBeNull();
   });
 
+  it('marks only the picked entry as current', async () => {
+    const {container} = render(
+      <ProductGallery
+        images={images}
+        variantImage={images[0]}
+        title="Ring"
+        model={model}
+      />,
+    );
+
+    const entry = screen.getByRole('button', {name: 'Show the 3D view'});
+    const firstImage = screen.getByRole('button', {name: 'Show image 1 of 3'});
+    expect(entry).toHaveAttribute('aria-current', 'false');
+    expect(firstImage).toHaveAttribute('aria-current', 'true');
+
+    fireEvent.click(entry);
+    await findViewer(container);
+
+    expect(entry).toHaveAttribute('aria-current', 'true');
+    expect(firstImage).toHaveAttribute('aria-current', 'false');
+  });
+
+  it('shows the thumbnail strip for a single image plus the model', () => {
+    render(
+      <ProductGallery
+        images={[images[0]]}
+        variantImage={images[0]}
+        title="Ring"
+        model={model}
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', {name: 'Show image 1 of 1'}),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {name: 'Show the 3D view'}),
+    ).toBeInTheDocument();
+  });
+
   it('uses the product title as alt text when the model has none', async () => {
     const {container} = render(
       <ProductGallery
@@ -265,4 +314,48 @@ describe('ProductGallery with a 3D model', () => {
     );
     expect(container.querySelector('model-viewer')).toBeNull();
   });
+});
+
+const LANGUAGE = {en: 'EN', pt: 'PT_PT', fr: 'FR'} as const;
+
+const TEXT = {
+  en: {show3d: 'Show the 3D view', showImage: 'Show image 1 of 3', noImage: 'No image available'},
+  pt: {show3d: 'Mostrar a vista 3D', showImage: 'Mostrar imagem 1 de 3', noImage: 'Imagem indisponível'},
+  fr: {show3d: 'Afficher la vue 3D', showImage: 'Afficher l’image 1 sur 3', noImage: 'Aucune image disponible'},
+} as const;
+
+function inLocale(code: LocaleCode, ui: React.ReactNode) {
+  return render(
+    <LocaleContext.Provider
+      value={toAppLocale({language: LANGUAGE[code], country: 'US'})}
+    >
+      {ui}
+    </LocaleContext.Provider>,
+  );
+}
+
+describe('ProductGallery in each language', () => {
+  it.each(Object.keys(TEXT) as LocaleCode[])(
+    '%s: thumbnail, 3D entry and empty-state labels',
+    (code) => {
+      const {unmount} = inLocale(
+        code,
+        <ProductGallery
+          images={images}
+          variantImage={images[0]}
+          title="Ring"
+          model={model}
+        />,
+      );
+
+      expect(
+        screen.getByRole('button', {name: TEXT[code].showImage}),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: TEXT[code].show3d})).toHaveTextContent('3D');
+      unmount();
+
+      inLocale(code, <ProductGallery images={[]} variantImage={null} title="Ring" />);
+      expect(screen.getByText(TEXT[code].noImage)).toBeInTheDocument();
+    },
+  );
 });

@@ -1,11 +1,19 @@
 import {expect, test, type Page} from '@playwright/test';
 import {productLinks} from './support/catalog';
 
+// The CI catalog (mock.shop) has no 3D models, so the viewer test skips there;
+// it runs against a store with a Model3d product (see docs/testing.md).
+
 /** How many collection products to inspect before declaring a feature absent. */
 const MAX_PRODUCTS = 20;
 
-/** The first product of the collection that renders a 3D viewer, or null. */
-async function findProductWithModel(page: Page): Promise<string | null> {
+const SHOW_3D = 'Show the 3D view';
+
+/** The first collection product whose page offers the 3D entry, or null. */
+async function findProduct(
+  page: Page,
+  withModel: boolean,
+): Promise<string | null> {
   const hrefs = await productLinks(page);
 
   for (const href of hrefs.slice(0, MAX_PRODUCTS)) {
@@ -13,17 +21,40 @@ async function findProductWithModel(page: Page): Promise<string | null> {
     // The 3D entry is server-rendered, so it is present before hydration;
     // the <model-viewer> element itself only appears after the chunk loads.
     const has3dEntry =
-      (await page.getByRole('button', {name: 'Show the 3D view'}).count()) > 0;
-    if (has3dEntry) return href;
+      (await page.getByRole('button', {name: SHOW_3D}).count()) > 0;
+    if (has3dEntry === withModel) return href;
   }
 
   return null;
 }
 
+type CameraState = {orbit: string; fieldOfView: number};
+
+/** Reads model-viewer's camera, or null while its API is not available. */
+async function readCamera(page: Page): Promise<CameraState | null> {
+  return page.evaluate(() => {
+    const viewer = document.querySelector('model-viewer') as {
+      getCameraOrbit?: () => unknown;
+      getFieldOfView?: () => unknown;
+    } | null;
+    if (!viewer?.getCameraOrbit || !viewer.getFieldOfView) return null;
+    return {
+      orbit: String(viewer.getCameraOrbit()),
+      fieldOfView: Number(viewer.getFieldOfView()),
+    };
+  });
+}
+
+async function cameraOf(page: Page): Promise<CameraState> {
+  const camera = await readCamera(page);
+  if (!camera) throw new Error('model-viewer exposes no camera API');
+  return camera;
+}
+
 test('a product with a 3D model opens on the photos and the 3D entry shows the viewer', async ({
   page,
 }) => {
-  const href = await findProductWithModel(page);
+  const href = await findProduct(page, true);
 
   test.skip(!href, 'The active catalog has no product with a 3D model');
 
@@ -31,101 +62,64 @@ test('a product with a 3D model opens on the photos and the 3D entry shows the v
   // US-011's AC1); the viewer is opt-in through the 3D entry.
   await expect(page.locator('model-viewer')).toHaveCount(0);
 
-  const entry = page.getByRole('button', {name: 'Show the 3D view'});
+  const entry = page.getByRole('button', {name: SHOW_3D});
   await expect(entry).toBeVisible();
   await entry.click();
+  await expect(entry).toHaveAttribute('aria-current', 'true');
 
   const viewer = page.locator('model-viewer');
   await expect(viewer).toBeAttached({timeout: 20_000});
-  await expect(viewer).toHaveAttribute('src', /\.glb($|\?)/);
+  await expect(viewer).toHaveAttribute('src', /\.(glb|gltf)($|\?)/);
 
   // The model really loads (AC1): model-viewer exposes `loaded`.
   await page.waitForFunction(
-    () => {
-      const viewer = document.querySelector('model-viewer');
-      return Boolean(viewer && viewer.loaded);
-    },
+    () => Boolean(document.querySelector('model-viewer')?.loaded),
     null,
     {timeout: 60_000},
   );
 
   const box = await viewer.boundingBox();
-  expect(box).not.toBeNull();
+  if (!box) throw new Error('The viewer has no layout box');
+  expect(box.width).toBeGreaterThan(0);
+  expect(box.height).toBeGreaterThan(0);
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
 
-  // AC2: dragging rotates the model around. The orbit is compared before and
-  // after the drag; model-viewer reports it through getCameraOrbit().
-  const orbitBefore = await page.evaluate<string | null>(() => {
-    const viewer = document.querySelector('model-viewer') as {
-      getCameraOrbit?: () => unknown;
-    } | null;
-    return viewer?.getCameraOrbit ? String(viewer.getCameraOrbit()) : null;
-  });
-  expect(orbitBefore).not.toBeNull();
-
-  const cx = box!.x + box!.width / 2;
-  const cy = box!.y + box!.height / 2;
+  // AC2: dragging rotates the model around.
+  const before = await cameraOf(page);
   await page.mouse.move(cx, cy);
   await page.mouse.down();
   await page.mouse.move(cx + 160, cy + 60, {steps: 12});
   await page.mouse.up();
-  await page.waitForTimeout(400);
-
-  const orbitAfter = await page.evaluate<string | null>(() => {
-    const viewer = document.querySelector('model-viewer') as {
-      getCameraOrbit?: () => unknown;
-    } | null;
-    return viewer?.getCameraOrbit ? String(viewer.getCameraOrbit()) : null;
-  });
-  expect(orbitAfter).not.toBeNull();
-  expect(orbitAfter).not.toBe(orbitBefore);
+  await expect
+    .poll(async () => (await cameraOf(page)).orbit)
+    .not.toBe(before.orbit);
 
   // AC2: the wheel zooms in on the model (a smaller field of view).
-  const fovBefore = await page.evaluate<number | null>(() => {
-    const viewer = document.querySelector('model-viewer') as {
-      getFieldOfView?: () => unknown;
-    } | null;
-    return viewer?.getFieldOfView ? Number(viewer.getFieldOfView()) : null;
-  });
-  expect(fovBefore).not.toBeNull();
-
+  const beforeZoom = await cameraOf(page);
   await page.mouse.move(cx, cy);
   await page.mouse.wheel(0, -240);
-  await page.waitForTimeout(400);
+  await expect
+    .poll(async () => (await cameraOf(page)).fieldOfView)
+    .toBeLessThan(beforeZoom.fieldOfView);
 
-  const fovAfter = await page.evaluate<number | null>(() => {
-    const viewer = document.querySelector('model-viewer') as {
-      getFieldOfView?: () => unknown;
-    } | null;
-    return viewer?.getFieldOfView ? Number(viewer.getFieldOfView()) : null;
-  });
-  expect(fovAfter).not.toBeNull();
-  expect(fovAfter!).toBeLessThan(fovBefore!);
+  // Going back to a photo replaces the viewer (when the product has photos).
+  const firstPhoto = page.getByRole('button', {name: /^Show image 1 of/});
+  if ((await firstPhoto.count()) > 0) {
+    await firstPhoto.click();
+    await expect(page.locator('model-viewer')).toHaveCount(0);
+  }
 });
 
 test('a product without a model keeps the image gallery', async ({page}) => {
-  const hrefs = await productLinks(page);
-  const withoutModel: string[] = [];
+  const href = await findProduct(page, false);
 
-  for (const href of hrefs.slice(0, MAX_PRODUCTS)) {
-    await page.goto(href);
-    if (
-      (await page.getByRole('button', {name: 'Show the 3D view'}).count()) === 0
-    ) {
-      withoutModel.push(href);
-      break;
-    }
-  }
-
-  test.skip(
-    withoutModel.length === 0,
-    'Every inspected product has a 3D model; nothing to compare',
-  );
-
-  await page.goto(withoutModel[0]);
+  test.skip(!href, 'Every inspected product has a 3D model; nothing to compare');
 
   await expect(page.locator('model-viewer')).toHaveCount(0);
+  await expect(page.getByRole('button', {name: SHOW_3D})).toHaveCount(0);
+  // Scoped to the page content so the header logo cannot satisfy it.
   await expect(
-    page.getByRole('button', {name: 'Show the 3D view'}),
-  ).toHaveCount(0);
-  await expect(page.getByRole('img').first()).toBeVisible();
+    page.getByRole('main').getByRole('img').first(),
+  ).toBeVisible();
 });

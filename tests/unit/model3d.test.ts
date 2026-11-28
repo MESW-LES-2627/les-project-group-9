@@ -60,12 +60,71 @@ describe('pick3dModel', () => {
     expect(picked?.url).toBe('https://cdn.example/signet-ring.glb');
   });
 
+  it('recognises a GLB source by its format when the MIME type is missing', () => {
+    const picked = pick3dModel([
+      model({
+        sources: [
+          {url: 'https://cdn.example/signet-ring.usdz', format: 'usdz'},
+          {url: 'https://cdn.example/signet-ring.glb', format: 'glb'},
+        ],
+      }),
+    ]);
+
+    expect(picked?.url).toBe('https://cdn.example/signet-ring.glb');
+  });
+
+  it('prefers GLB over glTF', () => {
+    const picked = pick3dModel([
+      model({
+        sources: [
+          {url: 'https://cdn.example/a.gltf', format: 'gltf'},
+          {url: 'https://cdn.example/a.glb', format: 'glb'},
+        ],
+      }),
+    ]);
+
+    expect(picked?.url).toBe('https://cdn.example/a.glb');
+  });
+
   it('falls back to any source when the MIME types are unknown', () => {
     const picked = pick3dModel([
       model({sources: [{url: 'https://cdn.example/model.bin'}]}),
     ]);
 
     expect(picked?.url).toBe('https://cdn.example/model.bin');
+  });
+
+  it('skips a GLB source without a url', () => {
+    expect(pick3dModel([model({sources: [{url: '', format: 'glb'}]})])).toBeNull();
+  });
+
+  it('skips a model without sources and picks the next one', () => {
+    const picked = pick3dModel([
+      model({id: 'no-sources', sources: []}),
+      model({id: 'second', alt: 'Second model'}),
+    ]);
+
+    expect(picked).toMatchObject({
+      url: 'https://cdn.example/signet-ring.glb',
+      altText: 'Second model',
+    });
+  });
+
+  it('returns the first usable model when there are several', () => {
+    const picked = pick3dModel([
+      model({alt: 'First'}),
+      model({alt: 'Second'}),
+    ]);
+
+    expect(picked?.altText).toBe('First');
+  });
+
+  it('falls back to an empty alt text when model and preview have none', () => {
+    const picked = pick3dModel([
+      model({alt: null, previewImage: {url: 'https://cdn.example/p.jpg'}}),
+    ]);
+
+    expect(picked?.altText).toBe('');
   });
 
   it('uses the preview image alt text when the model has none', () => {
