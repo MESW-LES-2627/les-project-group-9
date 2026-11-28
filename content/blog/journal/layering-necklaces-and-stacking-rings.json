@@ -1,0 +1,65 @@
+{
+  "handle": "layering-necklaces-and-stacking-rings",
+  "status": "draft",
+  "title": "Layering Necklaces and Stacking Rings",
+  "excerpt": "How to layer necklaces without tangles and stack rings without clutter: spacing, contrast and an anchor piece.",
+  "author": "Jeweliette",
+  "tags": [
+    "Style"
+  ],
+  "seo_title": "How to Layer Necklaces and Stack Rings",
+  "seo_description": "Ideas for layering necklaces and stacking rings: spacing lengths, mixing textures, choosing an anchor piece and knowing when to stop.",
+  "body_html": "<p>Layered necklaces and stacked rings look effortless, but there is a little thinking behind them. These ideas help you build a combination that feels balanced.</p>\n<h2>Layering necklaces</h2>\n<figure data-image-slot=\"01\"></figure>\n<h3>Space the lengths</h3>\n<p>Give each necklace its own place by choosing clearly different lengths. A gap of a few centimeters between them helps each one show and can reduce tangling.</p>\n<h3>Mix weights and textures</h3>\n<p>Pair a fine chain with a slightly bolder one, or a plain chain with one that has a small pendant. Contrast keeps the layers readable.</p>\n<h3>Anchor the look</h3>\n<p>Put the most noticeable piece, often a pendant, on the longest layer. It gives the eye a place to land.</p>\n<blockquote data-variant=\"pull\"><p>Three layers is a good place to start, and a good place to stop.</p></blockquote>\n<h2>Stacking rings</h2>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<ul>\n<li><strong>Vary the widths:</strong> a slim band next to a wider one adds rhythm.</li>\n<li><strong>Leave space:</strong> not every finger needs a ring; empty fingers make a stack look intentional.</li>\n<li><strong>Repeat a detail:</strong> a stone color or a metal tone that appears twice ties the hand together.</li>\n</ul>\n<p>Your saved ring sizes for each finger, in your <a href=\"/account/profile\">account</a>, make it easier to choose rings for different fingers.</p>\n<figure data-image-slot=\"04\"></figure>\n<h2>Try it before you decide</h2>\n<p>Gather your layers in the <a href=\"/fitting-room\">fitting room</a>. Necklaces prepared for try-on can be opened together with earrings and previewed with your phone's front camera.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Close crop of a neckline with three layered fine necklaces of different lengths, face out of frame",
+      "alt": "Three fine necklaces of different lengths layered at the neckline.",
+      "caption": null,
+      "prompt": "Subject: close crop of a neckline and collarbone wearing three layered fine unbranded necklaces at clearly different lengths, the longest with a small pendant, plain cream top. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape crop from chin to upper chest, face out of frame. Lighting: soft warm daylight. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "half",
+      "ratio": "3:4",
+      "subject": "Three necklaces laid out vertically at different lengths, showing the spacing between them",
+      "alt": "Three necklaces laid out at different lengths with space between them.",
+      "caption": null,
+      "prompt": "Subject: three fine unbranded necklaces laid out vertically on cream fabric as nested curves, showing even spacing between the lengths. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait, top-down, curves centered. Lighting: soft even daylight. Aspect ratio: 3:4. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A hand with a stack of slim and wide rings on two fingers",
+      "alt": "A hand with a stack of slim and wide rings on two fingers.",
+      "caption": null,
+      "prompt": "Subject: a relaxed hand wearing a stack of slim and wider unbranded rings on two fingers, other fingers bare. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up of the hand on linen. Lighting: soft daylight. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A row of rings of different widths laid out before stacking",
+      "alt": "A row of rings of different widths ready to be stacked.",
+      "caption": null,
+      "prompt": "Subject: a short row of unbranded rings of different widths laid out on linen, ready to be stacked. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square, top-down, rings in a gentle arc, matching its pair. Lighting: soft daylight matching its pair. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "wide",
+      "ratio": "21:9",
+      "subject": "Panoramic still life of a layering selection: chains and pendants spread across a dressing table",
+      "alt": "Chains and pendants spread across a dressing table, ready to be layered.",
+      "caption": "Build the layers before you wear them.",
+      "prompt": "Subject: a selection of unbranded chains and small pendants spread out across a pale dressing table, some loosely overlapping. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: wide panoramic at a low angle, pieces across the lower half. Lighting: warm late-afternoon light. Aspect ratio: 21:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "Spacing advice ('a few centimeters') and 'three layers' are common styling suggestions; do not turn them into precise rules.",
+    "'Can reduce tangling' is deliberately cautious; do not promise that layered necklaces will not tangle.",
+    "Try-on applies only to necklaces and earrings prepared for it; rings are not tried on with the camera."
+  ]
+}

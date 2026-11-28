@@ -4,17 +4,45 @@
   "title": "Your Preferences and Allergen Warnings",
   "excerpt": "Save your allergies and style preferences in your account so the store can flag possible allergen matches and suggest pieces that suit you.",
   "author": "Jeweliette",
-  "tags": ["Preferences", "Guides"],
-  "seo_title": "Preferences and Allergen Warnings at Jeweliette",
-  "seo_description": "How saved allergies and style preferences shape Jeweliette suggestions and allergen warnings, and how to edit, export or delete them.",
-  "body_html": "<p>Everyone has their own taste, and some shoppers also have materials they prefer to avoid. Your preferences let you tell the store about both, once, in your account.</p>\n<h2>What you can save</h2>\n<ul>\n<li>Allergies to specific materials.</li>\n<li>Ring sizes for each finger.</li>\n<li>Preferred materials, colors and gemstones.</li>\n<li>Skin tone and undertone.</li>\n</ul>\n<h2>How preferences shape suggestions</h2>\n<p>Suggestions are based on your favorites and your saved preferences. Pieces that match an allergy you declared are left out of your suggestions, and your undertone can influence the metal tones we suggest.</p>\n<h2>Allergen warnings</h2>\n<p>When a product's allergen information matches one of your saved allergies, you see a badge on the piece and are asked to confirm before it goes into your bag.</p>\n<p><strong>Please note:</strong> warnings are based on the product information kept in our store. A piece without allergen information shows no warning, so the absence of a warning is not a guarantee. If you have a sensitivity, always read the product details carefully.</p>\n<h2>You stay in control</h2>\n<p>Your preferences are stored in your customer account. You can edit them at any time, export a copy, or delete them.</p>",
-  "image_url": null,
-  "image_alt": "A neatly arranged jewelry tray with rings and earrings sorted into small compartments.",
-  "image_prompt": "Subject: a neatly organized jewelry tray with small compartments holding rings, stud earrings and a folded fine chain, calmly sorted by type, suggesting thoughtful personal choices. Composition: overhead, tray slightly rotated, filling the center of the frame with soft fabric around the edges. Lighting: bright, even, diffused daylight with very soft shadows. Style: refined editorial product photography, warm minimal palette of soft neutrals, natural textures. Orientation: 16:9 landscape. No text, no letters, no logos, no brand marks, no watermark, no recognizable person.",
+  "tags": [
+    "Brand",
+    "Guides"
+  ],
+  "seo_title": "Preferences and Allergen Warnings",
+  "seo_description": "Save allergies and style preferences in your Jeweliette account to see allergen warnings and suggestions based on what you like.",
+  "body_html": "<p>Everyone has their own taste, and some shoppers also have materials they prefer to avoid. Your preferences let you tell the store about both, once, in your <a href=\"/account/profile\">account</a>.</p>\n<h2>What you can save</h2>\n<ul>\n<li>Allergies to specific materials.</li>\n<li>Ring sizes for each finger.</li>\n<li>Preferred materials, colors and gemstones.</li>\n<li>Skin tone and undertone.</li>\n</ul>\n<figure data-image-slot=\"01\"></figure>\n<h2>How preferences shape suggestions</h2>\n<p>Suggestions are based on your <a href=\"/favorites\">favorites</a> and your saved preferences. Pieces that match an allergy you declared are left out of your suggestions, and your undertone can influence the metal tones we suggest.</p>\n<h2>Allergen warnings</h2>\n<p>When a product's allergen information matches one of your saved allergies, you see a badge on the piece and are asked to confirm before it goes into your bag.</p>\n<blockquote><p><strong>Please note:</strong> warnings are based on the product information kept in our store. A piece without allergen information shows no warning, so the absence of a warning is not a guarantee. If you have a sensitivity, always read the product details carefully.</p></blockquote>\n<figure data-image-slot=\"02\"></figure>\n<h2>You stay in control</h2>\n<p>Your preferences are stored in your customer account. You can edit them at any time, export a copy, or delete them.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Calm still life of a notebook with a short handwritten-style list shape (no legible text) beside a few pieces of jewelry",
+      "alt": "A notebook and a few pieces of jewelry arranged on a calm neutral surface.",
+      "caption": null,
+      "prompt": "Subject: a closed cream notebook and a pencil beside a small dish holding two or three unbranded pieces in mixed gold and silver tones. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, three-quarter top view, notebook left, dish right. Lighting: soft diffused daylight. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "half",
+      "ratio": "1:1",
+      "subject": "Small swatches of metal tones: a gold-tone and a silver-tone ring side by side",
+      "alt": "A gold-tone ring and a silver-tone ring side by side.",
+      "caption": null,
+      "prompt": "Subject: two plain unbranded rings, one gold-tone and one silver-tone, side by side on blush paper. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square, top-down, rings centered with space around. Lighting: soft even light showing both tones accurately. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "content",
+      "ratio": "3:2",
+      "subject": "A hand turning a small product card or tag over to read it, without legible text",
+      "alt": "A hand turning over a small blank tag attached to a piece of jewelry.",
+      "caption": "Always read the product details.",
+      "prompt": "Subject: a hand turning over a small blank card tag tied to an unbranded necklace, the tag has no printing. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape close-up, hand entering from the right. Lighting: soft daylight from the left. Aspect ratio: 3:2. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    }
+  ],
   "review_notes": [
     "Compliance review: this article mentions allergies. Keep it informational; do not add medical, safety or hypoallergenic claims.",
     "TODO: decide whether to add a customer support contact route for shoppers with sensitivities; none is given in the text.",
-    "Skin tone is stored but does not currently change suggestions; the text only says undertone can influence metal tones (docs/iterations/2/vision.md).",
-    "TODO: add a featured image URL (image_url) before publishing, or publish without an image."
+    "Skin tone is stored but does not currently change suggestions; the text only says undertone can influence metal tones (docs/iterations/2/vision.md)."
   ]
 }

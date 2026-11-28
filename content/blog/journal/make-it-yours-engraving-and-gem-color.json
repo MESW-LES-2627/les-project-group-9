@@ -2,19 +2,58 @@
   "handle": "make-it-yours-engraving-and-gem-color",
   "status": "draft",
   "title": "Make It Yours: Engraving and Gem Color",
-  "excerpt": "Some pieces can be personalized with an engraving or a choice of gem color. Here is what you can change, and what stays as designed.",
+  "excerpt": "Some pieces can be personalized with a short engraving or a choice of gem color. Here is what you can change, what stays as designed, and ideas for the words.",
   "author": "Jeweliette",
-  "tags": ["Personalization", "Guides"],
+  "tags": [
+    "Brand",
+    "Guides"
+  ],
   "seo_title": "Personalize Your Piece: Engraving and Gem Color",
-  "seo_description": "How to add an engraving or choose a gem color on Jeweliette pieces marked as customizable, and which options are available.",
-  "body_html": "<p>A small personal detail can turn a piece into something that feels like yours, or into a thoughtful gift. On selected pieces, Jeweliette lets you add exactly that.</p>\n<h2>Which pieces can be personalized</h2>\n<p>Only pieces marked as customizable show personalization options on their product page. The options are set for each piece, so they can differ from one product to another.</p>\n<h2>Engraving</h2>\n<p>Where engraving is available, you can type a short text for the piece. Each piece has its own length limit, and no engraving can be longer than 40 characters. Initials, a short word or a meaningful date often work best.</p>\n<h2>Gem color</h2>\n<p>Where a gem color choice is available, pick from the list offered for that piece. The list is set for each product, so you only see the colors available for it.</p>\n<h2>What stays as designed</h2>\n<p>Personalization works within defined limits. You cannot choose other metals, stones or settings: the design itself stays as it is.</p>\n<h2>Before you add it to your bag</h2>\n<ul>\n<li>Check the spelling of your engraving carefully.</li>\n<li>Confirm the gem color you selected.</li>\n<li>Review your choices in your bag before checkout.</li>\n</ul>",
-  "image_url": null,
-  "image_alt": "Close-up of a slim pendant with a smooth blank surface beside a few small loose colored gems.",
-  "image_prompt": "Subject: close-up of a slim, plain pendant with a smooth blank surface (no engraved letters) beside three small loose gems in different soft colors on a pale stone surface. Composition: macro shot, pendant in the left half in sharp focus, gems softly out of focus on the right, ample negative space. Lighting: soft directional studio light creating a gentle highlight along the pendant edge. Style: refined editorial product photography, warm minimal palette, shallow depth of field. Orientation: 16:9 landscape. No text, no letters, no logos, no brand marks, no watermark.",
+  "seo_description": "On selected Jeweliette pieces you can add a short engraving or choose a gem color. What you can change, what stays as designed, and ideas.",
+  "body_html": "<p>A small personal detail can turn a piece into something that feels like yours, or into a thoughtful gift. On selected pieces, Jeweliette lets you add exactly that.</p>\n<h2>Which pieces can be personalized</h2>\n<p>Only pieces marked as customizable show personalization options on their product page. The options are set for each piece, so they can differ from one product to another.</p>\n<figure data-image-slot=\"01\"></figure>\n<h2>Engraving</h2>\n<p>Where engraving is available, you can type a short text. Each piece has its own length limit, and no engraving can be longer than 40 characters.</p>\n<h3>Ideas that tend to work well</h3>\n<ul>\n<li>Initials, or two sets of initials joined by a small symbol you can type.</li>\n<li>A date that matters, written the way you would say it.</li>\n<li>One word that carries a story: a place, a nickname, a promise.</li>\n</ul>\n<blockquote data-variant=\"pull\"><p>Short words often say the most.</p></blockquote>\n<h2>Gem color</h2>\n<p>Where a gem color choice is available, pick from the list offered for that piece. Some people choose a color linked to a month or a memory; others simply choose the one they love to wear.</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>What stays as designed</h2>\n<p>Personalization works within defined limits. You cannot choose other metals, stones or settings: the design itself stays as it is.</p>\n<h2>Before you add it to your bag</h2>\n<ul>\n<li>Check the spelling of your engraving carefully.</li>\n<li>Confirm the gem color you selected.</li>\n<li>Review your choices in your bag before checkout.</li>\n</ul>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Close-up of a plain metal tag pendant with a blank surface, ready for a personal engraving, beside a loose gemstone",
+      "alt": "A blank pendant beside a small loose gemstone on soft fabric.",
+      "caption": null,
+      "prompt": "Subject: a plain unbranded round pendant with a smooth blank surface beside a single small loose colored gemstone, on soft blush fabric. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: close-up at a slight angle, pendant in the left third, gemstone in soft focus on the right. Lighting: soft studio light with a gentle highlight across the pendant surface. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "wide",
+      "ratio": "21:9",
+      "subject": "Panoramic still life of a few blank personalizable pieces laid out on a workbench-like cream surface",
+      "alt": "A row of plain pendants and rings with blank surfaces on a cream surface.",
+      "caption": null,
+      "prompt": "Subject: a row of plain unbranded pendants and slim rings with blank surfaces laid out on a cream surface. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: wide panoramic, pieces in a loose line across the lower third. Lighting: warm soft light from the left. Aspect ratio: 21:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "A small cluster of loose colored gemstones in warm tones",
+      "alt": "A small cluster of loose gemstones in warm tones.",
+      "caption": null,
+      "prompt": "Subject: a small cluster of loose faceted gemstones in warm tones (amber, rose, soft red) on cream paper. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait close-up, cluster centered. Lighting: soft light with small sparkles. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "A small cluster of loose colored gemstones in cool tones",
+      "alt": "A small cluster of loose gemstones in cool tones.",
+      "caption": null,
+      "prompt": "Subject: a small cluster of loose faceted gemstones in cool tones (pale blue, green, violet) on cream paper. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait close-up, cluster centered, matching its pair. Lighting: soft light with small sparkles, matching its pair. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
   "review_notes": [
     "Verify the 40-character maximum against the current customization rules (app/lib/customization.ts) and the product metafields in Shopify before publishing.",
+    "The engraving ideas mention symbols; confirm which characters the engraving field accepts and adjust the first idea if needed.",
     "Price changes for customized pieces (US-028) are not implemented: do not add price claims.",
     "Showing the engraving and gem color on the order (US-029) is still open, so the text makes no promise about the order or production.",
-    "TODO: add a featured image URL (image_url) before publishing, or publish without an image."
+    "The gemstone images are illustrative; the actual colors offered depend on each product."
   ]
 }

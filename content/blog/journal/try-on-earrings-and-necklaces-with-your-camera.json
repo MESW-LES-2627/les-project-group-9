@@ -4,15 +4,46 @@
   "title": "Try On Earrings and Necklaces with Your Camera",
   "excerpt": "On a phone, selected earrings and necklaces can be previewed on your live front-camera image. Here is how it works and what to expect.",
   "author": "Jeweliette",
-  "tags": ["Guides", "Try-on"],
-  "seo_title": "Try On Jewelry with Your Phone Camera | Jeweliette",
-  "seo_description": "Preview selected earrings and necklaces on your phone's front camera, use a photo instead, or scan a QR code from your computer.",
-  "body_html": "<p>It is hard to picture a pair of earrings or a necklace on yourself from a product photo. Front-camera try-on gives you a quick preview of selected pieces on your own image.</p>\n<h2>Where to find it</h2>\n<p>Look for the <strong>Try on</strong> button on a product page. It only appears for earrings and necklaces that have been prepared for try-on, so if you do not see it, that piece is not available for the camera preview.</p>\n<h2>On your phone</h2>\n<p>Allow camera access when asked, and the piece is drawn on your live front-camera image. If you prefer not to use the camera, you can use a photo instead.</p>\n<h2>On a computer</h2>\n<p>Try-on is designed for phones. On a computer you will see a QR code: scan it with your phone to continue there.</p>\n<h2>Try on several pieces</h2>\n<p>Add earrings and necklaces to the fitting room and open them together to preview the whole look at once.</p>\n<h2>What to expect</h2>\n<p>Try-on is a visual preview to help you imagine a piece. Size, color and shine on screen can differ from the real piece, so read the product details as well before you decide.</p>",
-  "image_url": null,
-  "image_alt": "A hand holding a smartphone in front of a softly lit mirror, with a pair of earrings resting on a dish nearby.",
-  "image_prompt": "Subject: a hand holding a modern smartphone (screen facing away from the viewer, no visible interface) in front of a softly lit round mirror; a small ceramic dish with a pair of drop earrings rests on the vanity in the foreground. Composition: eye level, phone and hand in the left third, earrings in sharp focus in the lower right, background softly blurred. Lighting: warm evening vanity light with gentle reflections. Style: refined editorial lifestyle photography, warm minimal palette of soft neutrals, shallow depth of field. Orientation: 16:9 landscape. No face visible, no text, no letters, no logos, no brand marks, no watermark.",
+  "tags": [
+    "Brand",
+    "Guides"
+  ],
+  "seo_title": "Try On Jewelry with Your Phone Camera",
+  "seo_description": "Preview selected Jeweliette earrings and necklaces on your live front-camera image, or a photo, and try several pieces together.",
+  "body_html": "<p>It is hard to picture a pair of earrings or a necklace on yourself from a product photo. Front-camera try-on gives you a quick preview of selected pieces on your own image.</p>\n<h2>Where to find it</h2>\n<p>Look for the <strong>Try on</strong> button on a product page. It only appears for earrings and necklaces that have been prepared for try-on, so if you do not see it, that piece is not available for the camera preview.</p>\n<figure data-image-slot=\"01\"></figure>\n<h2>On your phone</h2>\n<p>Allow camera access when asked, and the piece is drawn on your live front-camera image. If you prefer not to use the camera, you can use a photo instead.</p>\n<h2>On a computer</h2>\n<p>Try-on is designed for phones. On a computer you will see a QR code: scan it with your phone to continue there.</p>\n<figure data-image-slot=\"02\"></figure>\n<h2>Try on several pieces</h2>\n<p>Add earrings and necklaces to the <a href=\"/fitting-room\">fitting room</a> and open them together to preview the whole look at once.</p>\n<h2>Tips for a clearer preview</h2>\n<ul>\n<li>Face the camera in even light, avoiding strong light behind you.</li>\n<li>Tie long hair back if you want to see earrings clearly.</li>\n<li>Compare two options one after the other rather than deciding on the first.</li>\n</ul>\n<h2>What to expect</h2>\n<p>Try-on is a visual preview to help you imagine a piece. Size, color and shine on screen can differ from the real piece, so read the product details as well before you decide.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Over-the-shoulder view of a person holding a phone in selfie position, screen softly blurred, wearing simple earrings",
+      "alt": "A person holding a phone up in selfie position, wearing simple earrings.",
+      "caption": null,
+      "prompt": "Subject: over-the-shoulder view of a person holding a smartphone in selfie position at arm's length, wearing small unbranded earrings; the phone screen is softly blurred and shows no interface. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, person on the right third seen from behind the shoulder, phone on the left. Lighting: soft daylight from a window in front of the person. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "inline",
+      "ratio": "3:4",
+      "subject": "A phone lying on a table next to a pair of earrings, screen dark",
+      "alt": "A phone with a dark screen lying next to a pair of earrings.",
+      "caption": null,
+      "prompt": "Subject: a smartphone with a dark blank screen lying on a cream table beside a pair of unbranded earrings. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait, top-down, phone diagonally across the frame, earrings near the bottom corner. Lighting: soft even daylight. Aspect ratio: 3:4. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "content",
+      "ratio": "16:9",
+      "subject": "A calm desk scene with a laptop and a phone side by side",
+      "alt": "A laptop and a phone side by side on a calm desk.",
+      "caption": "On a computer, a QR code takes you to your phone.",
+      "prompt": "Subject: a laptop with a dark screen and a smartphone lying beside it on a light wooden desk, a small dish of jewelry nearby. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, three-quarter view, devices centered. Lighting: soft morning light from the left. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
   "review_notes": [
+    "SEO title fixed: it no longer ends in \" | Jeweliette\" (the storefront adds the suffix). The previous Shopify value was \"Try On Jewelry with Your Phone Camera | Jeweliette\".",
     "Do not add claims about accuracy, AR surface placement or supported devices beyond what the storefront does (see docs/architecture.md, Front-camera try-on).",
-    "TODO: add a featured image URL (image_url) before publishing, or publish without an image."
+    "The preview tips (even light, hair back) are general advice; confirm they match how the try-on behaves.",
+    "Images must not show a fake try-on interface or a real app screen."
   ]
 }

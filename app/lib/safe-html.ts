@@ -372,13 +372,3 @@ export function listHtmlElements(html: string): Array<{tag: string; attrs: Recor
     token.kind === 'start' ? [{tag: token.tag, attrs: token.attrs}] : [],
   );
 }
-
-/** Names of all elements used in an HTML fragment, lower-cased and unmodified. */
-export function listHtmlTags(html: string): string[] {
-  return [...new Set(listHtmlElements(html).map((element) => element.tag))];
-}
-
-/** Whether any element in the fragment carries attributes. */
-export function hasHtmlAttributes(html: string): boolean {
-  return listHtmlElements(html).some((element) => Object.keys(element.attrs).length > 0);
-}

@@ -112,9 +112,10 @@ Request
   `app/graphql/admin/` (no codegen project, so they carry no `#graphql` tag and responses are
   checked by hand). Needs `PRIVATE_ADMIN_API_CLIENT_ID`/`PRIVATE_ADMIN_API_CLIENT_SECRET` or
   `PRIVATE_ADMIN_API_TOKEN`.
-  The local Journal draft script (`scripts/publish-blog-drafts.ts`, US-044) also uses
+  The local Journal scripts (`scripts/sync-blog-articles.ts`, `scripts/upload-blog-images.ts`,
+  shared code in `scripts/blog-admin.ts`, US-044) also use
   `app/graphql/admin/BlogArticles.ts`, the shared token exchange (`admin-token.server.ts`) and
-  `ADMIN_API_VERSION` (`app/lib/admin-api-version.ts`), with its own credentials
+  `ADMIN_API_VERSION` (`app/lib/admin-api-version.ts`), with their own credentials
   (`BLOG_PUBLISHER_CLIENT_ID`/`_SECRET`). See [blog.md](blog.md).
 - **Customer Account API**: documents live in `app/graphql/customer-account/`. They are
   a separate codegen project (see `.graphqlrc.ts`). Account routes call
@@ -506,10 +507,12 @@ with the active locale. Shopify content is translated in the Shopify admin (see
 The blog routes (`blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle`)
 read blogs and articles from the Storefront API in the active language; missing blogs and
 articles answer 404. Article HTML is rendered through an allow list (`lib/safe-html.ts`,
-`components/shared/SafeHtml.tsx`), never injected. The footer links to the Journal
-(`JOURNAL_BLOG_HANDLE`, `lib/blog/journal.ts`). Local English drafts in `content/blog/journal/`
-are created in Shopify as unpublished articles by `npm run blog:drafts` (dry run unless
-`--write`). Details, setup and manual steps: [blog.md](blog.md).
+`components/shared/SafeHtml.tsx`), never injected; restricted `data-*` attributes select figure
+layouts, ratios, image slots (empty slots render a hidden placeholder) and pull quotes. The
+footer links to the Journal (`JOURNAL_BLOG_HANDLE`, `lib/blog/journal.ts`). Local English
+articles in `content/blog/journal/` are synced to Shopify by `npm run blog:sync` (creates
+unpublished, updates managed fields) and their images uploaded by `npm run blog:images`; both
+are dry runs unless `--write`. Details, setup and manual steps: [blog.md](blog.md).
 
 ## Order ratings (US-058)
 
@@ -963,8 +966,8 @@ See [testing.md](testing.md). In short:
 | Change order ratings | Rules in `app/lib/ratings/` (`delivery.ts`, `rating.ts`), Shopify access in `order-eligibility.server.ts` and `rating-store.server.ts`, endpoint `routes/api.order-ratings.tsx`, UI `components/account/OrderRatings.tsx`. See [Order ratings](#order-ratings-us-058). |
 | Change rating comments or product reviews | Rules in `app/lib/ratings/comment.ts` (length, normalisation) and `reviews.ts` (average); storage in `comment-store.server.ts`; product page data in `product-reviews.server.ts`; endpoint `routes/api.rating-comments.tsx`; UI `components/account/RatingComment.tsx` and `components/product/ProductReviews.tsx`. See [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060). |
 | Add a customer preference | `PreferenceProfile` (`profile/types.ts`), `profile/preferences.ts` (normalise/parse), `PreferencesForm.tsx`, tests. |
-| Change the blog or article pages | Routes `blogs.*.tsx`; cards and byline in `components/blog/`; SEO tags in `contentMeta()` (`lib/blog/content.ts`); allowed article HTML in `lib/safe-html.ts`. See [blog.md](blog.md). |
-| Add or edit a Journal draft | `content/blog/journal/<handle>.json` (rules in `lib/blog/drafts.ts`, checked by `blog-drafts.test.ts`), then `npm run blog:drafts` (dry run) and, with approval, `-- --write`. See [blog.md](blog.md#publishing-drafts-to-shopify). |
+| Change the blog or article pages | Routes `blogs.*.tsx`; cards and byline in `components/blog/`; SEO tags in `contentMeta()` (`lib/blog/content.ts`); allowed article HTML in `lib/safe-html.ts`; layout and ratio classes in `components/shared/SafeHtml.tsx`. See [blog.md](blog.md). |
+| Add or edit a Journal article or its images | `content/blog/journal/<handle>.json` (rules in `lib/blog/drafts.ts`, checked by `blog-drafts.test.ts`), `npm run blog:checklist`, then `npm run blog:sync` / `npm run blog:images` (dry runs) and, with approval, `-- --write`. See [blog.md](blog.md#order-of-operations). |
 | Add a UI string / translation | Add the key to `app/lib/messages/en.ts`, `pt.ts` and `fr.ts` and use `useTranslation()` (or `translatorFor` / `translatorFromMatches`). See [i18n.md](i18n.md#adding-a-string). |
 | Add a language | Add an entry to `LOCALES` and a message object in `app/lib/i18n.ts`, then publish the language in the Shopify admin. |
 | Change the language selector | `app/components/layout/LanguageSelector.tsx` (dropdown + flags; one component for header and mobile menu). Language list, short codes and flag keys come from `LOCALES` in `app/lib/i18n.ts`. See [i18n.md](i18n.md#language-selector). |

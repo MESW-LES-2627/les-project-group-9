@@ -1,0 +1,66 @@
+{
+  "handle": "everyday-jewelry-care-habits",
+  "status": "draft",
+  "title": "Everyday Jewelry Care Habits",
+  "excerpt": "Simple habits for wearing, cleaning and storing fashion jewelry, from putting it on last to giving each piece its own place.",
+  "author": "Jeweliette",
+  "tags": [
+    "Care"
+  ],
+  "seo_title": "Everyday Jewelry Care Habits",
+  "seo_description": "Simple everyday habits for fashion jewelry: when to take it off, how to wipe it gently and how to store pieces so they stay organized.",
+  "body_html": "<p>Fashion jewelry is made to be worn and enjoyed. A few small habits help you keep your pieces looking their best for longer. Always check each product's details first: where specific care information is given, follow it.</p>\n<h2>Last on, first off</h2>\n<p>A widely shared habit is to put jewelry on after perfume, lotion, hairspray and makeup, and to take it off first when you get home. It keeps pieces away from products that can leave residue.</p>\n<figure data-image-slot=\"01\"></figure>\n<h2>Moments to take it off</h2>\n<ul>\n<li>Before swimming, showering or a bath.</li>\n<li>Before exercise or sports.</li>\n<li>Before cleaning, washing dishes or using household chemicals.</li>\n<li>Before sleeping, so chains do not catch and earrings stay comfortable.</li>\n</ul>\n<blockquote data-variant=\"pull\"><p>Last on, first off.</p></blockquote>\n<h2>Gentle cleaning</h2>\n<p>After wearing, a soft, dry, lint-free cloth is usually enough to remove fingerprints and residue. Avoid abrasive cloths, harsh chemicals and soaking, unless a product's care information says otherwise.</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>Storing your pieces</h2>\n<ul>\n<li><strong>Give each piece its own place:</strong> pieces stored together can rub against each other.</li>\n<li><strong>Fasten chains before storing them:</strong> it helps prevent tangles.</li>\n<li><strong>Keep them dry:</strong> a drawer or box away from steamy bathrooms is a good spot.</li>\n<li><strong>Travel smart:</strong> a small pouch or a roll with compartments keeps pieces apart on the move.</li>\n</ul>\n<figure data-image-slot=\"04\"></figure>\n<h2>A note on expectations</h2>\n<p>Even with care, finishes on fashion jewelry can change with wear over time. These habits are about enjoying your pieces, not a promise of how long they will last.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "A tidy open jewelry box with separate compartments holding a few pieces",
+      "alt": "An open jewelry box with separate compartments holding a few pieces.",
+      "caption": null,
+      "prompt": "Subject: an open blush fabric-lined jewelry box with separate compartments, each holding one unbranded piece (a ring, small earrings, a fastened fine chain). Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, three-quarter top view, box slightly left of center. Lighting: soft morning window light. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "inline",
+      "ratio": "4:5",
+      "subject": "A perfume bottle (unbranded) and a necklace on a dressing table, with the necklace set aside",
+      "alt": "An unbranded perfume bottle and a necklace set aside on a dressing table.",
+      "caption": null,
+      "prompt": "Subject: a plain unbranded glass perfume bottle and a fine necklace set a little apart from it on a pale dressing table. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait, eye-level, bottle in soft focus behind, necklace in front. Lighting: soft daylight. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A soft folded cloth beside a ring",
+      "alt": "A soft folded cloth beside a ring.",
+      "caption": "A soft, dry cloth.",
+      "prompt": "Subject: a soft folded cream microfiber cloth beside a plain unbranded ring on a wooden surface. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, cloth and ring side by side. Lighting: soft diffused light. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A fastened fine chain laid straight on fabric",
+      "alt": "A fastened fine chain laid straight on fabric.",
+      "caption": "Fasten chains before storing.",
+      "prompt": "Subject: a fine unbranded chain with its clasp fastened, laid straight on blush fabric. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square, top-down, chain diagonal, matching its pair. Lighting: soft diffused light matching its pair. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "content",
+      "ratio": "3:2",
+      "subject": "A small travel jewelry roll opened to show separate pockets",
+      "alt": "An open travel jewelry roll with separate pockets.",
+      "caption": null,
+      "prompt": "Subject: a small open fabric travel jewelry roll showing separate pockets, a few unbranded pieces tucked in. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, top-down, roll unrolled across the frame. Lighting: soft even daylight. Aspect ratio: 3:2. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "Care: merchant- or manufacturer-approved care instructions (US-077) do not exist yet. Everything here is general advice; replace or align it with official care information when US-077 is done.",
+    "Check that the general advice suits the materials actually in the catalog; some materials need specific care.",
+    "No durability claims: keep 'can change with wear over time' and do not promise that pieces will not tarnish or fade.",
+    "'A widely shared habit' is general jewelry-care guidance, not a cited study; keep it phrased that way."
+  ]
+}

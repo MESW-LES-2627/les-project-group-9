@@ -16,7 +16,9 @@
     "codegen": "shopify hydrogen codegen && react-router typegen",
     "test:e2e": "playwright test",
     "test:staging:ratings": "vitest run --config vitest.staging.config.ts",
-    "blog:drafts": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/publish-blog-drafts.ts"
+    "blog:sync": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sync-blog-articles.ts",
+    "blog:images": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/upload-blog-images.ts",
+    "blog:checklist": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-blog-image-checklist.ts"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {
