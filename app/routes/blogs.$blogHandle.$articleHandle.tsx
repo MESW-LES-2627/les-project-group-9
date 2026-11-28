@@ -4,6 +4,7 @@ import {Image} from '@shopify/hydrogen';
 import {ArticleByline} from '~/components/blog/ArticleByline';
 import {ArticleTags} from '~/components/blog/ArticleTags';
 import {RichText} from '~/components/RichText';
+import {ImagePlaceholder} from '~/components/shared/ImagePlaceholder';
 import {SafeHtml} from '~/components/shared/SafeHtml';
 import {blogPath, contentMeta} from '~/lib/blog/content';
 import {translatorFromMatches, useTranslation} from '~/lib/i18n';
@@ -92,9 +93,13 @@ export default function Article() {
             sizes="(min-width: 768px) 768px, 100vw"
           />
         </figure>
-      ) : null}
+      ) : (
+        <div className="mt-10">
+          <ImagePlaceholder className="aspect-video" />
+        </div>
+      )}
 
-      <div className="mt-10">
+      <div className="mt-10 flow-root">
         <RichText>
           <SafeHtml html={article.contentHtml} />
         </RichText>

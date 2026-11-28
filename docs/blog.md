@@ -13,7 +13,7 @@ articles, author pages and tag filters.
 | --- | --- | --- |
 | `/blogs` | `blogs._index.tsx` | The shop's blogs, or an empty state |
 | `/blogs/:blogHandle` (e.g. `/blogs/journal`) | `blogs.$blogHandle._index.tsx` | Article cards, newest first, 9 per page with "Load more"/"Load previous"; an empty state when the blog has no published articles; 404 when the blog does not exist |
-| `/blogs/:blogHandle/:articleHandle` | `blogs.$blogHandle.$articleHandle.tsx` | Title, publish date, author (when set), excerpt, featured image with its alt text (when set), content, tags, and a link back to the blog; 404 when the blog or article does not exist |
+| `/blogs/:blogHandle/:articleHandle` | `blogs.$blogHandle.$articleHandle.tsx` | Title, publish date, author (when set), excerpt, featured image with its alt text (or a placeholder), content, tags, and a link back to the blog; 404 when the blog or article does not exist |
 
 - **Data:** Storefront API (`unauthenticated_read_content`). Queries declare `$language`/
   `$country` with `@inContext`; Hydrogen fills them from the active locale, so Shopify returns
@@ -29,24 +29,51 @@ articles, author pages and tag filters.
   `meta.blogsDescription` and `meta.articleFallback`. Article text is Shopify content and is
   never translated in code.
 - **Components:** `components/blog/ArticleCard.tsx`, `ArticleByline.tsx`, `ArticleTags.tsx`;
-  article typography reuses `components/RichText.tsx`.
+  `components/shared/ImagePlaceholder.tsx`; article typography reuses `components/RichText.tsx`.
+- **No featured image:** cards and the article header show an empty 16:9 box
+  (`ImagePlaceholder`), hidden from assistive technology (`aria-hidden`), with no message.
 
 ### Safe article HTML
 
 Article bodies are rendered with `components/shared/SafeHtml.tsx`, never with
 `dangerouslySetInnerHTML`. `app/lib/safe-html.ts` parses the HTML into a tree that keeps only
-an allow list of text elements (paragraphs, headings h2 to h6, lists, emphasis, quotes, code,
-figures, tables, links and images) and React builds the elements, escaping all text.
+an allow list of elements and attributes, and React builds the elements, escaping all text.
 
 - Removed with their content: `script`, `style`, `iframe`, `object`, `embed`, `svg`, `form`,
   `video` and similar. Unknown elements (e.g. `div`) are unwrapped and their text is kept.
-- Attributes: only `href`/`title` on links, `src`/`alt`/`width`/`height` on images and
-  `colspan`/`rowspan` on cells. Event handlers, `style` and `class` are dropped.
+- Attributes: only `href`/`title` on links, `src`/`alt`/`width`/`height` on images,
+  `colspan`/`rowspan` on cells and the restricted data attributes below. Event handlers,
+  `style`, `class` and any other attribute are dropped.
 - Links keep relative paths, fragments and `http(s)`/`mailto`/`tel` URLs (obfuscated schemes
   such as `java\tscript:` are caught); absolute links get `rel="noopener noreferrer"`.
-  Images need an `https` or protocol-relative `src`.
 - An `h1` in the body becomes `h2`, so the article title stays the page's only `h1`.
 - No dependency was added. Embedded videos or iframes in an article body are **not shown**.
+
+### Layout blocks
+
+| Block | Markup | Rendering |
+| --- | --- | --- |
+| Headings, paragraphs, lists, links, emphasis | `h2`–`h6`, `p`, `ul`/`ol`/`li`, `a`, `strong`/`em` | Article typography (`RichText`); `h2`/`h3` clear floating figures |
+| Quote | `<blockquote>` | Tinted box |
+| Pull quote | `<blockquote data-variant="pull">` | Large centered display text between two rules |
+| Separator | `<hr>` | Short centered rule |
+| Figure | `<figure>` with optional `<figcaption>` | Full text width, caption below |
+| Figure layout | `data-layout="wide"` | Wider than the text from `lg` up |
+| | `data-layout="inline"` | Floats right at 40% width from `md` up |
+| | `data-layout="half"` | Floats left at 50% width from `md` up |
+| | `data-layout="pair"` | A frame for two slot figures, side by side from `sm` up |
+| Image slot | `data-image-slot="01"` (a short lower-case id) and `data-ratio` | See below |
+| Image | `<img src alt width height>` | Only as the single image of a non-pair figure, only with an `https://cdn.shopify.com/` source and an `alt` attribute; always `loading="lazy"` |
+
+- Ratios (`data-ratio`): `16:9`, `21:9`, `3:2`, `4:3`, `1:1`, `4:5`, `3:4` (width:height).
+- Every value is checked against a fixed list and mapped to classes written in `SafeHtml.tsx`
+  (`LAYOUT_CLASSES`, `RATIO_CLASSES`); classes from the source are never used. Unknown values
+  are dropped. On phones every figure is full width.
+- Figures nest only directly inside a pair (and lose their own layout there); a figure nested
+  anywhere else is unwrapped.
+- **Placeholders:** a slot figure without an image renders an empty box with the slot's
+  aspect ratio (`ImagePlaceholder`, `aria-hidden`). If the figure has no caption, the whole
+  figure is hidden from assistive technology. No technical message is shown.
 
 Shopify pages (`pages.$handle.tsx`) still inject their HTML through `RichText`'s `html` prop;
 moving them to `SafeHtml` is a proposed follow-up outside this story.
@@ -152,12 +179,12 @@ approval.
 
 | Layer | File | Proves |
 | --- | --- | --- |
-| Unit | `tests/unit/safe-html.test.ts` | Allow list, XSS vectors (scripts, handlers, obfuscated `javascript:` links, data URLs), entities, malformed markup |
+| Unit | `tests/unit/safe-html.test.ts` | Allow list, XSS vectors (scripts, handlers, obfuscated `javascript:` links, data URLs), figure layouts, slots and ratios, images only in figures with Shopify CDN sources and alt text, pairs, pull quotes, entities, malformed markup |
 | Unit | `tests/unit/blog-content.test.ts` | Paths, description truncation, SEO meta fallbacks |
 | Unit | `tests/unit/blog-routes.test.ts` | Loaders: empty blog, 404 for missing blog/article, no hardcoded language; `meta` |
 | Unit | `tests/unit/blog-drafts.test.ts` | Draft rules, the 6 versioned drafts, domain/argument checks, plan, unpublished create input |
 | Unit | `tests/unit/publish-blog-drafts.test.ts` | Script flow against a fake Shopify: no request before validation, dry run never mutates, write creates only missing drafts, token never printed, userErrors exit 1, token-exchange and missing-blog stops |
-| Component | `tests/components/shared/SafeHtml.test.tsx`, `tests/components/blog/ArticleCard.test.tsx` | Safe rendering in the DOM; card, byline (localized date) and tags |
+| Component | `tests/components/shared/SafeHtml.test.tsx`, `tests/components/blog/ArticleCard.test.tsx` | Safe rendering in the DOM, layout classes, hidden placeholders, lazy images; card placeholder, byline (localized date) and tags |
 | E2E | `tests/e2e/blog.spec.ts`, `tests/e2e/footer.spec.ts` | 404 for missing blog/article, blogs index, Journal listing → article (skipped when the store has no Journal or no published article, e.g. mock.shop), no horizontal scroll at 375px, footer link |
 
 The script is never run against Shopify by the tests.

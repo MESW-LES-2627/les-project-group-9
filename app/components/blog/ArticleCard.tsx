@@ -2,6 +2,7 @@ import {Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import type {ArticleItemFragment} from 'storefrontapi.generated';
 import {ArticleByline} from '~/components/blog/ArticleByline';
+import {ImagePlaceholder} from '~/components/shared/ImagePlaceholder';
 import {articlePath} from '~/lib/blog/content';
 
 type Props = {
@@ -23,7 +24,9 @@ export function ArticleCard({article, loading}: Props) {
             loading={loading}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           />
-        ) : null}
+        ) : (
+          <ImagePlaceholder className="h-full" />
+        )}
       </div>
       <ArticleByline
         authorName={article.author?.name}

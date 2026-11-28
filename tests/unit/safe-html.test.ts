@@ -1,9 +1,9 @@
 import {describe, expect, it} from 'vitest';
 import {
   decodeEntities,
-  hasHtmlAttributes,
   isSafeHref,
-  listHtmlTags,
+  isShopifyCdnUrl,
+  listHtmlElements,
   parseSafeHtml,
   type SafeNode,
 } from '../../app/lib/safe-html';
@@ -42,8 +42,8 @@ describe('parseSafeHtml', () => {
 
   it('drops event handlers, styles and classes', () => {
     expect(clean('<p onclick="steal()" style="color:red" class="x">Text</p>')).toBe('<p>Text</p>');
-    expect(clean('<img src="https://cdn.shopify.com/a.jpg" onerror="steal()" alt="A">')).toBe(
-      '<img src="https://cdn.shopify.com/a.jpg" alt="A"></img>',
+    expect(clean('<figure><img src="https://cdn.shopify.com/a.jpg" onerror="steal()" alt="A"></figure>')).toBe(
+      '<figure><img src="https://cdn.shopify.com/a.jpg" alt="A" loading="lazy" decoding="async"></img></figure>',
     );
   });
 
@@ -61,12 +61,56 @@ describe('parseSafeHtml', () => {
     );
   });
 
-  it('keeps images only with an https or protocol-relative source', () => {
-    expect(clean('<img src="http://example.com/a.jpg" alt="A">')).toBe('');
-    expect(clean('<img src="data:image/png;base64,AAAA">')).toBe('');
-    expect(clean('<img src="//cdn.shopify.com/a.jpg" width="20" height="abc">')).toBe(
-      '<img src="//cdn.shopify.com/a.jpg" width="20"></img>',
+  it('keeps images only inside a figure, with a Shopify CDN source and alt text', () => {
+    const img = (src: string, extra = ' alt="A"') => clean(`<figure><img src="${src}"${extra}></figure>`);
+    expect(img('http://cdn.shopify.com/a.jpg')).toBe('<figure></figure>');
+    expect(img('https://example.com/a.jpg')).toBe('<figure></figure>');
+    expect(img('https://cdn.shopify.com.evil.example/a.jpg')).toBe('<figure></figure>');
+    expect(img('//cdn.shopify.com/a.jpg')).toBe('<figure></figure>');
+    expect(img('data:image/png;base64,AAAA')).toBe('<figure></figure>');
+    expect(img('https://cdn.shopify.com/a.jpg', '')).toBe('<figure></figure>');
+    expect(img('https://cdn.shopify.com/a.jpg', ' alt="A" width="20" height="abc"')).toBe(
+      '<figure><img src="https://cdn.shopify.com/a.jpg" alt="A" width="20" loading="lazy" decoding="async"></img></figure>',
     );
+    expect(clean('<p><img src="https://cdn.shopify.com/a.jpg" alt="A"></p>')).toBe('<p></p>');
+    expect(clean('<img src="https://cdn.shopify.com/a.jpg" alt="A">')).toBe('');
+  });
+
+  it('keeps one image per figure', () => {
+    expect(clean('<figure><img src="https://cdn.shopify.com/a.jpg" alt="A"><img src="https://cdn.shopify.com/b.jpg" alt="B"></figure>')).toBe(
+      '<figure><img src="https://cdn.shopify.com/a.jpg" alt="A" loading="lazy" decoding="async"></img></figure>',
+    );
+  });
+
+  it('keeps figure layout, slot and ratio attributes only with allowed values', () => {
+    expect(clean('<figure data-layout="wide" data-image-slot="01" data-ratio="21:9"><figcaption>Cap</figcaption></figure>')).toBe(
+      '<figure data-layout="wide" data-image-slot="01" data-ratio="21:9"><figcaption>Cap</figcaption></figure>',
+    );
+    expect(clean('<figure data-layout="giant" data-image-slot="Bad Slot!" data-ratio="2:1" class="x" style="a" data-x="y"></figure>')).toBe(
+      '<figure></figure>',
+    );
+    expect(clean('<p data-layout="wide">x</p>')).toBe('<p>x</p>');
+  });
+
+  it('nests slot figures only directly inside a pair', () => {
+    expect(
+      clean('<figure data-layout="pair" data-image-slot="09"><figure data-image-slot="01" data-layout="wide"></figure><figure data-image-slot="02"></figure></figure>'),
+    ).toBe('<figure data-layout="pair"><figure data-image-slot="01"></figure><figure data-image-slot="02"></figure></figure>');
+    expect(clean('<figure data-layout="wide"><figure data-image-slot="01"><figcaption>a</figcaption></figure><p>after</p></figure>')).toBe(
+      '<figure data-layout="wide"><figcaption>a</figcaption><p>after</p></figure>',
+    );
+    expect(clean('<figure data-layout="pair"><img src="https://cdn.shopify.com/a.jpg" alt="A"></figure>')).toBe(
+      '<figure data-layout="pair"></figure>',
+    );
+  });
+
+  it('keeps the pull-quote variant on blockquotes only', () => {
+    expect(clean('<blockquote data-variant="pull"><p>Q</p></blockquote>')).toBe('<blockquote data-variant="pull"><p>Q</p></blockquote>');
+    expect(clean('<blockquote data-variant="loud"><p>Q</p></blockquote>')).toBe('<blockquote><p>Q</p></blockquote>');
+  });
+
+  it('keeps separators', () => {
+    expect(clean('<p>a</p><hr class="x"><p>b</p>')).toBe('<p>a</p><hr></hr><p>b</p>');
   });
 
   it('unwraps unknown elements and keeps their text', () => {
@@ -128,10 +172,21 @@ describe('decodeEntities', () => {
   });
 });
 
-describe('listHtmlTags and hasHtmlAttributes', () => {
-  it('report the raw elements and attributes of a fragment', () => {
-    expect(listHtmlTags('<p>a</p><H2>b</H2><script>x</script>').sort()).toEqual(['h2', 'p', 'script']);
-    expect(hasHtmlAttributes('<p>a</p>')).toBe(false);
-    expect(hasHtmlAttributes('<p class="x">a</p>')).toBe(true);
+describe('isShopifyCdnUrl', () => {
+  it('accepts only https URLs on cdn.shopify.com', () => {
+    expect(isShopifyCdnUrl('https://cdn.shopify.com/s/files/1/a.jpg?v=1')).toBe(true);
+    expect(isShopifyCdnUrl('https://user:pw@cdn.shopify.com/a.jpg')).toBe(false);
+    expect(isShopifyCdnUrl('https://cdn.shopify.com')).toBe(false);
+    expect(isShopifyCdnUrl('javascript:alert(1)')).toBe(false);
+  });
+});
+
+describe('listHtmlElements', () => {
+  it('reports the raw start tags and attributes of a fragment, in order', () => {
+    expect(listHtmlElements('<p>a</p><H2 class="x">b</H2><script>x</script>')).toEqual([
+      {tag: 'p', attrs: {}},
+      {tag: 'h2', attrs: {class: 'x'}},
+      {tag: 'script', attrs: {}},
+    ]);
   });
 });

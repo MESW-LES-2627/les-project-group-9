@@ -7,9 +7,28 @@
  * handlers, inline styles, classes and links with schemes other than
  * http(s)/mailto/tel. Unknown elements are unwrapped (their text is kept).
  *
- * The module has no imports so that `scripts/publish-blog-drafts.ts` can load it
+ * Article layout blocks use a few restricted data attributes, each limited to a
+ * fixed list of values (`FIGURE_LAYOUTS`, `FIGURE_RATIOS`, `QUOTE_VARIANTS`);
+ * the renderer maps them to its own classes. Images are kept only as the single
+ * image of a `figure`, with an `https://cdn.shopify.com/` source and an `alt`.
+ *
+ * The module has no imports so that the blog scripts in `scripts/` can load it
  * with Node's type stripping.
  */
+
+/** `figure[data-layout]` values. A `pair` holds two slot figures side by side. */
+export const FIGURE_LAYOUTS = ['wide', 'inline', 'half', 'pair'] as const;
+export type FigureLayout = (typeof FIGURE_LAYOUTS)[number];
+
+/** `figure[data-ratio]` values (width:height). */
+export const FIGURE_RATIOS = ['16:9', '21:9', '3:2', '4:3', '1:1', '4:5', '3:4'] as const;
+export type FigureRatio = (typeof FIGURE_RATIOS)[number];
+
+/** `blockquote[data-variant]` values. */
+export const QUOTE_VARIANTS = ['pull'] as const;
+
+/** `figure[data-image-slot]`: a short lower-case id such as `01`. */
+export const SLOT_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 export type SafeElement = {
   type: 'element';
@@ -42,12 +61,12 @@ const ALLOWED: Record<string, readonly string[]> = {
   sub: [],
   sup: [],
   span: [],
-  blockquote: [],
+  blockquote: ['data-variant'],
   cite: [],
   q: [],
   code: [],
   pre: [],
-  figure: [],
+  figure: ['data-layout', 'data-image-slot', 'data-ratio'],
   figcaption: [],
   a: ['href', 'title'],
   img: ['src', 'alt', 'width', 'height'],
@@ -71,7 +90,7 @@ const DROPPED = new Set(['script', 'style', 'iframe', 'object', 'embed', 'frame'
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title', 'xmp', 'noscript', 'iframe', 'noembed', 'noframes']);
 
 /** Containers where whitespace-only text is invalid in the DOM (hydration warnings). */
-const NO_TEXT = new Set(['table', 'thead', 'tbody', 'tr', 'ul', 'ol']);
+const NO_TEXT = new Set(['table', 'thead', 'tbody', 'tr', 'ul', 'ol', 'figure']);
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
@@ -218,10 +237,23 @@ export function isSafeHref(value: string): boolean {
   return !HAS_SCHEME.test(compact) || ALLOWED_SCHEMES.test(compact);
 }
 
-/** Image sources: absolute https or protocol-relative URLs only. */
-function isSafeImageSrc(value: string): boolean {
-  return /^(https:)?\/\/[^\s/]/i.test(value.trim());
+/** Image sources: absolute `https://cdn.shopify.com/` URLs only (Shopify Files). */
+export function isShopifyCdnUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!/^https:\/\/cdn\.shopify\.com\/\S+$/i.test(trimmed)) return false;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === 'https:' && url.hostname === 'cdn.shopify.com' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
+
+const ENUM_ATTRIBUTES: Record<string, readonly string[]> = {
+  'data-layout': FIGURE_LAYOUTS,
+  'data-ratio': FIGURE_RATIOS,
+  'data-variant': QUOTE_VARIANTS,
+};
 
 function sanitizeAttributes(tag: string, attrs: Record<string, string>): Record<string, string> | null {
   const kept: Record<string, string> = {};
@@ -231,21 +263,55 @@ function sanitizeAttributes(tag: string, attrs: Record<string, string>): Record<
     if (name === 'href') {
       if (isSafeHref(value)) kept.href = value.trim();
     } else if (name === 'src') {
-      if (isSafeImageSrc(value)) kept.src = value.trim();
+      if (isShopifyCdnUrl(value)) kept.src = value.trim();
+    } else if (name in ENUM_ATTRIBUTES) {
+      if (ENUM_ATTRIBUTES[name].includes(value.trim())) kept[name] = value.trim();
+    } else if (name === 'data-image-slot') {
+      if (SLOT_ID_PATTERN.test(value.trim())) kept[name] = value.trim();
     } else if (['width', 'height', 'colspan', 'rowspan'].includes(name)) {
       if (/^\d{1,4}$/.test(value.trim())) kept[name] = value.trim();
     } else {
       kept[name] = value;
     }
   }
-  if (tag === 'img' && !kept.src) return null;
+  if (tag === 'img') {
+    if (!kept.src || kept.alt === undefined) return null;
+    kept.loading = 'lazy';
+    kept.decoding = 'async';
+  }
+  if (tag === 'figure' && kept['data-layout'] === 'pair') {
+    // A pair is only a frame for two slot figures.
+    delete kept['data-image-slot'];
+    delete kept['data-ratio'];
+  }
   if (tag === 'a' && kept.href && /^(https?:)?\/\//i.test(kept.href)) {
     kept.rel = 'noopener noreferrer';
   }
   return kept;
 }
 
-type Frame = {tag: string; children: SafeNode[] | null};
+/** An open element. `children` is null inside removed content. */
+type Frame = {tag: string; children: SafeNode[] | null; attrs?: Record<string, string>};
+
+const isElement = (node: SafeNode, tag: string) => node.type === 'element' && node.tag === tag;
+
+/**
+ * Where an allowed element may appear. Images only as the one image of a
+ * non-pair figure; figures nest only directly inside a pair (and then lose
+ * their own layout). Returns false to unwrap the element.
+ */
+function fitsContext(tag: string, attrs: Record<string, string>, parent: Frame): boolean {
+  const parentIsFigure = parent.tag === 'figure' && parent.attrs !== undefined;
+  const parentIsPair = parentIsFigure && parent.attrs?.['data-layout'] === 'pair';
+  if (tag === 'img') {
+    return parentIsFigure && !parentIsPair && !(parent.children ?? []).some((node) => isElement(node, 'img'));
+  }
+  if (tag === 'figure' && parent.tag === 'figure') {
+    if (!parentIsPair) return false;
+    delete attrs['data-layout'];
+  }
+  return true;
+}
 
 /** Parses HTML into a tree of allowed elements. Never throws. */
 export function parseSafeHtml(html: string | null | undefined): SafeNode[] {
@@ -283,11 +349,15 @@ export function parseSafeHtml(html: string | null | undefined): SafeNode[] {
     if (!(tag in ALLOWED)) continue;
 
     const attrs = top.children ? sanitizeAttributes(tag, token.attrs) : null;
-    if (top.children && attrs) {
+    if (top.children && attrs && !fitsContext(tag, attrs, top)) {
+      // Unwrapped: a transparent frame keeps the children in the parent and
+      // absorbs this element's closing tag.
+      if (!isVoid) stack.push({tag, children: top.children});
+    } else if (top.children && attrs) {
       const element: SafeElement = {type: 'element', tag, attrs, children: []};
       top.children.push(element);
       if (!VOID.has(tag) && !token.selfClosing) {
-        stack.push({tag, children: element.children});
+        stack.push({tag, children: element.children, attrs});
       }
     } else if (!isVoid) {
       stack.push({tag, children: null});
@@ -296,18 +366,19 @@ export function parseSafeHtml(html: string | null | undefined): SafeNode[] {
   return root;
 }
 
+/** Every start tag of a fragment as written (lower-cased names, raw attributes), in order. */
+export function listHtmlElements(html: string): Array<{tag: string; attrs: Record<string, string>}> {
+  return tokenize(html).flatMap((token) =>
+    token.kind === 'start' ? [{tag: token.tag, attrs: token.attrs}] : [],
+  );
+}
+
 /** Names of all elements used in an HTML fragment, lower-cased and unmodified. */
 export function listHtmlTags(html: string): string[] {
-  const tags = new Set<string>();
-  for (const token of tokenize(html)) {
-    if (token.kind === 'start') tags.add(token.tag);
-  }
-  return [...tags];
+  return [...new Set(listHtmlElements(html).map((element) => element.tag))];
 }
 
 /** Whether any element in the fragment carries attributes. */
 export function hasHtmlAttributes(html: string): boolean {
-  return tokenize(html).some(
-    (token) => token.kind === 'start' && Object.keys(token.attrs).length > 0,
-  );
+  return listHtmlElements(html).some((element) => Object.keys(element.attrs).length > 0);
 }

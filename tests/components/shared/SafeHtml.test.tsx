@@ -42,4 +42,54 @@ describe('SafeHtml', () => {
     );
     expect(container.querySelector('td')).toHaveAttribute('colspan', '2');
   });
+
+  it('renders an empty slot as a hidden placeholder with the slot ratio', () => {
+    const {container} = render(
+      <SafeHtml html={'<figure data-image-slot="01" data-layout="inline" data-ratio="4:5"></figure>'} />,
+    );
+    const figure = container.querySelector('figure');
+    expect(figure).toHaveAttribute('aria-hidden', 'true');
+    expect(figure?.className).toContain('md:float-right');
+    const placeholder = container.querySelector('[data-placeholder]');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    expect(placeholder?.className).toContain('aspect-[4/5]');
+    expect(container).not.toHaveTextContent(/.+/);
+  });
+
+  it('keeps the caption of an empty slot readable, and hides only the box', () => {
+    render(<SafeHtml html={'<figure data-image-slot="01"><figcaption>A caption</figcaption></figure>'} />);
+    const figure = screen.getByText('A caption').closest('figure') as HTMLElement;
+    expect(figure).not.toHaveAttribute('aria-hidden');
+    expect(figure.querySelector('[data-placeholder]')?.className).toContain('aspect-video');
+  });
+
+  it('renders an uploaded slot image lazily, with alt text and the slot ratio', () => {
+    render(
+      <SafeHtml
+        html={'<figure data-image-slot="02" data-layout="wide" data-ratio="21:9"><img src="https://cdn.shopify.com/s/a.jpg" alt="Chains on a table" width="2100" height="900"><figcaption>Cap</figcaption></figure>'}
+      />,
+    );
+    const img = screen.getByRole('img', {name: 'Chains on a table'});
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img.className).toContain('aspect-[21/9]');
+    expect(img.closest('figure')?.className).toContain('lg:-mx-24');
+    expect(document.querySelector('[data-placeholder]')).toBeNull();
+  });
+
+  it('lays out a pair as a grid of two slot figures', () => {
+    const {container} = render(
+      <SafeHtml html={'<figure data-layout="pair"><figure data-image-slot="02" data-ratio="1:1"></figure><figure data-image-slot="03" data-ratio="1:1"></figure></figure>'} />,
+    );
+    const outer = container.querySelector('figure[data-layout="pair"]');
+    expect(outer?.className).toContain('sm:grid-cols-2');
+    expect(container.querySelectorAll('[data-placeholder]')).toHaveLength(2);
+  });
+
+  it('never uses classes or styles from the source', () => {
+    const {container} = render(
+      <SafeHtml html={'<figure class="evil" style="position:fixed" data-layout="wide"><figcaption class="x">C</figcaption></figure><blockquote data-variant="pull" class="y"><p>Q</p></blockquote>'} />,
+    );
+    expect(container.querySelector('.evil, .x, .y, [style]')).toBeNull();
+    expect(container.querySelector('blockquote')).toHaveAttribute('data-variant', 'pull');
+  });
 });

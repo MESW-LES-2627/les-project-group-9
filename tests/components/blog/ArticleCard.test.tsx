@@ -51,6 +51,7 @@ describe('ArticleCard', () => {
     render(<ArticleCard article={article({image: null, author: null, excerpt: null})} />);
 
     expect(screen.queryByRole('img')).toBeNull();
+    expect(document.querySelector('[data-placeholder]')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.queryByText(/^By /)).toBeNull();
     expect(screen.getByRole('link', {name: 'Welcome'})).toBeInTheDocument();
   });
