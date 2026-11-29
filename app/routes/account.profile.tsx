@@ -14,11 +14,27 @@ import {PreferencesData} from '~/components/account/PreferencesData';
 import {PreferencesForm} from '~/components/account/PreferencesForm';
 import {RingSizeForm} from '~/components/account/RingSizeForm';
 import {getPreferenceOptions} from '~/lib/profile/preference-options.server';
-import {translatorFor, translatorFromMatches, useTranslation} from '~/lib/i18n';
+import {
+  validateCustomerName,
+  type CustomerNameErrors,
+  type CustomerNameField,
+} from '~/lib/profile/customer-name';
+import {
+  translatorFor,
+  translatorFromMatches,
+  useTranslation,
+  type MessageKey,
+} from '~/lib/i18n';
 
 export type ActionResponse = {
   error: string | null;
+  fieldErrors?: CustomerNameErrors;
   customer: CustomerFragment | null;
+};
+
+const REQUIRED_MESSAGE: Record<CustomerNameField, MessageKey> = {
+  firstName: 'profile.error.firstNameRequired',
+  lastName: 'profile.error.lastNameRequired',
 };
 
 export const meta: Route.MetaFunction = ({matches}) => {
@@ -48,14 +64,17 @@ export async function action({request, context}: Route.ActionArgs) {
 
   const form = await request.formData();
 
+  // Both names are required; blank input never reaches Shopify.
+  const name = validateCustomerName(form);
+  if (!name.ok) {
+    return data(
+      {error: null, fieldErrors: name.errors, customer: null},
+      {status: 400},
+    );
+  }
+
   try {
-    const customer: CustomerUpdateInput = {};
-    for (const key of ['firstName', 'lastName'] as const) {
-      const value = form.get(key);
-      if (typeof value === 'string') {
-        customer[key] = value.trim();
-      }
-    }
+    const customer: CustomerUpdateInput = name.value;
 
     const {data, errors} = await customerAccount.mutate(
       CUSTOMER_UPDATE_MUTATION,
@@ -89,6 +108,52 @@ export async function action({request, context}: Route.ActionArgs) {
   }
 }
 
+/** Required name field with its translated error, linked for screen readers. */
+function NameInput({
+  field,
+  label,
+  autoComplete,
+  defaultValue,
+  error,
+}: {
+  field: CustomerNameField;
+  label: string;
+  autoComplete: string;
+  defaultValue: string;
+  error?: CustomerNameErrors[CustomerNameField];
+}) {
+  const t = useTranslation();
+  const errorId = `${field}-error`;
+
+  return (
+    <div>
+      <label className="block">
+        <span className="text-[11px] uppercase tracking-[0.15em] text-primary">
+          {label}
+        </span>
+        <input
+          id={field}
+          name={field}
+          type="text"
+          required
+          autoComplete={autoComplete}
+          placeholder={label}
+          aria-label={label}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          defaultValue={defaultValue}
+          className="mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-ink aria-[invalid=true]:border-red-700"
+        />
+      </label>
+      {error ? (
+        <p id={errorId} role="alert" className="mt-1 text-sm text-red-700">
+          {t(REQUIRED_MESSAGE[field])}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export default function AccountProfile() {
   const {preferenceOptions} = useLoaderData<typeof loader>();
   const account = useOutletContext<{customer: CustomerFragment}>();
@@ -108,37 +173,20 @@ export default function AccountProfile() {
           <fieldset className="space-y-4">
             <legend className="sr-only">{t('profile.personalInfo')}</legend>
 
-            <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.15em] text-primary">
-                {t('address.firstName')}
-              </span>
-              <input
-                id="firstName"
-                name="firstName"
-                type="text"
-                autoComplete="given-name"
-                placeholder={t('address.firstName')}
-                aria-label={t('address.firstName')}
-                defaultValue={customer.firstName ?? ''}
-                className="mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-ink"
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.15em] text-primary">
-                {t('address.lastName')}
-              </span>
-              <input
-                id="lastName"
-                name="lastName"
-                type="text"
-                autoComplete="family-name"
-                placeholder={t('address.lastName')}
-                aria-label={t('address.lastName')}
-                defaultValue={customer.lastName ?? ''}
-                className="mt-1 w-full border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-ink"
-              />
-            </label>
+            <NameInput
+              field="firstName"
+              label={t('address.firstName')}
+              autoComplete="given-name"
+              defaultValue={customer.firstName ?? ''}
+              error={action?.fieldErrors?.firstName}
+            />
+            <NameInput
+              field="lastName"
+              label={t('address.lastName')}
+              autoComplete="family-name"
+              defaultValue={customer.lastName ?? ''}
+              error={action?.fieldErrors?.lastName}
+            />
           </fieldset>
 
           {action?.error ? (

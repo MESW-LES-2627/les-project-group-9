@@ -534,6 +534,8 @@ export const en = {
   'profile.updating': 'Updating',
   'profile.update': 'Update',
   'profile.error.update': 'Customer profile update failed.',
+  'profile.error.firstNameRequired': 'Enter your first name.',
+  'profile.error.lastNameRequired': 'Enter your last name.',
 
   // Preferences and ring sizes
   'preferences.title': 'Preferences',

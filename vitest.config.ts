@@ -21,10 +21,10 @@ export default defineConfig({
       reporter: ['text', 'json-summary', 'json'],
       reportOnFailure: true,
       thresholds: {
-        statements: 45,
-        branches: 40,
-        functions: 45,
-        lines: 45,
+        statements: 85,
+        branches: 85,
+        functions: 85,
+        lines: 85,
       },
     },
     projects: [

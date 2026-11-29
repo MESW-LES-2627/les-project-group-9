@@ -33,6 +33,46 @@ export function toSafeRedirectPath(
   return `${target.pathname}${target.search}${target.hash}`;
 }
 
+const AUTH_PATHS = ['/account/login', '/account/authorize', '/account/logout'];
+
+/**
+ * Where to send the customer after Shopify login (US-078): a same-origin
+ * `return_to`/`redirect` path, else the path of a same-host Referer, else
+ * `fallback`. Auth routes are never returned, so login cannot loop.
+ */
+export function resolveLoginReturnTo(
+  request: Request,
+  fallback = '/account',
+): string {
+  const url = new URL(request.url);
+  const requested =
+    url.searchParams.get('return_to') ?? url.searchParams.get('redirect');
+  const candidate =
+    requested ?? refererPath(request.headers.get('Referer'), url.host);
+  const safe = toSafeRedirectPath(candidate, request.url, fallback);
+  const {pathname} = new URL(safe, url.origin);
+  const isAuthPath = AUTH_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+  return isAuthPath ? fallback : safe;
+}
+
+/** `/account/login` URL that brings the customer back to `returnTo`. */
+export function loginUrl(returnTo: string): string {
+  return `/account/login?${new URLSearchParams({return_to: returnTo}).toString()}`;
+}
+
+function refererPath(referer: string | null, host: string): string | null {
+  if (!referer) return null;
+  try {
+    const url = new URL(referer);
+    // Host, not origin: behind a TLS-terminating tunnel the worker sees http://.
+    return url.host === host ? `${url.pathname}${url.search}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export function redirectIfHandleIsLocalized(
   request: Request,
   ...localizedResources: Array<{

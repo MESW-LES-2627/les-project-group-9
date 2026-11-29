@@ -1,4 +1,4 @@
-import {act, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {CatalogProduct} from '~/lib/jeweliette-catalog';
@@ -66,6 +66,7 @@ function segmentFill(button: HTMLElement): HTMLElement {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('ProductSlideshow', () => {
@@ -198,5 +199,172 @@ describe('ProductSlideshow', () => {
 
     expect(segmentFill(last).style.width).toBe('0%');
     expect(segmentFill(last).parentElement).toHaveClass('overflow-hidden');
+  });
+
+  it('renders nothing without products', () => {
+    const {container} = render(<ProductSlideshow products={[]} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('falls back to the first gallery image and to the title as alt text', () => {
+    const withGallery: CatalogProduct = {
+      ...product('5', 'Piece E'),
+      featuredImage: null,
+      images: {
+        nodes: [{id: 'gid://shopify/ProductImage/50', url: '/gallery-5.jpg', altText: ''}],
+      },
+    };
+
+    render(<ProductSlideshow products={[withGallery]} />);
+
+    expect(screen.getByRole('img', {name: 'Piece E'})).toHaveAttribute(
+      'src',
+      '/gallery-5.jpg',
+    );
+  });
+
+  it('shows no image and no category when the product has neither', () => {
+    const bare: CatalogProduct = {
+      ...product('6', 'Piece F', ''),
+      featuredImage: null,
+      images: undefined,
+    };
+
+    render(<ProductSlideshow products={[bare]} />);
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('#1 Best seller')).toBeInTheDocument();
+  });
+
+  it('does not advance while the page is hidden', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+
+    render(<ProductSlideshow products={products} />);
+
+    await act(async () => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
+    expect(
+      segmentFill(screen.getByRole('button', {name: 'Show slide 1: Piece A'}))
+        .style.width,
+    ).toBe('0%');
+  });
+
+  it('returns to the first slide when the active product is removed', async () => {
+    const user = userEvent.setup();
+    const {rerender} = render(<ProductSlideshow products={products} />);
+
+    await user.click(
+      screen.getByRole('button', {name: 'Show slide 4: Piece D'}),
+    );
+    expect(screen.getByRole('link', {name: 'View Piece D'})).toBeInTheDocument();
+
+    rerender(<ProductSlideshow products={products.slice(0, 2)} />);
+
+    expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {name: 'Show slide 1: Piece A'}),
+    ).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('wraps from the first slide to the last and back with the arrows', async () => {
+    const user = userEvent.setup();
+    render(<ProductSlideshow products={products} />);
+
+    await user.click(screen.getByRole('button', {name: 'Previous slide'}));
+    expect(screen.getByRole('link', {name: 'View Piece D'})).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', {name: 'Next slide'}));
+    expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
+  });
+
+  it('autoplays from the last slide back to the first', async () => {
+    vi.useFakeTimers();
+    render(<ProductSlideshow products={products} />);
+
+    // fireEvent does not move focus, so autoplay keeps running.
+    fireEvent.click(screen.getByRole('button', {name: 'Show slide 4: Piece D'}));
+    expect(screen.getByRole('link', {name: 'View Piece D'})).toBeInTheDocument();
+
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
+  });
+
+  it('restarts progress on a manual move and fills the earlier segments', async () => {
+    vi.useFakeTimers();
+    render(<ProductSlideshow products={products} />);
+
+    const segment = (index: number, title: string) =>
+      segmentFill(
+        screen.getByRole('button', {name: `Show slide ${index}: ${title}`}),
+      );
+
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(parseFloat(segment(1, 'Piece A').style.width)).toBeCloseTo(50, 3);
+
+    fireEvent.click(screen.getByRole('button', {name: 'Next slide'}));
+    expect(segment(1, 'Piece A').style.width).toBe('100%');
+    expect(segment(2, 'Piece B').style.width).toBe('0%');
+
+    fireEvent.click(screen.getByRole('button', {name: 'Show slide 3: Piece C'}));
+    expect(segment(1, 'Piece A').style.width).toBe('100%');
+    expect(segment(2, 'Piece B').style.width).toBe('100%');
+    expect(segment(3, 'Piece C').style.width).toBe('0%');
+    expect(segment(4, 'Piece D').style.width).toBe('0%');
+  });
+
+  it('announces the slide only while focus is inside', async () => {
+    render(<ProductSlideshow products={products} />);
+
+    const status = screen.getByText('Slide 1 of 4: Piece A');
+    expect(status).toHaveAttribute('aria-live', 'off');
+    expect(status).toHaveAttribute('aria-atomic', 'true');
+
+    const next = screen.getByRole('button', {name: 'Next slide'});
+    await act(async () => {
+      next.focus();
+    });
+    expect(status).toHaveAttribute('aria-live', 'polite');
+
+    fireEvent.click(next);
+    expect(status).toHaveTextContent('Slide 2 of 4: Piece B');
+
+    await act(async () => {
+      next.blur();
+    });
+    expect(status).toHaveAttribute('aria-live', 'off');
+  });
+
+  it('stays paused when focus moves to another control inside', async () => {
+    vi.useFakeTimers();
+    render(<ProductSlideshow products={products} />);
+
+    const next = screen.getByRole('button', {name: 'Next slide'});
+    const previous = screen.getByRole('button', {name: 'Previous slide'});
+
+    await act(async () => {
+      next.focus();
+    });
+    // A blur whose next target is still inside the carousel must not resume autoplay.
+    fireEvent.blur(next, {relatedTarget: previous});
+
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
+
+    fireEvent.blur(next, {relatedTarget: document.body});
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
   });
 });

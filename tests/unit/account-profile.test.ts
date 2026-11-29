@@ -52,7 +52,7 @@ function callAction(
     error: string | null;
     customer: CustomerInput | null;
     init?: {status: number};
-    data?: {error: string};
+    data?: {error: string | null; fieldErrors?: Record<string, string>};
   }>;
 }
 
@@ -70,13 +70,28 @@ describe('account profile action', () => {
     expect(result.error).toBeNull();
   });
 
-  it('sends an empty last name so it is cleared', async () => {
+  it.each([
+    ['an empty last name', {firstName: 'Ana', lastName: ''}, {lastName: 'required'}],
+    ['an empty first name', {firstName: '', lastName: 'Silva'}, {firstName: 'required'}],
+    [
+      'both names empty',
+      {firstName: '', lastName: ''},
+      {firstName: 'required', lastName: 'required'},
+    ],
+    [
+      'names made only of spaces',
+      {firstName: '   ', lastName: '\t '},
+      {firstName: 'required', lastName: 'required'},
+    ],
+    ['a missing last name field', {firstName: 'Ana'}, {lastName: 'required'}],
+  ])('rejects %s without calling Shopify', async (_label, fields, fieldErrors) => {
     const {context, calls} = contextWith();
 
-    const result = await callAction(context, {firstName: 'Ana', lastName: ''});
+    const result = await callAction(context, fields);
 
-    expect(calls).toEqual([{firstName: 'Ana', lastName: ''}]);
-    expect(result.customer).toMatchObject({lastName: ''});
+    expect(calls).toHaveLength(0);
+    expect(result.init?.status).toBe(400);
+    expect(result.data).toEqual({error: null, fieldErrors, customer: null});
   });
 
   it('accepts one-character names', async () => {
@@ -90,23 +105,30 @@ describe('account profile action', () => {
   it('trims surrounding spaces', async () => {
     const {context, calls} = contextWith();
 
-    await callAction(context, {firstName: '  Ana ', lastName: '   '});
+    await callAction(context, {firstName: '  Ana ', lastName: ' Silva  '});
 
-    expect(calls).toEqual([{firstName: 'Ana', lastName: ''}]);
+    expect(calls).toEqual([{firstName: 'Ana', lastName: 'Silva'}]);
   });
 
   it('ignores fields other than the names', async () => {
     const {context, calls} = contextWith();
 
-    await callAction(context, {firstName: 'Ana', email: 'a@example.com'});
+    await callAction(context, {
+      firstName: 'Ana',
+      lastName: 'Silva',
+      email: 'a@example.com',
+    });
 
-    expect(calls).toEqual([{firstName: 'Ana'}]);
+    expect(calls).toEqual([{firstName: 'Ana', lastName: 'Silva'}]);
   });
 
   it('returns the API error instead of reporting success', async () => {
     const {context} = contextWith({errors: [{message: 'Name is invalid'}]});
 
-    const result = await callAction(context, {firstName: 'Ana', lastName: ''});
+    const result = await callAction(context, {
+      firstName: 'Ana',
+      lastName: 'Silva',
+    });
 
     expect(result.init?.status).toBe(400);
     expect(result.data).toEqual({error: 'Name is invalid', customer: null});
