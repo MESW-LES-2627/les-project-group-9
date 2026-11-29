@@ -1,4 +1,237 @@
 {
   "version": 1,
-  "files": {}
+  "files": {
+    "a-short-history-of-birthstones--01": {
+      "filename": "a-short-history-of-birthstones--01-3dddf5c0.jpg",
+      "sha256": "3dddf5c0fda4f3a4",
+      "fileId": "gid://shopify/MediaImage/61461202010453",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-short-history-of-birthstones--01-3dddf5c0.jpg?v=1795912424",
+      "width": 1584,
+      "height": 672
+    },
+    "a-short-history-of-birthstones--02": {
+      "filename": "a-short-history-of-birthstones--02-0e1a2dbd.jpg",
+      "sha256": "0e1a2dbd0036984c",
+      "fileId": "gid://shopify/MediaImage/61461417165141",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-short-history-of-birthstones--02-0e1a2dbd.jpg?v=1795912935",
+      "width": 928,
+      "height": 1152
+    },
+    "a-short-history-of-birthstones--03": {
+      "filename": "a-short-history-of-birthstones--03-992cfee0.jpg",
+      "sha256": "992cfee0e69b5fd8",
+      "fileId": "gid://shopify/MediaImage/61461417394517",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-short-history-of-birthstones--03-992cfee0.jpg?v=1795912938",
+      "width": 928,
+      "height": 1152
+    },
+    "a-short-history-of-birthstones--04": {
+      "filename": "a-short-history-of-birthstones--04-2de5d819.jpg",
+      "sha256": "2de5d81934d8e17c",
+      "fileId": "gid://shopify/MediaImage/61461422113109",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-short-history-of-birthstones--04-2de5d819.jpg?v=1795912942",
+      "width": 1024,
+      "height": 1024
+    },
+    "a-short-history-of-birthstones--hero": {
+      "filename": "a-short-history-of-birthstones--hero-421afebb.jpg",
+      "sha256": "421afebb1950f1ff",
+      "fileId": "gid://shopify/MediaImage/61461173207381",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-short-history-of-birthstones--hero-421afebb.jpg?v=1795912344",
+      "width": 1376,
+      "height": 768
+    },
+    "a-thoughtful-guide-to-jewelry-gifts--01": {
+      "filename": "a-thoughtful-guide-to-jewelry-gifts--01-a6d1ebac.jpg",
+      "sha256": "a6d1ebac69589280",
+      "fileId": "gid://shopify/MediaImage/61461422866773",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-thoughtful-guide-to-jewelry-gifts--01-a6d1ebac.jpg?v=1795912951",
+      "width": 928,
+      "height": 1152
+    },
+    "a-thoughtful-guide-to-jewelry-gifts--02": {
+      "filename": "a-thoughtful-guide-to-jewelry-gifts--02-df4343f1.jpg",
+      "sha256": "df4343f1052d1846",
+      "fileId": "gid://shopify/MediaImage/61461422932309",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-thoughtful-guide-to-jewelry-gifts--02-df4343f1.jpg?v=1795912954",
+      "width": 1024,
+      "height": 1024
+    },
+    "a-thoughtful-guide-to-jewelry-gifts--03": {
+      "filename": "a-thoughtful-guide-to-jewelry-gifts--03-6c398828.jpg",
+      "sha256": "6c3988284f82bf79",
+      "fileId": "gid://shopify/MediaImage/61461426602325",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-thoughtful-guide-to-jewelry-gifts--03-6c398828.jpg?v=1795912958",
+      "width": 1024,
+      "height": 1024
+    },
+    "a-thoughtful-guide-to-jewelry-gifts--04": {
+      "filename": "a-thoughtful-guide-to-jewelry-gifts--04-e9e41d3f.jpg",
+      "sha256": "e9e41d3f80fb0f94",
+      "fileId": "gid://shopify/MediaImage/61461427978581",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-thoughtful-guide-to-jewelry-gifts--04-e9e41d3f.jpg?v=1795912961",
+      "width": 1264,
+      "height": 848
+    },
+    "a-thoughtful-guide-to-jewelry-gifts--hero": {
+      "filename": "a-thoughtful-guide-to-jewelry-gifts--hero-d9578e15.jpg",
+      "sha256": "d9578e1594b25871",
+      "fileId": "gid://shopify/MediaImage/61461422801237",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/a-thoughtful-guide-to-jewelry-gifts--hero-d9578e15.jpg?v=1795912946",
+      "width": 1376,
+      "height": 768
+    },
+    "build-a-look-in-the-fitting-room--01": {
+      "filename": "build-a-look-in-the-fitting-room--01-7dbc1df9.jpg",
+      "sha256": "7dbc1df9019ff17c",
+      "fileId": "gid://shopify/MediaImage/61461428601173",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/build-a-look-in-the-fitting-room--01-7dbc1df9.jpg?v=1795912973",
+      "width": 928,
+      "height": 1152
+    },
+    "build-a-look-in-the-fitting-room--02": {
+      "filename": "build-a-look-in-the-fitting-room--02-088633a6.jpg",
+      "sha256": "088633a65b66867d",
+      "fileId": "gid://shopify/MediaImage/61461431746901",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/build-a-look-in-the-fitting-room--02-088633a6.jpg?v=1795912977",
+      "width": 1024,
+      "height": 1024
+    },
+    "build-a-look-in-the-fitting-room--03": {
+      "filename": "build-a-look-in-the-fitting-room--03-cc40a1ba.jpg",
+      "sha256": "cc40a1ba31803ce6",
+      "fileId": "gid://shopify/MediaImage/61461433811285",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/build-a-look-in-the-fitting-room--03-cc40a1ba.jpg?v=1795912982",
+      "width": 1024,
+      "height": 1024
+    },
+    "build-a-look-in-the-fitting-room--hero": {
+      "filename": "build-a-look-in-the-fitting-room--hero-3398371e.jpg",
+      "sha256": "3398371ebaf8a19b",
+      "fileId": "gid://shopify/MediaImage/61461428044117",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/build-a-look-in-the-fitting-room--hero-3398371e.jpg?v=1795912967",
+      "width": 1376,
+      "height": 768
+    },
+    "choosing-earrings-for-every-occasion--01": {
+      "filename": "choosing-earrings-for-every-occasion--01-ecf04931.jpg",
+      "sha256": "ecf049312674e6be",
+      "fileId": "gid://shopify/MediaImage/61461437382997",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-earrings-for-every-occasion--01-ecf04931.jpg?v=1795912992",
+      "width": 1024,
+      "height": 1024
+    },
+    "choosing-earrings-for-every-occasion--02": {
+      "filename": "choosing-earrings-for-every-occasion--02-0f587ba0.jpg",
+      "sha256": "0f587ba06d065ea4",
+      "fileId": "gid://shopify/MediaImage/61461439906133",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-earrings-for-every-occasion--02-0f587ba0.jpg?v=1795912998",
+      "width": 1024,
+      "height": 1024
+    },
+    "choosing-earrings-for-every-occasion--03": {
+      "filename": "choosing-earrings-for-every-occasion--03-1e441a2f.jpg",
+      "sha256": "1e441a2f3e46bf22",
+      "fileId": "gid://shopify/MediaImage/61461440102741",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-earrings-for-every-occasion--03-1e441a2f.jpg?v=1795913001",
+      "width": 1024,
+      "height": 1024
+    },
+    "choosing-earrings-for-every-occasion--04": {
+      "filename": "choosing-earrings-for-every-occasion--04-5becbc1a.jpg",
+      "sha256": "5becbc1a7d485cc7",
+      "fileId": "gid://shopify/MediaImage/61461442134357",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-earrings-for-every-occasion--04-5becbc1a.jpg?v=1795913007",
+      "width": 1024,
+      "height": 1024
+    },
+    "choosing-earrings-for-every-occasion--hero": {
+      "filename": "choosing-earrings-for-every-occasion--hero-b3516115.jpg",
+      "sha256": "b351611507bb5d1d",
+      "fileId": "gid://shopify/MediaImage/61461434696021",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-earrings-for-every-occasion--hero-b3516115.jpg?v=1795912988",
+      "width": 1376,
+      "height": 768
+    },
+    "choosing-your-ring-size--01": {
+      "filename": "choosing-your-ring-size--01-be68999c.jpg",
+      "sha256": "be68999c9f1a8247",
+      "fileId": "gid://shopify/MediaImage/61461447049557",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-your-ring-size--01-be68999c.jpg?v=1795913018",
+      "width": 896,
+      "height": 1200
+    },
+    "choosing-your-ring-size--02": {
+      "filename": "choosing-your-ring-size--02-3691f621.jpg",
+      "sha256": "3691f6219d917cc8",
+      "fileId": "gid://shopify/MediaImage/61461447213397",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-your-ring-size--02-3691f621.jpg?v=1795913021",
+      "width": 1264,
+      "height": 848
+    },
+    "choosing-your-ring-size--hero": {
+      "filename": "choosing-your-ring-size--hero-c0a1f243.jpg",
+      "sha256": "c0a1f243ca10f4ca",
+      "fileId": "gid://shopify/MediaImage/61461446492501",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/choosing-your-ring-size--hero-c0a1f243.jpg?v=1795913012",
+      "width": 1376,
+      "height": 768
+    },
+    "everyday-jewelry-care-habits--01": {
+      "filename": "everyday-jewelry-care-habits--01-ec7b5ee1.jpg",
+      "sha256": "ec7b5ee18f4fc14c",
+      "fileId": "gid://shopify/MediaImage/61461453930837",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/everyday-jewelry-care-habits--01-ec7b5ee1.jpg?v=1795913033",
+      "width": 928,
+      "height": 1152
+    },
+    "everyday-jewelry-care-habits--02": {
+      "filename": "everyday-jewelry-care-habits--02-60c417c6.jpg",
+      "sha256": "60c417c657b8133f",
+      "fileId": "gid://shopify/MediaImage/61461454455125",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/everyday-jewelry-care-habits--02-60c417c6.jpg?v=1795913039",
+      "width": 1024,
+      "height": 1024
+    },
+    "everyday-jewelry-care-habits--03": {
+      "filename": "everyday-jewelry-care-habits--03-72403395.jpg",
+      "sha256": "72403395f190aa0e",
+      "fileId": "gid://shopify/MediaImage/61461460844885",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/everyday-jewelry-care-habits--03-72403395.jpg?v=1795913043",
+      "width": 1024,
+      "height": 1024
+    },
+    "everyday-jewelry-care-habits--04": {
+      "filename": "everyday-jewelry-care-habits--04-da6891db.jpg",
+      "sha256": "da6891dbd542776f",
+      "fileId": "gid://shopify/MediaImage/61461462090069",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/everyday-jewelry-care-habits--04-da6891db.jpg?v=1795913050",
+      "width": 1264,
+      "height": 848
+    },
+    "everyday-jewelry-care-habits--hero": {
+      "filename": "everyday-jewelry-care-habits--hero-9965377f.jpg",
+      "sha256": "9965377f27da307a",
+      "fileId": "gid://shopify/MediaImage/61461452882261",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/everyday-jewelry-care-habits--hero-9965377f.jpg?v=1795913027",
+      "width": 1376,
+      "height": 768
+    },
+    "how-to-choose-a-necklace-length--hero": {
+      "filename": "how-to-choose-a-necklace-length--hero-84223a67.jpg",
+      "sha256": "84223a67bbbca706",
+      "fileId": "gid://shopify/MediaImage/61461462450517",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/how-to-choose-a-necklace-length--hero-84223a67.jpg?v=1795913055",
+      "width": 1376,
+      "height": 768
+    },
+    "layering-necklaces-and-stacking-rings--hero": {
+      "filename": "layering-necklaces-and-stacking-rings--hero-422ff445.jpg",
+      "sha256": "422ff44513a9cde4",
+      "fileId": "gid://shopify/MediaImage/61461462581589",
+      "url": "https://cdn.shopify.com/s/files/1/1093/8600/6869/files/layering-necklaces-and-stacking-rings--hero-422ff445.jpg?v=1795913059",
+      "width": 1376,
+      "height": 768
+    }
+  }
 }
