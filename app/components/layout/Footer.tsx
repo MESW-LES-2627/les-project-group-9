@@ -5,6 +5,8 @@ import {Icon} from '~/components/shared/Icon';
 import {useAside} from '~/components/layout/Aside';
 import {useTranslation, type Translate} from '~/lib/i18n';
 import {toMenuPath} from '~/lib/menu';
+import {blogPath} from '~/lib/blog/content';
+import {JOURNAL_BLOG_HANDLE} from '~/lib/blog/journal';
 
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
@@ -60,6 +62,13 @@ export function Footer({
                     to="/collections"
                   >
                     {t('common.collections')}
+                  </NavLink>
+                  <NavLink
+                    className="hover:text-white"
+                    prefetch="intent"
+                    to={blogPath(JOURNAL_BLOG_HANDLE)}
+                  >
+                    {t('footer.journal')}
                   </NavLink>
                 </nav>
               </div>

@@ -1,0 +1,65 @@
+{
+  "handle": "a-thoughtful-guide-to-jewelry-gifts",
+  "status": "draft",
+  "title": "A Thoughtful Guide to Jewelry Gifts",
+  "excerpt": "How to choose jewelry for someone else: notice what they already wear, pick pieces that do not depend on size, and add a personal touch.",
+  "author": "Jeweliette",
+  "tags": [
+    "Guides"
+  ],
+  "seo_title": "How to Choose a Jewelry Gift",
+  "seo_description": "Practical ideas for choosing jewelry as a gift: read what they already wear, avoid sizing guesswork and add a personal touch.",
+  "body_html": "<p>A jewelry gift says “I noticed”. The good news is that you do not need to be an expert, only a careful observer.</p>\n<h2>Start with what they already wear</h2>\n<ul>\n<li><strong>Metal tone:</strong> do they mostly wear gold tones, silver tones, or both?</li>\n<li><strong>Scale:</strong> fine and delicate pieces, or bold and noticeable ones?</li>\n<li><strong>Habits:</strong> do they wear earrings every day? Do they have pierced ears? Do they take rings off to work?</li>\n</ul>\n<figure data-image-slot=\"01\"></figure>\n<h2>Pieces that do not depend on size</h2>\n<p>Rings need the right size, which is hard to guess. Necklaces and earrings are easier choices when you are unsure. If you do choose a ring, a ring the person already wears on the same finger can be a useful reference.</p>\n<blockquote data-variant=\"pull\"><p>When in doubt, choose a necklace or earrings.</p></blockquote>\n<h2>Add a personal touch</h2>\n<p>On pieces marked as customizable, you can add a short engraving or choose a gem color. Initials, a date or one meaningful word can make a simple piece feel personal.</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>Ideas by moment</h2>\n<ul>\n<li><strong>Birthdays:</strong> a gem color linked to their birth month, if the piece offers that choice.</li>\n<li><strong>Milestones:</strong> an engraved date.</li>\n<li><strong>Just because:</strong> small everyday pieces they will actually wear.</li>\n</ul>\n<figure data-image-slot=\"04\"></figure>\n<h2>Before you decide</h2>\n<p>Collect a few options in the <a href=\"/fitting-room\">fitting room</a> to compare them side by side, and read each product's details. Then trust your instinct: you know them.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Gift-wrapped small box with a ribbon beside an open box holding a fine necklace",
+      "alt": "A small wrapped gift box with a ribbon beside an open box holding a fine necklace.",
+      "caption": null,
+      "prompt": "Subject: a small gift box wrapped in cream paper with a blush silk ribbon, next to an open box holding a fine unbranded necklace. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, eye-level, wrapped box left, open box right. Lighting: soft warm daylight. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "half",
+      "ratio": "4:5",
+      "subject": "A dressing table with a few everyday pieces someone already owns",
+      "alt": "A dressing table with a few everyday pieces of jewelry.",
+      "caption": null,
+      "prompt": "Subject: a corner of a dressing table with a small open dish holding a few everyday unbranded pieces in gold tones. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait, three-quarter view, dish in the lower half. Lighting: soft morning light. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A blank engravable pendant in soft focus with a gift tag (blank)",
+      "alt": "A plain pendant beside a blank gift tag.",
+      "caption": null,
+      "prompt": "Subject: a plain unbranded pendant beside a small blank kraft gift tag on cream fabric. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, pendant centered. Lighting: soft diffused light. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A single loose colored gemstone on a blank gift card",
+      "alt": "A single loose gemstone resting on a blank card.",
+      "caption": null,
+      "prompt": "Subject: a single small loose faceted colored gemstone resting on a blank cream card. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, gemstone centered, matching its pair. Lighting: soft diffused light with a small sparkle. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "content",
+      "ratio": "3:2",
+      "subject": "Hands passing a small wrapped gift box to another person, faces out of frame",
+      "alt": "Hands passing a small wrapped gift box.",
+      "caption": "Small pieces, worn every day.",
+      "prompt": "Subject: two pairs of hands passing a small wrapped gift box across a table. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape close-up, box in the center. Lighting: warm soft light. Aspect ratio: 3:2. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "Gift wrapping, gift receipts and returns are not mentioned on purpose; do not add them unless the store offers them (check the policies).",
+    "Engraving and gem color are only available on pieces marked as customizable (app/lib/customization.ts).",
+    "The birth-month gem color idea depends on each product's color list; keep the conditional wording."
+  ]
+}

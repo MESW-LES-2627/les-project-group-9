@@ -1,0 +1,67 @@
+{
+  "handle": "how-to-choose-a-necklace-length",
+  "status": "draft",
+  "title": "How to Choose a Necklace Length",
+  "excerpt": "From close to the collarbone to long enough to loop twice: a practical guide to common necklace lengths and how they work with necklines.",
+  "author": "Jeweliette",
+  "tags": [
+    "Guides",
+    "Style"
+  ],
+  "seo_title": "How to Choose a Necklace Length",
+  "seo_description": "A practical guide to common necklace lengths, from collar-close to long, and how to match them to your neckline and the look you want.",
+  "body_html": "<p>The same pendant can feel completely different at two different lengths. Before you look at the design, it helps to know where you want the necklace to sit.</p>\n<h2>Where common lengths tend to sit</h2>\n<p>Necklace names and measurements vary between makers, so treat these as approximate. On many people, they sit roughly like this:</p>\n<ul>\n<li><strong>Around 35 to 40 cm (14 to 16 in):</strong> close to the base of the neck, often called a choker or collar length.</li>\n<li><strong>Around 45 cm (18 in):</strong> near the collarbone; a versatile everyday length, often called princess length.</li>\n<li><strong>Around 50 to 60 cm (20 to 24 in):</strong> a little below the collarbone, toward the top of the chest.</li>\n<li><strong>Around 70 cm (28 in) and longer:</strong> toward the middle of the chest or below; long lengths can sometimes be doubled.</li>\n</ul>\n<figure data-image-slot=\"01\"></figure>\n<p>Where a length actually falls depends on your neck, your shoulders and the size of the pendant, so the same chain can sit differently on two people.</p>\n<h2>Match the length to the neckline</h2>\n<ul>\n<li><strong>Crew and high necklines:</strong> a short necklace that sits above the fabric, or a long one that falls clearly over it.</li>\n<li><strong>V-necks:</strong> a pendant that follows the V and stops above its point.</li>\n<li><strong>Scoop and square necklines:</strong> mid lengths that fill the open space without touching the edge.</li>\n<li><strong>Off-the-shoulder and strapless:</strong> shorter lengths that draw attention to the collarbone.</li>\n</ul>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<blockquote data-variant=\"pull\"><p>Choose the neckline first, then the length.</p></blockquote>\n<h2>A simple way to check at home</h2>\n<p>Take a piece of string or a chain you already own, hold it around your neck and look in the mirror. Mark the length you like and compare it with the product details. It is not a precise measurement, but it helps you picture the result.</p>\n<figure data-image-slot=\"04\"></figure>\n<h2>When you are unsure</h2>\n<p>A mid length near the collarbone works with many outfits. And if you love layering, short and long lengths can be combined: our layering notes explain how.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Three unbranded necklaces of clearly different lengths laid out in nested curves",
+      "alt": "Three necklaces of different lengths laid out in nested curves on cream fabric.",
+      "caption": null,
+      "prompt": "Subject: three fine unbranded chain necklaces of clearly different lengths laid out as nested U-shaped curves on cream fabric, one with a small pendant. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: top-down flat lay, curves centered and evenly spaced. Lighting: soft even daylight. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "wide",
+      "ratio": "21:9",
+      "subject": "Panoramic detail of a model's neck and collarbone wearing a single mid-length chain, face out of frame",
+      "alt": "A fine chain resting just below the collarbone.",
+      "caption": "A mid length often sits near the collarbone.",
+      "prompt": "Subject: close crop of a neck and collarbone area wearing a single fine unbranded chain resting just below the collarbone, plain cream top. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: wide panoramic crop from chin to upper chest, face out of frame. Lighting: soft warm daylight from the side. Aspect ratio: 21:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "A short necklace worn with a crew-neck top, cropped below the chin",
+      "alt": "A short necklace sitting above a crew neckline.",
+      "caption": "Above a crew neckline.",
+      "prompt": "Subject: a short fine necklace sitting above the edge of a plain crew-neck knit top, cropped below the chin. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait crop from chin to chest, centered. Lighting: soft daylight. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "A pendant necklace following a V-neckline, cropped below the chin",
+      "alt": "A pendant necklace following the line of a V-neck.",
+      "caption": "Following a V-neck.",
+      "prompt": "Subject: a pendant necklace following the line of a plain V-neck top and stopping above its point, cropped below the chin. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait crop from chin to chest, centered, matching its pair. Lighting: soft daylight matching its pair. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "inline",
+      "ratio": "3:4",
+      "subject": "A piece of plain string held in a loop next to a chain necklace on a table",
+      "alt": "A loop of plain string beside a chain necklace on a table.",
+      "caption": null,
+      "prompt": "Subject: a loop of plain cotton string laid next to a fine chain necklace of a similar length on a light wooden table. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait, top-down, string and chain side by side. Lighting: soft daylight from the top. Aspect ratio: 3:4. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "Length names (choker, princess) and the approximate measurements are common jewelry-trade conventions, but they vary between sources; check them against a reliable reference and against how product pages state chain lengths (cm or in).",
+    "The neckline pairings are styling suggestions, not rules; keep the cautious wording.",
+    "The string check is offered as a way to picture the result, not as a measuring method; do not present it as precise.",
+    "The last paragraph refers to the layering article; keep both published together or remove the sentence."
+  ]
+}

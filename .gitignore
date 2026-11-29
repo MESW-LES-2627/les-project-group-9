@@ -14,3 +14,8 @@ node_modules
 /blob-report
 /playwright/.cache
 /coverage
+
+# US-044 Journal images: local only. The checklist and the upload manifest are versioned.
+/content/blog/journal/images/*
+!/content/blog/journal/images/README.md
+!/content/blog/journal/images/manifest.json

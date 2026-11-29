@@ -8,6 +8,7 @@ the code; anything that was not is marked **unverified**.
 - [Routing](#routing)
 - [Shopify APIs and GraphQL](#shopify-apis-and-graphql)
 - [Product customization](#product-customization)
+- [Blog (US-044)](#blog-us-044)
 - [Order ratings (US-058)](#order-ratings-us-058)
 - [Session and cart](#session-and-cart)
 - [Customer authentication](#customer-authentication)
@@ -111,6 +112,11 @@ Request
   `app/graphql/admin/` (no codegen project, so they carry no `#graphql` tag and responses are
   checked by hand). Needs `PRIVATE_ADMIN_API_CLIENT_ID`/`PRIVATE_ADMIN_API_CLIENT_SECRET` or
   `PRIVATE_ADMIN_API_TOKEN`.
+  The local Journal scripts (`scripts/sync-blog-articles.ts`, `scripts/upload-blog-images.ts`,
+  shared code in `scripts/blog-admin.ts`, US-044) also use
+  `app/graphql/admin/BlogArticles.ts`, the shared token exchange (`admin-token.server.ts`) and
+  `ADMIN_API_VERSION` (`app/lib/admin-api-version.ts`), with their own credentials
+  (`BLOG_PUBLISHER_CLIENT_ID`/`_SECRET`). See [blog.md](blog.md).
 - **Customer Account API**: documents live in `app/graphql/customer-account/`. They are
   a separate codegen project (see `.graphqlrc.ts`). Account routes call
   `customerAccount.handleAuthStatus()` (or use the `account` layout loader) before querying.
@@ -495,6 +501,18 @@ with the active locale. Shopify content is translated in the Shopify admin (see
 - `prefers-reduced-motion` disables animations globally. `:focus-visible` has a global outline.
 - Icons: `components/shared/Icon.tsx` (inline SVG set). Prices: `components/shared/Money.tsx`
   (locale-aware; use it instead of Hydrogen's `<Money>`).
+
+## Blog (US-044)
+
+The blog routes (`blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle`)
+read blogs and articles from the Storefront API in the active language; missing blogs and
+articles answer 404. Article HTML is rendered through an allow list (`lib/safe-html.ts`,
+`components/shared/SafeHtml.tsx`), never injected; restricted `data-*` attributes select figure
+layouts, ratios, image slots (empty slots render a hidden placeholder) and pull quotes. The
+footer links to the Journal (`JOURNAL_BLOG_HANDLE`, `lib/blog/journal.ts`). Local English
+articles in `content/blog/journal/` are synced to Shopify by `npm run blog:sync` (creates
+unpublished, updates managed fields) and their images uploaded by `npm run blog:images`; both
+are dry runs unless `--write`. Details, setup and manual steps: [blog.md](blog.md).
 
 ## Order ratings (US-058)
 
@@ -948,6 +966,8 @@ See [testing.md](testing.md). In short:
 | Change order ratings | Rules in `app/lib/ratings/` (`delivery.ts`, `rating.ts`), Shopify access in `order-eligibility.server.ts` and `rating-store.server.ts`, endpoint `routes/api.order-ratings.tsx`, UI `components/account/OrderRatings.tsx`. See [Order ratings](#order-ratings-us-058). |
 | Change rating comments or product reviews | Rules in `app/lib/ratings/comment.ts` (length, normalisation) and `reviews.ts` (average); storage in `comment-store.server.ts`; product page data in `product-reviews.server.ts`; endpoint `routes/api.rating-comments.tsx`; UI `components/account/RatingComment.tsx` and `components/product/ProductReviews.tsx`. See [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060). |
 | Add a customer preference | `PreferenceProfile` (`profile/types.ts`), `profile/preferences.ts` (normalise/parse), `PreferencesForm.tsx`, tests. |
+| Change the blog or article pages | Routes `blogs.*.tsx`; cards and byline in `components/blog/`; SEO tags in `contentMeta()` (`lib/blog/content.ts`); allowed article HTML in `lib/safe-html.ts`; layout and ratio classes in `components/shared/SafeHtml.tsx`. See [blog.md](blog.md). |
+| Add or edit a Journal article or its images | `content/blog/journal/<handle>.json` (rules in `lib/blog/drafts.ts`, checked by `blog-drafts.test.ts`), `npm run blog:checklist`, then `npm run blog:sync` / `npm run blog:images` (dry runs) and, with approval, `-- --write`. See [blog.md](blog.md#order-of-operations). |
 | Add a UI string / translation | Add the key to `app/lib/messages/en.ts`, `pt.ts` and `fr.ts` and use `useTranslation()` (or `translatorFor` / `translatorFromMatches`). See [i18n.md](i18n.md#adding-a-string). |
 | Add a language | Add an entry to `LOCALES` and a message object in `app/lib/i18n.ts`, then publish the language in the Shopify admin. |
 | Change the language selector | `app/components/layout/LanguageSelector.tsx` (dropdown + flags; one component for header and mobile menu). Language list, short codes and flag keys come from `LOCALES` in `app/lib/i18n.ts`. See [i18n.md](i18n.md#language-selector). |
@@ -982,3 +1002,4 @@ has been decided.
 | 17 | The fallback header menu maps **Trending** to `/` (the home page). Open as BUG-001 (#99); a dedicated Trending page is US-076 (#173), not implemented. | `FALLBACK_HEADER_MENU` in `components/layout/Header.tsx` | BUG-001 / US-076 |
 | 18 | In CI the try-on gate test in `try-on.spec.ts` is skipped (it reads `PUBLIC_STORE_DOMAIN` from the Playwright process, but CI only writes it to `.env`), and the uploaded `playwright-report` artifact is probably empty (CI reporter is `github`). | `.github/workflows/test.yml`, `playwright.config.ts`, `tests/e2e/try-on.spec.ts` | Proposed fix (workflow change) |
 | 19 | `PUBLIC_CUSTOMER_ACCOUNT_API_URL` is listed in `.env.example` but neither the app nor Hydrogen 2026.4.7's runtime reads it (only Hydrogen's `Env` type declares it; the client uses `SHOP_ID`). | grep in `app/` and `node_modules/@shopify/hydrogen/dist` | Information |
+| 20 | Shopify pages (`pages.$handle.tsx`) inject their body HTML through `RichText`'s `html` prop without an allow list; blog articles use `SafeHtml` (US-044). | `app/routes/pages.$handle.tsx`, `components/RichText.tsx` | Proposed follow-up |
