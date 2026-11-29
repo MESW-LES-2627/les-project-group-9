@@ -156,7 +156,7 @@ export function ProductSlideshow({products, className = ''}: Props) {
           <div
             role="group"
             aria-label={t('home.chooseSlide')}
-            className="flex min-h-11 items-center gap-0 bg-ink/[0.28] px-1 py-[5px] backdrop-blur-[6px]"
+            className="flex items-center gap-[7px] bg-ink/[0.28] px-2 py-[5px] backdrop-blur-[6px]"
           >
             {products.map((product, index) => (
               <button
@@ -170,7 +170,7 @@ export function ProductSlideshow({products, className = ''}: Props) {
                 aria-current={
                   index === activeIndex ? 'true' : undefined
                 }
-                className="grid h-11 w-[27px] place-items-center"
+                className="relative grid h-6 w-5 place-items-center before:absolute before:-inset-x-[3px] before:-inset-y-[10px] before:content-['']"
               >
                 <span
                   className={`block h-0.5 transition-[width,background-color] duration-300 ${
