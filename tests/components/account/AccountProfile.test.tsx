@@ -54,6 +54,8 @@ const TEXT = {
     lastName: 'Last name',
     update: 'Update',
     updated: 'Profile updated.',
+    firstNameRequired: 'Enter your first name.',
+    lastNameRequired: 'Enter your last name.',
   },
   pt: {
     heading: 'Informações pessoais',
@@ -61,6 +63,8 @@ const TEXT = {
     lastName: 'Apelido',
     update: 'Atualizar',
     updated: 'Perfil atualizado.',
+    firstNameRequired: 'Introduza o seu nome próprio.',
+    lastNameRequired: 'Introduza o seu apelido.',
   },
   fr: {
     heading: 'Informations personnelles',
@@ -68,6 +72,8 @@ const TEXT = {
     lastName: 'Nom',
     update: 'Mettre à jour',
     updated: 'Profil mis à jour.',
+    firstNameRequired: 'Saisissez votre prénom.',
+    lastNameRequired: 'Saisissez votre nom.',
   },
 } as const;
 
@@ -102,6 +108,49 @@ describe('AccountProfile in each language', () => {
     inLocale(code);
 
     expect(screen.getByRole('status')).toHaveTextContent(TEXT[code].updated);
+  });
+
+  it('marks both name fields as required', () => {
+    inLocale('en');
+
+    expect(screen.getByLabelText('First name')).toBeRequired();
+    expect(screen.getByLabelText('Last name')).toBeRequired();
+    expect(screen.getByLabelText('First name')).not.toHaveAttribute(
+      'aria-invalid',
+    );
+  });
+
+  it.each(codes)('%s: shows each missing name next to its field', (code) => {
+    mocks.actionData = {
+      error: null,
+      fieldErrors: {firstName: 'required', lastName: 'required'},
+      customer: null,
+    };
+
+    inLocale(code);
+
+    const firstName = screen.getByLabelText(TEXT[code].firstName);
+    const lastName = screen.getByLabelText(TEXT[code].lastName);
+    expect(firstName).toHaveAttribute('aria-invalid', 'true');
+    expect(firstName).toHaveAccessibleDescription(TEXT[code].firstNameRequired);
+    expect(lastName).toHaveAttribute('aria-invalid', 'true');
+    expect(lastName).toHaveAccessibleDescription(TEXT[code].lastNameRequired);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('flags only the missing field', () => {
+    mocks.actionData = {
+      error: null,
+      fieldErrors: {lastName: 'required'},
+      customer: null,
+    };
+
+    inLocale('en');
+
+    expect(screen.getByLabelText('First name')).not.toHaveAttribute(
+      'aria-invalid',
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter your last name.');
   });
 
   it('shows the error instead of the confirmation when the save fails', () => {

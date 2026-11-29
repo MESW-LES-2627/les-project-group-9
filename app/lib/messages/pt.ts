@@ -529,6 +529,8 @@ export const pt: Messages = {
   'profile.updating': 'A atualizar',
   'profile.update': 'Atualizar',
   'profile.error.update': 'Não foi possível atualizar o perfil.',
+  'profile.error.firstNameRequired': 'Introduza o seu nome próprio.',
+  'profile.error.lastNameRequired': 'Introduza o seu apelido.',
 
   // Preferences and ring sizes
   'preferences.title': 'Preferências',

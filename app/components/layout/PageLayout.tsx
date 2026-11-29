@@ -216,14 +216,16 @@ function MobileMenuAside({
         publicStoreDomain={publicStoreDomain}
       />
       <div className="mt-6 grid gap-3 px-5 text-xs font-medium uppercase tracking-[0.14em] text-primary">
-        <Link className="flex min-h-11 items-center border-b border-line" to="/account" onClick={close}>
+        <Link className="flex min-h-11 items-center gap-3 border-b border-line" to="/account" onClick={close}>
+          <Icon className="shrink-0" name="user" size={18} />
           {t('nav.myAccount')}
         </Link>
         <button
           type="button"
-          className="flex min-h-11 items-center border-b border-line text-left text-xs font-medium uppercase tracking-[0.14em] text-primary"
+          className="flex min-h-11 items-center gap-3 border-b border-line text-left text-xs font-medium uppercase tracking-[0.14em] text-primary"
           onClick={() => open('cart')}
         >
+          <Icon className="shrink-0" name="bag" size={18} />
           {t('nav.shoppingBag')}
         </button>
         <LanguageSelector layout="inline" onSelect={close} />

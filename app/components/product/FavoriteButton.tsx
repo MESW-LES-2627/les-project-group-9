@@ -1,6 +1,7 @@
 import {Icon} from '~/components/shared/Icon';
 import {useFavorites} from '~/lib/favorites';
 import {useTranslation} from '~/lib/i18n';
+import {loginUrl} from '~/lib/redirect';
 import {ProductActionButton} from './ProductActionButton';
 
 export function FavoriteButton({
@@ -29,7 +30,9 @@ export function FavoriteButton({
       }
       onClick={() => {
         if (!isLoggedIn) {
-          window.location.assign('/account/login');
+          window.location.assign(
+            loginUrl(`${window.location.pathname}${window.location.search}`),
+          );
           return;
         }
 

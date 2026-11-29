@@ -31,6 +31,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 | `npm run blog:images` | US-044 Journal image upload: dry run by default; `-- --write` uploads images and places them, only with explicit approval |
 | `npm run blog:checklist` | Regenerates the Journal image checklist from the article slots |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store (never in CI; writes only with `RATINGS_STAGING_CONFIRM_WRITES`) |
+| `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of Google sign-in on the staging storefront (needs `STAGING_URL`; never in CI; enters no credentials) |
 
 ## Verification before every commit
 

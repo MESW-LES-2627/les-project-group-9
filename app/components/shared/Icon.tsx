@@ -7,6 +7,7 @@ export type IconName =
   | 'close'
   | 'heart'
   | 'hanger'
+  | 'logout'
   | 'menu'
   | 'qr'
   | 'search'
@@ -45,6 +46,12 @@ export function Icon({name, size = 21, filled = false, className}: IconProps) {
       <>
         <path d="M9 6.5C9 5.5 10 4 11.5 4C13 4 14 5.5 14 6.5C14 7.5 12.5 9 12 10" />
         <path d="M12 10L3.00001 16.5C2.10001 17.3 2.70001 19.2 3.90001 19.2H20.1C21.3 19.2 21.9 17.3 21 16.5L12 10Z" />
+      </>
+    ),
+    logout: (
+      <>
+        <path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3" />
+        <path d="M10 12h10m-4-4 4 4-4 4" />
       </>
     ),
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,

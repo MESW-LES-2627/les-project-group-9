@@ -231,6 +231,14 @@ client; the storefront has no password, identity store or account linking of its
 - `account_.login.tsx` calls `customerAccount.login()`, which redirects to Shopify's hosted
   login page. It forwards the optional `acr_values`, `login_hint`, `login_hint_mode` and
   `locale` query parameters and the storefront country.
+- **Return destination (US-078).** Hydrogen stores where to go after login: `return_to`
+  (or `redirect`) when it is same-origin, otherwise the `Referer` header, which it does
+  not check. So the login loader first runs `resolveLoginReturnTo()` (`app/lib/redirect.ts`):
+  a same-origin `return_to`, else the path of a same-host `Referer`, else `/account`; auth
+  routes are never a destination. When the URL does not already carry that value it
+  redirects once to `/account/login?return_to=<safe path>` (other parameters kept), so
+  Hydrogen never sees an unchecked target. Logged-out favorites and fitting-room buttons
+  and pages link with `loginUrl(<current path>)` so the shopper returns where they were.
 - `account_.authorize.tsx` completes the OAuth callback; the tokens are kept server-side in
   the cookie session (see [Session and cart](#session-and-cart)).
 - `account_.logout.tsx`: POST calls `customerAccount.logout()`; GET redirects home.
@@ -238,12 +246,28 @@ client; the storefront has no password, identity store or account linking of its
   `customerAccount.handleAuthStatus()` (redirect to login when signed out); the `account` layout
   and order routes go straight to `customerAccount.query()` with the session's token. The `api.*`
   profile and rating endpoints check `isLoggedIn()` and answer 401 instead.
-- Which sign-in methods Shopify shows is configured in the Shopify admin, not in code; the
-  store's current settings were not checked for this document. **Sign in with Google (US-078, #175) is planned and not implemented.** The
-  story asks for Shopify Customer Accounts' supported Google sign-in, configured by an
-  authorized administrator (Google Cloud OAuth client plus Shopify settings), keeping the
-  email-code option and adding no separate identity system. Whether any storefront change
-  is needed beyond configuration has not been verified.
+- The `account.profile` name form requires both first and last name.
+  `validateCustomerName()` (`app/lib/profile/customer-name.ts`) trims them and returns a
+  `required` code per blank or missing field; the action then answers 400 with
+  `fieldErrors` and does not call Shopify. The inputs are `required` in the browser too,
+  but the server check is what counts (it also covers names made only of spaces).
+  A customer created through Google sign-in has no name until they fill in both.
+- **Sign-in methods are configured in the Shopify admin, not in code.** Sign in with Google
+  (US-078) is Shopify Customer Accounts' social sign-in: Settings → Customer accounts →
+  Authentication → Google. An authorized administrator creates a Google Cloud OAuth client
+  (type "Web application", with the JavaScript origin and redirect URI shown on that Shopify
+  page), pastes its client ID and secret into Shopify, and publishes the Google app. The
+  credentials live only in Shopify and Google Cloud, never in this repository or `.env`.
+  Google appears on the hosted login next to Shop and the email code; the storefront needs
+  no change for it. Shopify matches the account by email (an existing customer profile
+  keeps its orders and saved data; a new email creates a profile); the storefront does no
+  linking of its own. Cancelling on Google returns to the hosted login, where the email code
+  is still offered. See [Shopify: Sign in with Google](https://help.shopify.com/en/manual/customers/customer-accounts/sign-in-options/social-sign-in/google).
+- Verified on staging by hand (desktop and phone): Google button shown, sign-in returns to the
+  storefront with a session, an existing customer's data is kept, Back from Google returns to
+  the hosted login, logout ends the session. Cancelling on Google's consent screen (shown only
+  the first time an account consents) was not checked. The navigation part is repeatable with
+  `npm run test:staging:google-sign-in` (see [testing.md](testing.md)).
 
 ## Customer profile: favorites, fitting room, preferences
 
