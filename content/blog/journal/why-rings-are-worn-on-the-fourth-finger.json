@@ -1,0 +1,66 @@
+{
+  "handle": "why-rings-are-worn-on-the-fourth-finger",
+  "status": "draft",
+  "title": "Why Rings Are Worn on the Fourth Finger",
+  "excerpt": "The tradition of the ring finger, the old idea of a vein of love, and why the left or right hand depends on where you are.",
+  "author": "Jeweliette",
+  "tags": [
+    "History"
+  ],
+  "seo_title": "Why Rings Are Worn on the Fourth Finger",
+  "seo_description": "The story behind the ring finger: the old belief in a vein of love, and why wedding rings are worn on the left hand in some places and the right in others.",
+  "body_html": "<p>The fourth finger is so closely linked to rings that many languages simply call it the ring finger. Where does the tradition come from?</p>\n<h2>The vein of love</h2>\n<p>A story repeated for centuries says that a vein ran directly from the fourth finger to the heart. It is often called the <em>vena amoris</em>, Latin for “vein of love”, and is usually traced back to ancient times.</p>\n<figure data-image-slot=\"01\"></figure>\n<p>Modern anatomy does not support the idea: the veins of every finger connect to the heart in the same way. But the image of a direct line to the heart has outlived the science.</p>\n<blockquote data-variant=\"pull\"><p>A belief can outlast the facts behind it.</p></blockquote>\n<h2>Left hand or right?</h2>\n<p>In many countries, wedding and engagement rings are worn on the left hand. In others, the right hand is common. Customs also vary by family, religion and region, and some people move their ring from one hand to the other at the wedding.</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>Other fingers, other meanings</h2>\n<p>Rings on other fingers have carried their own meanings over time, from signet rings used to seal letters to rings worn simply because they look good. Today, any finger can be the right one.</p>\n<figure data-image-slot=\"04\"></figure>\n<h2>Choosing for a particular finger</h2>\n<p>Fingers on the same hand often need different sizes, and so can the same finger on each hand. If you save a ring size for each finger in your <a href=\"/account/profile\">account</a>, ring products show your saved sizes.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Close-up of two hands resting together, one wearing a slim band on the fourth finger, faces out of frame",
+      "alt": "Two hands resting together, one with a slim band on the fourth finger.",
+      "caption": null,
+      "prompt": "Subject: two relaxed hands resting together on cream linen, one wearing a slim plain unbranded band on the fourth finger. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape close-up, hands centered. Lighting: soft warm daylight. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "inline",
+      "ratio": "3:4",
+      "subject": "An antique-looking illustration-style still life: a closed anatomy book and a ring (no legible text)",
+      "alt": "A closed old book with a ring resting on its cover.",
+      "caption": null,
+      "prompt": "Subject: a closed old cloth-bound book with no visible text, a slim plain ring resting on its cover. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait, three-quarter view, ring near the center of the cover. Lighting: warm soft lamp light. Aspect ratio: 3:4. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A left hand with a slim band on the fourth finger",
+      "alt": "A left hand with a slim band on the fourth finger.",
+      "caption": "The left hand.",
+      "prompt": "Subject: a left hand, palm down, wearing a slim plain unbranded band on the fourth finger, on cream fabric. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, hand centered. Lighting: soft daylight. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "A right hand with a slim band on the fourth finger",
+      "alt": "A right hand with a slim band on the fourth finger.",
+      "caption": "The right hand.",
+      "prompt": "Subject: a right hand, palm down, wearing a slim plain unbranded band on the fourth finger, on cream fabric, mirroring its pair. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, hand centered, matching its pair. Lighting: soft daylight matching its pair. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "content",
+      "ratio": "16:9",
+      "subject": "A small arrangement of different rings including a plain signet-style ring",
+      "alt": "A small arrangement of different rings, including a plain signet-style ring.",
+      "caption": null,
+      "prompt": "Subject: a small arrangement of unbranded rings on linen including a plain signet-style ring with a blank face, a slim band and a ring with a small stone. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, slight top-down angle, rings grouped center left. Lighting: soft directional light from the left. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "History check: the 'vena amoris' belief and its usual attribution to ancient times (often to the Romans or ancient Egypt, depending on the source); verify the wording against a reliable reference.",
+    "History check: the anatomy statement (no special vein from the fourth finger) is well established; keep it.",
+    "The left-hand/right-hand section names no countries on purpose; if countries are added, verify each.",
+    "Signet rings used to seal documents is well established; keep it general."
+  ]
+}

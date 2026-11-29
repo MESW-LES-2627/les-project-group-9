@@ -56,6 +56,7 @@ export const en = {
   // Footer
   'footer.tagline': 'Modern jewelry to layer, gift and keep.',
   'footer.discover': 'Discover',
+  'footer.journal': 'Journal',
   'footer.information': 'Information',
   'footer.newsletterTitle': 'Stories in your inbox',
   'footer.newsletterText': 'News, style guides and early access.',
@@ -182,6 +183,8 @@ export const en = {
   'product.optionSoldOut': '{name} (sold out)',
   'product.noImage': 'No image available',
   'product.showImage': 'Show image {index} of {total}',
+  'product.3d': '3D',
+  'product.show3d': 'Show the 3D view',
   'product.price': 'Price',
   'product.allergenBadge': 'Allergen',
   'product.favoriteRemove': 'Remove {title} from favorites',
@@ -582,6 +585,18 @@ export const en = {
   'meta.pageFallback': 'Page',
   'meta.policyFallback': 'Policy',
   'meta.blogs': 'Blogs',
+  'meta.blogsDescription':
+    'Stories from Jeweliette about the brand and its pieces.',
+  'meta.articleFallback': 'Article',
+
+  // Blog (US-044)
+  'blog.eyebrow': 'Stories and guides',
+  'blog.articles': 'Articles',
+  'blog.empty': 'No articles yet. Check back soon.',
+  'blog.blogsEmpty': 'No blogs yet.',
+  'blog.byAuthor': 'By {author}',
+  'blog.tags': 'Tags:',
+  'blog.backToBlog': 'Back to {blog}',
 
   // Errors and content pages
   'error.label': 'Error {status}',

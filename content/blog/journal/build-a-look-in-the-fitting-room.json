@@ -1,0 +1,57 @@
+{
+  "handle": "build-a-look-in-the-fitting-room",
+  "status": "draft",
+  "title": "Build a Look in the Fitting Room",
+  "excerpt": "Collect the pieces you are considering, see them together and try earrings and necklaces on as one look before you decide.",
+  "author": "Jeweliette",
+  "tags": [
+    "Brand",
+    "Guides"
+  ],
+  "seo_title": "How to Use the Fitting Room",
+  "seo_description": "Gather pieces in the Jeweliette fitting room, compare them side by side and try earrings and necklaces on together before buying.",
+  "body_html": "<p>Choosing one piece is easy. Choosing pieces that work together is harder. The <a href=\"/fitting-room\">fitting room</a> is a space to collect what you are considering, separate from your bag, so you can compare before you decide.</p>\n<h2>Adding pieces</h2>\n<p>On a product page, add the version you like to the fitting room. It does not go into your bag, so there is no pressure to buy. The header shows how many pieces are waiting for you.</p>\n<figure data-image-slot=\"01\"></figure>\n<h2>Seeing them together</h2>\n<p>Open the fitting room to see your selection in one view. This is the moment for simple questions: do these earrings suit that necklace? Is the look too busy, or does it need one more piece?</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>Trying on the look</h2>\n<p>Earrings and necklaces that support try-on can be opened together as one look with your phone's front camera. Rings, bracelets and watches stay in the fitting room for comparison, but cannot be tried on with the camera.</p>\n<blockquote data-variant=\"pull\"><p>Experiment freely: nothing goes into your bag until you decide.</p></blockquote>\n<h2>Keeping only what you love</h2>\n<ul>\n<li><strong>Remove</strong> a piece that does not suit the look.</li>\n<li><strong>Move it to your bag</strong> when you have decided.</li>\n</ul>\n<p>Looking for ideas to combine? Our notes on layering necklaces and mixing gold and silver tones are a good place to start.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Flat lay of a small curated jewelry selection: earrings, a pendant necklace and a ring grouped as one look",
+      "alt": "A pair of earrings, a pendant necklace and a ring grouped together as one look on cream fabric.",
+      "caption": null,
+      "prompt": "Subject: a curated group of unbranded pieces forming one look: small drop earrings, a fine pendant necklace and a slim ring, laid on cream crepe fabric. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: top-down flat lay, pieces clustered slightly right of center, soft folds in the fabric. Lighting: even soft daylight, minimal shadows. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "half",
+      "ratio": "4:5",
+      "subject": "A hand placing an earring onto a small fabric tray among other pieces",
+      "alt": "A hand placing an earring on a small tray next to other pieces.",
+      "caption": null,
+      "prompt": "Subject: a hand placing a single small earring onto a blush fabric tray that already holds a necklace and a ring. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait, three-quarter top view, hand entering from the top. Lighting: soft window light from the left. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "Detail of a pair of simple earrings on linen",
+      "alt": "Simple drop earrings resting on linen.",
+      "caption": null,
+      "prompt": "Subject: a pair of simple unbranded drop earrings resting on natural linen. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, earrings centered, fabric texture visible. Lighting: soft diffused light. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "1:1",
+      "subject": "Detail of a fine necklace coiled on the same linen",
+      "alt": "A fine chain necklace coiled on linen.",
+      "caption": null,
+      "prompt": "Subject: a fine unbranded chain necklace with a small pendant, loosely coiled on natural linen matching the earrings image. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, necklace centered, same angle and background as its pair. Lighting: soft diffused light matching the pair image. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "Check that the actions named in the text (remove, move to bag) still match the fitting room UI before publishing.",
+    "Try-on works only for earring and necklace variants with a try-on overlay in Shopify; confirm the pieces featured alongside this article support it.",
+    "The last paragraph refers to the layering and mixing-tones articles; keep them published together or remove the sentence."
+  ]
+}

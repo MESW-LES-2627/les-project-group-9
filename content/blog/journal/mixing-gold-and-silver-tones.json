@@ -1,0 +1,65 @@
+{
+  "handle": "mixing-gold-and-silver-tones",
+  "status": "draft",
+  "title": "Mixing Gold and Silver Tones",
+  "excerpt": "Wearing gold and silver tones together can look intentional and modern. Ideas for bridge pieces, balance and repetition, and a word on undertones.",
+  "author": "Jeweliette",
+  "tags": [
+    "Style"
+  ],
+  "seo_title": "How to Mix Gold and Silver Tone Jewelry",
+  "seo_description": "Ideas for mixing gold-tone and silver-tone jewelry: bridge pieces, balance, repetition and how undertone can guide your choice.",
+  "body_html": "<p>The old rule said to choose one metal tone and stick to it. Many people now enjoy mixing them, and with a few simple ideas the result looks intentional rather than accidental.</p>\n<figure data-image-slot=\"01\"></figure>\n<h2>Start with a bridge piece</h2>\n<p>A piece that combines both tones, such as a two-tone chain or a ring stack, connects everything else. Build the rest of the look around it.</p>\n<h2>Repeat each tone</h2>\n<p>One gold-tone piece among silver ones can look like a mistake. Two or three create a pattern. Try repeating each tone at least twice: in your earrings and a ring, for example.</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>Choose a lead tone</h2>\n<p>An even split can feel busy. Let one tone lead and use the other as an accent, perhaps 70 to 30.</p>\n<blockquote data-variant=\"pull\"><p>Mixing works best when it looks like a choice.</p></blockquote>\n<h2>Separate by zone</h2>\n<p>Another approach is to keep each tone in its own area: silver-tone earrings and necklace, gold-tone rings and bracelets. It is an easy way to start.</p>\n<h2>What about undertones?</h2>\n<p>A common guide suggests gold tones for warmer undertones and silver tones for cooler ones. Our suggestions use this simple heuristic when you save an undertone in your <a href=\"/account/profile\">preferences</a>. But it is a starting point, not a rule: wear what you love.</p>\n<figure data-image-slot=\"04\"></figure>\n<hr>\n<p>Collect a few pieces in both tones in the <a href=\"/fitting-room\">fitting room</a> and see how they look together before you decide.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "A hand wearing a stack of gold-tone and silver-tone rings together, face out of frame",
+      "alt": "A hand wearing a stack of gold-tone and silver-tone rings together.",
+      "caption": null,
+      "prompt": "Subject: a relaxed hand resting on cream linen wearing a mixed stack of slim unbranded gold-tone and silver-tone rings across several fingers. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape close-up, hand diagonally across the frame. Lighting: soft warm daylight from the left. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "wide",
+      "ratio": "21:9",
+      "subject": "Panoramic flat lay of gold-tone and silver-tone pieces arranged in a gradient from one tone to the other",
+      "alt": "Gold-tone and silver-tone pieces arranged from one tone to the other.",
+      "caption": null,
+      "prompt": "Subject: a panoramic flat lay of unbranded chains, hoops and rings arranged in a gradient from gold tones on the left to silver tones on the right. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: wide panoramic top-down view, pieces in a loose horizontal line. Lighting: soft even daylight. Aspect ratio: 21:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "Close-up of a two-tone chain necklace",
+      "alt": "A two-tone chain necklace.",
+      "caption": "A bridge piece connects both tones.",
+      "prompt": "Subject: a two-tone unbranded chain necklace mixing gold-tone and silver-tone links, coiled on blush fabric. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait close-up, chain centered. Lighting: soft light showing both tones accurately. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "Wrist with a gold-tone and a silver-tone bracelet worn together",
+      "alt": "A wrist wearing a gold-tone and a silver-tone bracelet together.",
+      "caption": "Repeat each tone at least twice.",
+      "prompt": "Subject: a wrist wearing one slim gold-tone bracelet and one slim silver-tone bracelet together. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait close-up of the wrist, matching its pair. Lighting: soft light matching its pair. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "inline",
+      "ratio": "1:1",
+      "subject": "A gold-tone and a silver-tone hoop earring side by side",
+      "alt": "A gold-tone hoop and a silver-tone hoop side by side.",
+      "caption": null,
+      "prompt": "Subject: one gold-tone and one silver-tone small hoop earring side by side on cream paper. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square, top-down, hoops centered. Lighting: soft even light. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "The 70 to 30 split and the repeat-twice idea are styling suggestions, not rules or data; keep them phrased as ideas.",
+    "The undertone heuristic (gold: warm, silver: cool) matches docs/iterations/2/vision.md; skin tone itself does not change suggestions, so the text mentions undertone only.",
+    "Uses 'gold tones' and 'silver tones' on purpose: do not say gold or silver (the metals) unless a product's materials say so."
+  ]
+}

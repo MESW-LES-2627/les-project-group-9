@@ -6,9 +6,9 @@ import {
   type AccessTokenProvider,
   type AdminCredentials,
 } from './admin-token.server';
+import {ADMIN_API_VERSION} from '~/lib/admin-api-version';
 
-/** Admin API version used for rating and review records. */
-export const ADMIN_API_VERSION = '2026-04';
+export {ADMIN_API_VERSION};
 
 const REQUEST_TIMEOUT_MS = 10_000;
 

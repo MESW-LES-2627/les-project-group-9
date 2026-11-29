@@ -44,6 +44,7 @@ export const pt: Messages = {
   // Footer
   'footer.tagline': 'Joias modernas para combinar, oferecer e guardar.',
   'footer.discover': 'Descobrir',
+  'footer.journal': 'Jornal',
   'footer.information': 'Informação',
   'footer.newsletterTitle': 'Histórias na sua caixa de correio',
   'footer.newsletterText': 'Novidades, guias de estilo e acesso antecipado.',
@@ -171,6 +172,8 @@ export const pt: Messages = {
   'product.optionSoldOut': '{name} (esgotado)',
   'product.noImage': 'Imagem indisponível',
   'product.showImage': 'Mostrar imagem {index} de {total}',
+  'product.3d': '3D',
+  'product.show3d': 'Mostrar a vista 3D',
   'product.price': 'Preço',
   'product.allergenBadge': 'Alergénio',
   'product.favoriteRemove': 'Remover {title} dos favoritos',
@@ -586,6 +589,18 @@ export const pt: Messages = {
   'meta.pageFallback': 'Página',
   'meta.policyFallback': 'Política',
   'meta.blogs': 'Blogues',
+  'meta.blogsDescription':
+    'Histórias da Jeweliette sobre a marca e as suas peças.',
+  'meta.articleFallback': 'Artigo',
+
+  // Blog (US-044)
+  'blog.eyebrow': 'Histórias e guias',
+  'blog.articles': 'Artigos',
+  'blog.empty': 'Ainda não há artigos. Volte em breve.',
+  'blog.blogsEmpty': 'Ainda não há blogues.',
+  'blog.byAuthor': 'Por {author}',
+  'blog.tags': 'Etiquetas:',
+  'blog.backToBlog': 'Voltar a {blog}',
 
   // Errors and content pages
   'error.label': 'Erro {status}',

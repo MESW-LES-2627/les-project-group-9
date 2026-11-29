@@ -1,0 +1,67 @@
+{
+  "handle": "a-short-history-of-birthstones",
+  "status": "draft",
+  "title": "A Short History of Birthstones",
+  "excerpt": "The idea of a stone for each month is centuries old, but the list most people use today is much younger. A short history of birthstones.",
+  "author": "Jeweliette",
+  "tags": [
+    "History"
+  ],
+  "seo_title": "A Short History of Birthstones",
+  "seo_description": "How the idea of a stone for each month developed, from ancient sources to the modern birthstone lists many jewelers use today.",
+  "body_html": "<p>Ask for your birthstone and you will usually get a quick answer. The story behind that answer is longer, and more interesting, than it seems.</p>\n<h2>Twelve stones</h2>\n<p>Many histories trace the idea back to ancient texts describing twelve stones, such as the breastpiece of Aaron in the Book of Exodus. Later writers linked the twelve stones to the twelve months or the signs of the zodiac.</p>\n<figure data-image-slot=\"01\"></figure>\n<h2>From many stones to one per month</h2>\n<p>For a long time, the idea was often to own all twelve stones and wear each in its month. The custom of wearing one stone, linked to your birth month, is usually described as a much later development, popular in Europe in the past few centuries.</p>\n<blockquote data-variant=\"pull\"><p>The list many people use today is younger than you might think.</p></blockquote>\n<h2>A modern list</h2>\n<p>Lists varied by country and tradition until the early twentieth century, when a jewelers' association in the United States published a standard list in 1912. That list has been updated since, and other countries and traditions keep their own versions. This is why you may find different stones for the same month.</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>Choosing by color</h2>\n<p>Today many people treat a birthstone as a starting point for color rather than a strict rule. Where a piece offers a choice of gem color, a color linked to a birth month, or simply a favorite color, can make it personal.</p>\n<figure data-image-slot=\"04\"></figure>\n<p>Looking for a gift idea? Our gift guide has more suggestions.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Twelve small loose gemstones of different colors arranged in a circle like a clock face",
+      "alt": "Twelve small loose gemstones of different colors arranged in a circle.",
+      "caption": null,
+      "prompt": "Subject: twelve small loose faceted gemstones of different colors arranged in a circle like a clock face on cream paper. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: top-down, circle centered with generous margins. Lighting: soft even daylight with small sparkles. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "wide",
+      "ratio": "21:9",
+      "subject": "Panoramic still life of an old book with a closed cover and a few loose stones",
+      "alt": "An old closed book with a few loose gemstones beside it.",
+      "caption": null,
+      "prompt": "Subject: an old leather-bound closed book with no visible title, a few loose colored gemstones scattered beside it on a wooden table. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: wide panoramic at a low angle, book on the left, stones trailing right. Lighting: warm low light like late afternoon. Aspect ratio: 21:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "A deep red loose gemstone on parchment-colored paper",
+      "alt": "A deep red loose gemstone on parchment-colored paper.",
+      "caption": null,
+      "prompt": "Subject: a single deep red loose faceted gemstone on parchment-colored paper. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait close-up, stone centered. Lighting: warm soft light. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "4:5",
+      "subject": "A violet loose gemstone on the same parchment-colored paper",
+      "alt": "A violet loose gemstone on parchment-colored paper.",
+      "caption": null,
+      "prompt": "Subject: a single violet loose faceted gemstone on parchment-colored paper, matching its pair. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait close-up, stone centered, matching its pair. Lighting: warm soft light matching its pair. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "half",
+      "ratio": "1:1",
+      "subject": "A delicate ring with a small colored stone resting on a calendar-like grid (no numbers)",
+      "alt": "A slim ring with a small colored stone resting on a plain grid.",
+      "caption": null,
+      "prompt": "Subject: a slim unbranded ring with a small colored stone resting on a plain paper grid with no numbers or text. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square, top-down, ring slightly off center. Lighting: soft daylight. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "History check: the link to the breastpiece of Aaron (Exodus 28) and later writers connecting the stones to months or the zodiac is widely repeated; verify against a reliable reference (for example a gemological institute) before publishing.",
+    "History check: the 1912 standard list by a US jewelers' association (commonly named as the National Association of Jewelers, today Jewelers of America) and its later updates; verify the date and the association before publishing.",
+    "The one-stone-per-birth-month custom being 'popular in Europe in the past few centuries' is deliberately vague; verify or soften further.",
+    "Do not list stones per month unless verified against a single named source; lists differ between traditions.",
+    "The last paragraph refers to the gift guide; keep both published together or remove the sentence."
+  ]
+}

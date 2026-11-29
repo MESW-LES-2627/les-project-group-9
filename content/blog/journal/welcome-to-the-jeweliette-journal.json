@@ -1,0 +1,47 @@
+{
+  "handle": "welcome-to-the-jeweliette-journal",
+  "status": "draft",
+  "title": "Welcome to the Jeweliette Journal",
+  "excerpt": "Guides, styling ideas, care habits and a little jewelry history: what you will find in the Journal, and the principles behind it.",
+  "author": "Jeweliette",
+  "tags": [
+    "Brand"
+  ],
+  "seo_title": "Welcome to the Jeweliette Journal",
+  "seo_description": "What the Jeweliette Journal covers: buying guides, styling ideas, care habits, jewelry history and how to get the most from the store.",
+  "body_html": "<p>Jeweliette is an online home for fashion jewelry and accessories: modern pieces to layer, gift and keep. The Journal is where we slow down and talk about them, from choosing a necklace length to the stories behind traditions we still wear today.</p>\n<h2>Why a journal</h2>\n<p>In a boutique you can try pieces side by side, ask about sizes and mention what you prefer to avoid. Online, that conversation is easy to lose. We built Jeweliette to bring some of that guidance back, and the Journal is where we explain it in plain words.</p>\n<figure data-image-slot=\"01\"></figure>\n<h2>What you will read here</h2>\n<ul>\n<li><strong>Buying guides:</strong> necklace lengths, earrings for different occasions, choosing a gift.</li>\n<li><strong>Style notes:</strong> layering, stacking and mixing gold and silver tones, written as ideas to try rather than rules.</li>\n<li><strong>Care:</strong> simple everyday habits for wearing and storing your pieces.</li>\n<li><strong>History and curiosities:</strong> where birthstones and ring traditions come from.</li>\n<li><strong>Using the store:</strong> the fitting room, front-camera try-on, personalization and your preferences.</li>\n</ul>\n<blockquote data-variant=\"pull\"><p>We would rather inform than overpromise.</p></blockquote>\n<h2>Our approach</h2>\n<p>Size help, suggestions and allergen warnings rely on the product information kept in our store. They support your decision; they do not replace it. Whenever something has limits, we will say so plainly.</p>\n<figure data-image-slot=\"02\"></figure>\n<p>The store is available in English, Portuguese and French. Start with the <a href=\"/collections\">collections</a>, or keep reading the <a href=\"/blogs/journal\">Journal</a>. Welcome.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Editorial still life: an open notebook beside a few delicate unbranded pieces of jewelry on linen",
+      "alt": "An open notebook beside a few delicate necklaces and rings arranged on cream linen.",
+      "caption": null,
+      "prompt": "Subject: an open blank notebook with a fountain pen, beside three or four delicate unbranded pieces (a fine chain necklace, two slim rings, small hoop earrings) arranged on cream linen. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: top-down flat lay, notebook on the left third, jewelry on the right with generous negative space. Lighting: soft diffused morning window light from the top left, gentle shadows. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "wide",
+      "ratio": "21:9",
+      "subject": "Atmospheric boutique-style detail: a jewelry tray and a mirror on a dressing table",
+      "alt": "A velvet jewelry tray and a small round mirror on a calm dressing table.",
+      "caption": "A boutique moment, brought online.",
+      "prompt": "Subject: a blush velvet jewelry tray holding a few unbranded pieces next to a small round table mirror on a pale wooden dressing table. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: wide panoramic view at table height, tray in the left third, mirror softly out of focus on the right. Lighting: warm late-afternoon light with long soft shadows. Aspect ratio: 21:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "inline",
+      "ratio": "4:5",
+      "subject": "Close-up of a hand holding a single delicate ring between two fingers",
+      "alt": "A hand holding a slim ring up to the light between two fingers.",
+      "caption": null,
+      "prompt": "Subject: a hand holding a slim, plain unbranded ring between thumb and index finger, as if inspecting it. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait close-up, hand entering from the bottom right, background a soft blur of cream fabric. Lighting: soft backlight creating a gentle glow on the ring edge. Aspect ratio: 4:5. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "The line 'modern pieces to layer, gift and keep' comes from the storefront footer copy (footer.tagline); confirm it is the approved brand line.",
+    "TODO: confirm the public author name (currently the brand name).",
+    "Every article named in the list exists in this batch of drafts; remove a topic if its article is not published."
+  ]
+}

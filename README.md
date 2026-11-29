@@ -56,6 +56,7 @@ npm run dev             # http://localhost:3000
 | `PUBLIC_STOREFRONT_API_TOKEN`, `PRIVATE_STOREFRONT_API_TOKEN`, `PUBLIC_STOREFRONT_ID` | Storefront API access |
 | `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_URL`, `SHOP_ID` | Customer Account API (login, `/account`) |
 | `PRIVATE_ADMIN_API_CLIENT_ID`, `PRIVATE_ADMIN_API_CLIENT_SECRET` or `PRIVATE_ADMIN_API_TOKEN` | Server-only Admin API access (`read_metaobjects`, `write_metaobjects`) for order ratings, rating comments and product reviews (US-058 to US-060): a Dev Dashboard app's client credentials, or a legacy custom app's token. Optional: without them ratings and reviews show as unavailable. See [docs/architecture.md → Order ratings](docs/architecture.md#order-ratings-us-058) |
+| `BLOG_PUBLISHER_CLIENT_ID`, `BLOG_PUBLISHER_CLIENT_SECRET` | Local only, for `npm run blog:sync` and `npm run blog:images` (US-044): a Dev Dashboard app with `write_content` (and `write_files` for images), in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/blog.md](docs/blog.md) |
 | `PUBLIC_CHECKOUT_DOMAIN` | Checkout domain for analytics consent and the CSP. Read in `root.tsx` and `entry.server.tsx`, but missing from `.env.example` |
 
 With the Shopify CLI linked to the storefront, `npx shopify hydrogen env pull` fills `.env`.
@@ -85,6 +86,9 @@ same-origin `return_to`. See
 | `npm test` / `npm run test:watch` | Unit and component tests (Vitest) |
 | `npm run test:coverage` | Unit and component tests with coverage thresholds (what CI runs) |
 | `npm run test:e2e` | End-to-end tests (Playwright) |
+| `npm run blog:sync` | Syncs the local Journal articles to Shopify: creates missing ones unpublished, updates managed fields; dry run unless `-- --write` (see [docs/blog.md](docs/blog.md)) |
+| `npm run blog:images` | Uploads the Journal images in `content/blog/journal/images/` and places them in their articles; dry run unless `-- --write` |
+| `npm run blog:checklist` | Regenerates the Journal image checklist (`content/blog/journal/images/README.md`) |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store; never in CI (see [docs/testing.md](docs/testing.md)) |
 | `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of the Google option on the staging storefront (desktop and phone); needs `STAGING_URL`; never in CI |
 | `npm run codegen` | Regenerate GraphQL types (`*.generated.d.ts`) and route types |
@@ -96,16 +100,18 @@ server.ts                 Oxygen worker entry
 app/
   root.tsx                Root loader and HTML layout
   routes/                 Pages, actions and JSON endpoints (api.*)
-  components/             UI by area: account, cart, collections, fitting-room,
+  components/             UI by area: account, blog, cart, collections, fitting-room,
                           layout, product, search, shared, try-on
   lib/                    Domain logic: catalog fragments, customization, profile,
                           recommendation, ratings, try-on, search filters, i18n,
-                          session, Hydrogen context
+                          blog, safe HTML, session, Hydrogen context
   graphql/customer-account/  Customer Account API documents
-  graphql/admin/          Admin API documents (ratings, server-only)
+  graphql/admin/          Admin API documents (ratings server-side; blog scripts)
   styles/tailwind.css     Theme tokens
 tests/unit|components|e2e
 tests/staging             Opt-in checks against a real store (not in CI)
+content/blog/journal/     Journal articles (JSON, English); images/ holds the image checklist and upload manifest
+scripts/                  Local Node scripts (blog draft publisher)
 docs/                     Documentation (see below)
 ```
 
@@ -145,6 +151,7 @@ See [docs/testing.md](docs/testing.md).
 | [docs/i18n.md](docs/i18n.md) | Languages and translations |
 | [docs/responsive.md](docs/responsive.md) | Breakpoints, touch targets, mobile testing |
 | [docs/testing.md](docs/testing.md) | Test layout and how to run tests |
+| [docs/blog.md](docs/blog.md) | Blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044) |
 | [docs/design.md](docs/design.md) | Domain model and design decisions |
 | [docs/dod.md](docs/dod.md) | Definition of Done |
 | [docs/iterations/](docs/iterations/) | Per-iteration vision, MVP, retrospective |

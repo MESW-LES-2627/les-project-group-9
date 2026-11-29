@@ -1,0 +1,67 @@
+{
+  "handle": "choosing-earrings-for-every-occasion",
+  "status": "draft",
+  "title": "Choosing Earrings for Every Occasion",
+  "excerpt": "Studs, hoops, huggies or drops? How to think about earrings for the office, the weekend and the evening, and what to consider for comfort.",
+  "author": "Jeweliette",
+  "tags": [
+    "Guides",
+    "Style"
+  ],
+  "seo_title": "Choosing Earrings for Every Occasion",
+  "seo_description": "Studs, hoops, huggies or drops: ideas for choosing earrings for work, weekends and evenings, with practical points on comfort.",
+  "body_html": "<p>Earrings sit close to your face, so they change a look more than their size suggests. Thinking about the occasion first makes the choice much easier.</p>\n<h2>The main shapes, briefly</h2>\n<ul>\n<li><strong>Studs:</strong> sit on the earlobe; quiet and easy to wear.</li>\n<li><strong>Huggies:</strong> small hoops that hug the lobe closely.</li>\n<li><strong>Hoops:</strong> from small and fine to large and bold.</li>\n<li><strong>Drops and dangles:</strong> hang below the lobe and move as you do.</li>\n</ul>\n<figure data-image-slot=\"01\"></figure>\n<h2>For work and long days</h2>\n<p>Studs and huggies are popular choices for long days: they stay out of the way of phone calls, scarves and headsets. A small pearl-like or polished stud reads as polished without competing with what you wear.</p>\n<h2>For the weekend</h2>\n<p>Weekends are a good time to play with texture and shape: medium hoops, an asymmetric pair, or a mix of a stud and a small hoop if you have more than one piercing.</p>\n<figure data-layout=\"pair\"><figure data-image-slot=\"02\"></figure><figure data-image-slot=\"03\"></figure></figure>\n<h2>For the evening</h2>\n<p>Drops catch the light as you move, which is why they are a favorite for evenings. If you choose statement earrings, a simpler necklace, or none at all, lets them stand out.</p>\n<blockquote data-variant=\"pull\"><p>Let one piece lead: statement earrings rarely need a statement necklace.</p></blockquote>\n<h2>Comfort matters too</h2>\n<ul>\n<li>Larger earrings can feel heavier over a long evening; check the product details for size.</li>\n<li>Consider your hairstyle: hair worn up shows longer earrings; hair worn down suits studs and hoops that peek through.</li>\n<li>If you have a sensitivity to certain materials, save it in your <a href=\"/account/profile\">preferences</a> and always read the product details.</li>\n</ul>\n<figure data-image-slot=\"04\"></figure>\n<p>Want to see a pair on yourself first? Earrings prepared for try-on can be previewed with your phone's front camera.</p>",
+  "image_slots": [
+    {
+      "id": "hero",
+      "layout": "hero",
+      "ratio": "16:9",
+      "subject": "Four pairs of unbranded earrings in different shapes (studs, huggies, hoops, drops) arranged in a row",
+      "alt": "Four pairs of earrings in a row: studs, small hoops, larger hoops and drops.",
+      "caption": null,
+      "prompt": "Subject: four pairs of unbranded earrings arranged in a neat row on cream paper: small studs, huggie hoops, medium hoops and slim drops. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: top-down flat lay, pairs evenly spaced from left to right. Lighting: soft even daylight with gentle shadows. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "01",
+      "layout": "inline",
+      "ratio": "1:1",
+      "subject": "Close-up of a pair of simple studs on a fabric swatch",
+      "alt": "A pair of simple stud earrings on fabric.",
+      "caption": null,
+      "prompt": "Subject: a pair of small simple unbranded stud earrings resting on a blush fabric swatch. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: square close-up, studs centered. Lighting: soft light with a gentle highlight. Aspect ratio: 1:1. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    },
+    {
+      "id": "02",
+      "layout": "pair",
+      "ratio": "3:4",
+      "subject": "Side view of an ear wearing a small huggie hoop, face out of frame",
+      "alt": "An ear wearing a small huggie hoop.",
+      "caption": "Huggies for every day.",
+      "prompt": "Subject: side view of an ear wearing a small unbranded huggie hoop, hair tucked behind the ear. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait crop of the ear and jawline, face out of frame. Lighting: soft daylight from the front. Aspect ratio: 3:4. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "03",
+      "layout": "pair",
+      "ratio": "3:4",
+      "subject": "Side view of an ear wearing a slim drop earring, hair up, face out of frame",
+      "alt": "An ear wearing a slim drop earring, with hair worn up.",
+      "caption": "Drops for the evening.",
+      "prompt": "Subject: side view of an ear wearing a slim unbranded drop earring, hair worn up, warm evening tones. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: portrait crop of the ear and neck, face out of frame, matching its pair. Lighting: warm low evening light. Aspect ratio: 3:4. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. Crop or turn the model so no face is identifiable. No text, no logos, no watermark."
+    },
+    {
+      "id": "04",
+      "layout": "content",
+      "ratio": "16:9",
+      "subject": "An evening still life: drop earrings on a small dish beside a folded silk scarf",
+      "alt": "Drop earrings on a small dish beside a folded silk scarf.",
+      "caption": null,
+      "prompt": "Subject: a pair of unbranded drop earrings in a small ceramic dish beside a folded blush silk scarf on a dressing table. Style: refined editorial photography, warm minimal palette of cream, blush and soft neutrals, natural textures, shallow depth of field. Composition: landscape, three-quarter view, dish in the left third. Lighting: warm evening lamp light. Aspect ratio: 16:9. Generic, unbranded jewelry only; do not reproduce any real product or designer piece. No text, no logos, no watermark."
+    }
+  ],
+  "review_notes": [
+    "Occasion suggestions are styling ideas, not rules; keep the wording cautious.",
+    "The weight comment avoids any comfort guarantee; keep it as 'can feel heavier'.",
+    "'Pearl-like' is used on purpose: do not say pearl unless the catalog has pearl pieces.",
+    "Allergy mention links to preferences only; do not add hypoallergenic or safety claims."
+  ]
+}
