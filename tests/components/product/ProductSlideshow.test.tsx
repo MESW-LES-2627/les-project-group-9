@@ -55,6 +55,14 @@ const products = [
   product('4', 'Piece D'),
 ];
 
+function segmentFill(button: HTMLElement): HTMLElement {
+  const fill = button.querySelector('span > span');
+  if (!(fill instanceof HTMLElement)) {
+    throw new Error('Progress segment fill not found');
+  }
+  return fill;
+}
+
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -68,7 +76,6 @@ describe('ProductSlideshow', () => {
       screen.getByRole('link', {name: 'View Piece A'}),
     ).toHaveAttribute('href', '/products/piece-a');
     expect(screen.getByText('#1 Best seller · Jewelry')).toBeInTheDocument();
-    expect(screen.getByText('01 / 04')).toBeInTheDocument();
     expect(
       screen.getByRole('region', {name: 'Top-selling products'}),
     ).toBeInTheDocument();
@@ -93,21 +100,26 @@ describe('ProductSlideshow', () => {
     ).toHaveAttribute('aria-current', 'true');
   });
 
-  it('autoplays through the slides every five seconds', async () => {
+  it('fills the active progress segment and advances every five seconds', async () => {
     vi.useFakeTimers();
     render(<ProductSlideshow products={products} />);
 
     expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
 
-    await act(async () => {
-      vi.advanceTimersByTime(5000);
+    const first = screen.getByRole('button', {
+      name: 'Show slide 1: Piece A',
     });
-    expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
+    expect(segmentFill(first).style.width).toBe('0%');
 
     await act(async () => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(2500);
     });
-    expect(screen.getByRole('link', {name: 'View Piece C'})).toBeInTheDocument();
+    expect(parseFloat(segmentFill(first).style.width)).toBeCloseTo(50, 3);
+
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
   });
 
   it('pauses autoplay while focus is inside and resumes when it leaves', async () => {
@@ -153,17 +165,38 @@ describe('ProductSlideshow', () => {
     expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
   });
 
-  it('does not show controls or autoplay with a single product', async () => {
+  it('shows progress with a single product', async () => {
     vi.useFakeTimers();
     render(<ProductSlideshow products={[products[0]]} />);
 
-    await act(async () => {
-      vi.advanceTimersByTime(10000);
+    const segment = screen.getByRole('button', {
+      name: 'Show slide 1: Piece A',
     });
 
-    expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
+    expect(segmentFill(segment).style.width).toBe('0%');
     expect(
       screen.queryByRole('button', {name: 'Next slide'}),
     ).not.toBeInTheDocument();
+
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(parseFloat(segmentFill(segment).style.width)).toBeCloseTo(50, 3);
+  });
+
+  it('keeps the last slide progress inside its segment', async () => {
+    const user = userEvent.setup();
+    render(<ProductSlideshow products={products} />);
+
+    await user.click(
+      screen.getByRole('button', {name: 'Show slide 4: Piece D'}),
+    );
+
+    const last = screen.getByRole('button', {
+      name: 'Show slide 4: Piece D',
+    });
+
+    expect(segmentFill(last).style.width).toBe('0%');
+    expect(segmentFill(last).parentElement).toHaveClass('overflow-hidden');
   });
 });

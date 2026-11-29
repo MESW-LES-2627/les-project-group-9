@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import type {CatalogProduct} from '~/lib/jeweliette-catalog';
@@ -7,6 +7,7 @@ import {Money} from '~/components/shared/Money';
 import {useTranslation} from '~/lib/i18n';
 
 const AUTOPLAY_INTERVAL_MS = 5000;
+const PROGRESS_TICK_MS = 50;
 
 type Props = {
   products: CatalogProduct[];
@@ -22,6 +23,8 @@ export function ProductSlideshow({products, className = ''}: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const progressRef = useRef(0);
 
   const count = products.length;
 
@@ -37,13 +40,28 @@ export function ProductSlideshow({products, className = ''}: Props) {
   }, []);
 
   useEffect(() => {
-    if (focused || reducedMotion || count < 2) return;
+    progressRef.current = 0;
+    setProgress(0);
+  }, [activeIndex]);
 
+  useEffect(() => {
+    if (focused || reducedMotion || count < 1) return;
+
+    const step = PROGRESS_TICK_MS / AUTOPLAY_INTERVAL_MS;
     const interval = window.setInterval(() => {
-      if (!document.hidden) {
+      if (document.hidden) return;
+
+      const next = progressRef.current + step;
+      if (next >= 1) {
+        progressRef.current = 0;
+        setProgress(0);
         setActiveIndex((current) => (current + 1) % count);
+        return;
       }
-    }, AUTOPLAY_INTERVAL_MS);
+
+      progressRef.current = next;
+      setProgress(next);
+    }, PROGRESS_TICK_MS);
 
     return () => window.clearInterval(interval);
   }, [count, focused, reducedMotion]);
@@ -58,7 +76,15 @@ export function ProductSlideshow({products, className = ''}: Props) {
   const image = active.featuredImage ?? active.images?.nodes[0] ?? null;
 
   const move = (direction: number) => {
+    progressRef.current = 0;
+    setProgress(0);
     setActiveIndex((current) => (current + direction + count) % count);
+  };
+
+  const goTo = (index: number) => {
+    progressRef.current = 0;
+    setProgress(0);
+    setActiveIndex(index);
   };
 
   return (
@@ -91,7 +117,7 @@ export function ProductSlideshow({products, className = ''}: Props) {
           />
         ) : null}
 
-        <div className="absolute bottom-[76px] left-4 min-w-[235px] max-w-[calc(100%_-_2rem)] bg-paper/[0.86] px-5 py-4 text-left backdrop-blur-[8px] tablet:bottom-[25px] tablet:left-[25px] tablet:max-w-[calc(100%_-_50px)]">
+        <div className="absolute bottom-[76px] left-[16px] min-w-[235px] max-w-[calc(100%_-_32px)] bg-paper/[0.86] px-[20px] py-[16px] text-left backdrop-blur-[8px] tablet:bottom-[25px] tablet:left-[25px] tablet:max-w-[calc(100%_-_50px)]">
           <p className="text-[8px] uppercase tracking-[1.5px]">
             {t('home.bestsellerRank', {rank: activeIndex + 1})}
             {active.productType ? ` · ${active.productType}` : ''}
@@ -109,16 +135,11 @@ export function ProductSlideshow({products, className = ''}: Props) {
             />
             <Icon
               name="arrow"
-              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-[3px]"
+              className="h-[14px] w-[14px] transition-transform group-hover:translate-x-[3px]"
             />
           </span>
         </div>
       </Link>
-
-      <span className="absolute right-6 top-6 z-10 text-[9px] tracking-[2px] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
-        {String(activeIndex + 1).padStart(2, '0')} /{' '}
-        {String(count).padStart(2, '0')}
-      </span>
 
       <p
         className="sr-only"
@@ -132,55 +153,66 @@ export function ProductSlideshow({products, className = ''}: Props) {
         })}
       </p>
 
-      {count > 1 ? (
-        <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-row-reverse items-center justify-between tablet:bottom-[25px] tablet:left-auto tablet:right-[25px] tablet:flex-col tablet:items-end tablet:justify-start tablet:gap-3">
-          <div className="flex">
-            <button
-              type="button"
-              onClick={() => move(-1)}
-              aria-label={t('home.previousSlide')}
-              className="grid h-11 w-11 place-items-center border-r border-line bg-paper/[0.88] backdrop-blur-[8px]"
-            >
-              <Icon name="arrow" className="h-4 w-4 rotate-180" />
-            </button>
-            <button
-              type="button"
-              onClick={() => move(1)}
-              aria-label={t('home.nextSlide')}
-              className="grid h-11 w-11 place-items-center bg-paper/[0.88] backdrop-blur-[8px]"
-            >
-              <Icon name="arrow" className="h-4 w-4" />
-            </button>
-          </div>
+      {count ? (
+        <div className="absolute bottom-[16px] left-[16px] right-[16px] z-20 flex flex-row-reverse items-center justify-between tablet:bottom-[25px] tablet:left-auto tablet:right-[25px] tablet:flex-col tablet:items-end tablet:justify-start tablet:gap-3">
+          {count > 1 ? (
+            <div className="flex">
+              <button
+                type="button"
+                onClick={() => move(-1)}
+                aria-label={t('home.previousSlide')}
+                className="grid h-[44px] w-[44px] place-items-center border-r border-line bg-paper/[0.88] backdrop-blur-[8px]"
+              >
+                <Icon name="arrow" className="h-[16px] w-[16px] rotate-180" />
+              </button>
+              <button
+                type="button"
+                onClick={() => move(1)}
+                aria-label={t('home.nextSlide')}
+                className="grid h-[44px] w-[44px] place-items-center bg-paper/[0.88] backdrop-blur-[8px]"
+              >
+                <Icon name="arrow" className="h-[16px] w-[16px]" />
+              </button>
+            </div>
+          ) : null}
 
           <div
             role="group"
             aria-label={t('home.chooseSlide')}
-            className="flex items-center gap-[7px] bg-ink/[0.28] px-2 py-[5px] backdrop-blur-[6px]"
+            className="flex h-[24px] items-center gap-[7px] bg-ink/[0.28] px-[8px] backdrop-blur-[6px]"
           >
-            {products.map((product, index) => (
-              <button
-                key={product.id}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                aria-label={t('home.showSlide', {
-                  index: index + 1,
-                  title: product.title,
-                })}
-                aria-current={
-                  index === activeIndex ? 'true' : undefined
-                }
-                className="relative grid h-6 w-5 place-items-center before:absolute before:-inset-x-[3px] before:-inset-y-[10px] before:content-['']"
-              >
-                <span
-                  className={`block h-0.5 transition-[width,background-color] duration-300 ${
-                    index === activeIndex
-                      ? 'w-[34px] bg-white'
-                      : 'w-5 bg-white/50'
-                  }`}
-                />
-              </button>
-            ))}
+            {products.map((product, index) => {
+              const filled =
+                index < activeIndex
+                  ? 1
+                  : index === activeIndex
+                    ? progress
+                    : 0;
+
+              return (
+                <button
+                  key={product.id}
+                  type="button"
+                  onClick={() => goTo(index)}
+                  aria-label={t('home.showSlide', {
+                    index: index + 1,
+                    title: product.title,
+                  })}
+                  aria-current={
+                    index === activeIndex ? 'true' : undefined
+                  }
+                  className="relative grid h-[14px] w-[20px] place-items-center before:absolute before:-inset-x-[3px] before:-inset-y-[15px] before:content-['']"
+                >
+                  <span className="relative block h-0.5 w-[20px] overflow-hidden bg-white/30">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 block bg-white transition-[width] duration-75 ease-linear"
+                      style={{width: `${filled * 100}%`}}
+                    />
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : null}
