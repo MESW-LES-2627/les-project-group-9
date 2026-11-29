@@ -1,10 +1,11 @@
 import {useEffect} from 'react';
-import {Link, useFetcher} from 'react-router';
+import {Link, useFetcher, useLocation} from 'react-router';
 import type {Route} from './+types/favorites';
 import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {ProductItem} from '~/components/product/ProductItem';
 import {RecommendedProducts} from '~/components/product/RecommendedProducts';
 import {useFavorites} from '~/lib/favorites';
+import {loginUrl} from '~/lib/redirect';
 import {loadProductsByIds, parseProductIds} from '~/lib/products.server';
 
 export const meta: Route.MetaFunction = ({matches}) => [
@@ -21,6 +22,7 @@ export async function loader({request, context}: Route.LoaderArgs) {
 export default function Favorites() {
   const {ids, ready, isLoggedIn} = useFavorites();
   const t = useTranslation();
+  const location = useLocation();
   const fetcher = useFetcher<typeof loader>();
   const key = ids.join(',');
 
@@ -57,7 +59,7 @@ export default function Favorites() {
             {t('favorites.loginText')}
           </p>
           <Link
-            to="/account/login"
+            to={loginUrl(`${location.pathname}${location.search}`)}
             className="mt-6 inline-flex min-h-11 items-center bg-primary px-6 text-[11px] uppercase tracking-widest text-white hover:bg-bark"
           >
             {t('common.logIn')}

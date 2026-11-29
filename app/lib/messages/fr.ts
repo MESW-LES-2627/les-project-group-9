@@ -545,6 +545,8 @@ export const fr: Messages = {
   'profile.updating': 'Mise à jour…',
   'profile.update': 'Mettre à jour',
   'profile.error.update': 'Impossible de mettre à jour le profil.',
+  'profile.error.firstNameRequired': 'Saisissez votre prénom.',
+  'profile.error.lastNameRequired': 'Saisissez votre nom.',
 
   // Preferences and ring sizes
   'preferences.title': 'Préférences',

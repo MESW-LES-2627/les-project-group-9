@@ -39,6 +39,7 @@ vi.mock('react-router', () => ({
     <a href={to}>{children}</a>
   ),
   useFetcher: () => ({load: vi.fn(), data: fetcherData}),
+  useLocation: () => ({pathname: '/favorites', search: ''}),
 }));
 vi.mock('~/components/product/ProductItem', () => ({
   ProductItem: () => <div />,

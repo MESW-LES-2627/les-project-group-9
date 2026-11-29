@@ -1,15 +1,24 @@
 import {expect, test, type Page} from '@playwright/test';
 
-// /account/login redirects to Shopify's Customer Account login, which is out of
-// scope, so the request is answered locally instead.
 test.beforeEach(async ({page}) => {
   await page.route('**/account/login*', (route) =>
     route.fulfill({contentType: 'text/html', body: '<h1>Login</h1>'}),
   );
 });
 
-async function expectLoginPage(page: Page) {
-  await expect(page).toHaveURL((url) => url.pathname === '/account/login');
+/**
+ * The login URL returns to the page the shopper came from. Only the path is
+ * compared: product pages add the selected variant to the query after load.
+ */
+async function expectLoginPage(page: Page, returnPath: string) {
+  await expect(page).toHaveURL((url) => {
+    const returnTo = url.searchParams.get('return_to');
+    return (
+      url.pathname === '/account/login' &&
+      returnTo !== null &&
+      new URL(returnTo, url.origin).pathname === returnPath
+    );
+  });
 }
 
 test('a logged-out shopper is asked to log in on the favorites page', async ({
@@ -24,7 +33,7 @@ test('a logged-out shopper is asked to log in on the favorites page', async ({
   ).toBeVisible();
   await expect(page.getByRole('link', {name: 'Log in'})).toHaveAttribute(
     'href',
-    '/account/login',
+    '/account/login?return_to=%2Ffavorites',
   );
 });
 
@@ -47,7 +56,7 @@ test('the heart on a product page sends a logged-out shopper to log in', async (
     .first()
     .click();
 
-  await expectLoginPage(page);
+  await expectLoginPage(page, new URL(href!, page.url()).pathname);
 });
 
 test('the heart on a product card sends a logged-out shopper to log in', async ({
@@ -60,5 +69,5 @@ test('the heart on a product card sends a logged-out shopper to log in', async (
     .first()
     .click();
 
-  await expectLoginPage(page);
+  await expectLoginPage(page, '/collections/all');
 });

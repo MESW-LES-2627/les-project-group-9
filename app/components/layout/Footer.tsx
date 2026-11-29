@@ -19,7 +19,6 @@ export function Footer({
   header,
   publicStoreDomain,
 }: FooterProps) {
-  const {open} = useAside();
   const t = useTranslation();
   return (
     <Suspense>
@@ -77,9 +76,9 @@ export function Footer({
                 <p className="mb-5 text-xs font-medium uppercase tracking-[0.18em] text-secondary">
                   {t('footer.information')}
                 </p>
-                {footer?.menu && header.shop.primaryDomain?.url ? (
+                {header.shop.primaryDomain?.url ? (
                   <FooterMenu
-                    menu={footer.menu}
+                    menu={footer?.menu ?? null}
                     primaryDomainUrl={header.shop.primaryDomain.url}
                     publicStoreDomain={publicStoreDomain}
                   />
@@ -133,6 +132,7 @@ function FooterMenu({
   primaryDomainUrl: FooterProps['header']['shop']['primaryDomain']['url'];
   publicStoreDomain: string;
 }) {
+  const {open} = useAside();
   const t = useTranslation();
   return (
     <nav className="flex flex-col items-start gap-3 text-sm text-white/75">

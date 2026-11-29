@@ -6,6 +6,7 @@ import {
   useLoaderData,
 } from 'react-router';
 import type {Route} from './+types/account';
+import {Icon} from '~/components/shared/Icon';
 import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetailsQuery';
 import {useTranslation} from '~/lib/i18n';
 
@@ -93,8 +94,9 @@ function Logout() {
     <Form method="POST" action="/account/logout">
       <button
         type="submit"
-        className="min-h-11 text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:text-bark"
+        className="inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:text-bark"
       >
+        <Icon name="logout" size={16} />
         {t('account.signOut')}
       </button>
     </Form>

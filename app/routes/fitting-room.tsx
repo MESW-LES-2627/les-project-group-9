@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {data, Link, useFetcher} from 'react-router';
+import {data, Link, useFetcher, useLocation} from 'react-router';
 import type {Route} from './+types/fitting-room';
 import {translatorFor, translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {FittingRoomView} from '~/components/fitting-room/FittingRoomView';
@@ -10,6 +10,7 @@ import {
   type FittingRoomPiece,
 } from '~/lib/profile/fitting-room';
 import {isVariantGid} from '~/lib/profile/list-schema';
+import {loginUrl} from '~/lib/redirect';
 import {resolveTryOn} from '~/lib/try-on/catalog';
 import {isMobileRequest} from '~/lib/try-on/device';
 import {loadVariantsByIds} from '~/lib/variants.server';
@@ -107,6 +108,7 @@ export default function FittingRoom() {
     setIds,
   } = useFittingRoom();
   const t = useTranslation();
+  const location = useLocation();
   const fetcher = useFetcher<typeof loader>();
   const moveFetcher = useFetcher<typeof action>();
   const key = ids.join(',');
@@ -212,7 +214,7 @@ export default function FittingRoom() {
             {t('fittingRoom.loginText')}
           </p>
           <Link
-            to="/account/login"
+            to={loginUrl(`${location.pathname}${location.search}`)}
             className="mt-6 inline-flex min-h-11 items-center bg-primary px-6 text-[11px] uppercase tracking-widest text-white hover:bg-bark"
           >
             {t('common.logIn')}
