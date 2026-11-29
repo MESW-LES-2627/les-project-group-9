@@ -1,5 +1,5 @@
-import {useState} from 'react';
-import {Link, useNavigate} from 'react-router';
+import {useRef, useState} from 'react';
+import {useFetcher} from 'react-router';
 import {
   type MappedProductOptions,
   type OptimisticCartLineInput,
@@ -10,18 +10,46 @@ import {useAside} from '~/components/layout/Aside';
 import {useTranslation} from '~/lib/i18n';
 import {AddToBagGuard} from '~/components/product/AddToBagGuard';
 import {RingSizeHelp} from '~/components/product/RingSizeHelp';
-import {ProductCustomization} from '~/components/product/ProductCustomization';
-import {isColorOption, isSizeOption} from '~/lib/options';
+import {ProductOptionPicker} from '~/components/product/ProductOptionPicker';
+import {PersonalizeDialog} from '~/components/product/PersonalizeDialog';
+import {toPreviewImage} from '~/lib/customization-preview';
+import {
+  personalizationColorOption,
+  isSizeOption,
+  isVisibleProductOption,
+  selectedColorValue,
+} from '~/lib/options';
 import {
   customizationAttributes,
   initialCustomizationChoice,
   validateEngraving,
+  type CartAttribute,
   type ProductCustomization as Customization,
 } from '~/lib/customization';
 
+type SelectedVariant = ProductFragment['selectedOrFirstAvailableVariant'];
+
+/** Fetcher behind the hidden form that adds the personalized piece. */
+const PERSONALIZED_FETCHER_KEY = 'personalized-add-to-bag';
+
+function cartLines(
+  selectedVariant: SelectedVariant,
+  attributes: CartAttribute[],
+): OptimisticCartLineInput[] {
+  if (!selectedVariant) return [];
+  return [
+    {
+      merchandiseId: selectedVariant.id,
+      quantity: 1,
+      selectedVariant,
+      ...(attributes.length ? {attributes} : {}),
+    },
+  ];
+}
+
 type Props = {
   productOptions: MappedProductOptions[];
-  selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
+  selectedVariant: SelectedVariant;
   allergens?: {value: string} | null;
   /** True for products in the "Rings" category. Enables the ring size helper. */
   isRing?: boolean;
@@ -36,7 +64,6 @@ export function ProductForm({
   isRing = false,
   customization = null,
 }: Props) {
-  const navigate = useNavigate();
   const {open} = useAside();
   const t = useTranslation();
   const [choice, setChoice] = useState(() =>
@@ -48,132 +75,32 @@ export function ProductForm({
       ? validateEngraving(engravingMaxLength, choice.engraving)
       : null;
 
-  const attributes = customizationAttributes(customization, choice);
-  const lines: OptimisticCartLineInput[] = selectedVariant
-    ? [
-        {
-          merchandiseId: selectedVariant.id,
-          quantity: 1,
-          selectedVariant,
-          ...(attributes.length ? {attributes} : {}),
-        },
-      ]
-    : [];
+  const [personalizeOpen, setPersonalizeOpen] = useState(false);
+  const personalizedSubmitRef = useRef<HTMLButtonElement>(null);
+  const personalizedFetcher = useFetcher({key: PERSONALIZED_FETCHER_KEY});
+
+  // "Add to bag" sends the plain piece; gem colour and engraving come from the dialog.
+  const lines = cartLines(selectedVariant, []);
+  const personalizedAttributes = customizationAttributes(customization, choice);
+  const personalizedLines = cartLines(selectedVariant, personalizedAttributes);
+
+  const addPersonalized = () => {
+    // Close first so an allergen warning never opens on top of this dialog.
+    setPersonalizeOpen(false);
+    personalizedSubmitRef.current?.click();
+  };
 
   return (
     <div className="space-y-6">
       {productOptions
-        .filter((option) => option.optionValues.length > 1)
-        .map((option) => {
-          const isColor = isColorOption(option.name);
-          const selectedValue = option.optionValues.find(
-            (v) => v.selected,
-          )?.name;
-
-          return (
-            <fieldset key={option.name}>
-              <legend className="mb-3 text-[11px] uppercase tracking-widest text-primary">
-                {option.name}
-                {selectedValue ? (
-                  <span className="ml-2 text-ink">{selectedValue}</span>
-                ) : null}
-              </legend>
-
-              <div className="flex flex-wrap gap-2">
-                {option.optionValues.map((value) => {
-                  const {
-                    name,
-                    handle,
-                    variantUriQuery,
-                    selected,
-                    available,
-                    exists,
-                    isDifferentProduct,
-                    swatch,
-                  } = value;
-
-                  const swatchColor = swatch?.color ?? undefined;
-                  const swatchImage = swatch?.image?.previewImage?.url;
-
-                  const classes = isColor
-                    ? `h-8 w-8 rounded-full border bg-cover bg-center ${
-                        selected
-                          ? 'ring-1 ring-ink ring-offset-2 border-ink'
-                          : 'border-line'
-                      } ${available ? '' : 'opacity-40'}`
-                    : `min-h-10 min-w-12 border px-4 text-xs uppercase tracking-wider transition-colors ${
-                        selected
-                          ? 'border-ink bg-ink text-white'
-                          : 'border-line bg-paper hover:border-bark'
-                      } ${available ? '' : 'text-ink/40 line-through'}`;
-
-                  const style = isColor
-                    ? {
-                        backgroundColor: swatchColor,
-                        backgroundImage: swatchImage
-                          ? `url(${swatchImage})`
-                          : undefined,
-                      }
-                    : undefined;
-
-                  if (isDifferentProduct) {
-                    return (
-                      <Link
-                        key={option.name + name}
-                        to={`/products/${handle}?${variantUriQuery}`}
-                        prefetch="intent"
-                        preventScrollReset
-                        replace
-                        aria-label={name}
-                        title={name}
-                        className={classes}
-                        style={style}
-                      >
-                        {isColor ? null : name}
-                      </Link>
-                    );
-                  }
-
-                  return (
-                    <button
-                      key={option.name + name}
-                      type="button"
-                      disabled={!exists}
-                      aria-label={name}
-                      aria-pressed={selected}
-                      title={
-                        available ? name : t('product.optionSoldOut', {name})
-                      }
-                      className={`${classes} disabled:cursor-not-allowed disabled:opacity-30`}
-                      style={style}
-                      onClick={() => {
-                        if (!selected) {
-                          void navigate(`?${variantUriQuery}`, {
-                            replace: true,
-                            preventScrollReset: true,
-                          });
-                        }
-                      }}
-                    >
-                      {isColor ? null : name}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {isRing && isSizeOption(option.name) ? <RingSizeHelp /> : null}
-            </fieldset>
-          );
-        })}
-
-      {customization ? (
-        <ProductCustomization
-          customization={customization}
-          value={choice}
-          onChange={setChoice}
-          engravingError={engravingError}
-        />
-      ) : null}
+        .filter((option) =>
+          isVisibleProductOption(option.name, option.optionValues.length),
+        )
+        .map((option) => (
+          <ProductOptionPicker key={option.name} option={option}>
+            {isRing && isSizeOption(option.name) ? <RingSizeHelp /> : null}
+          </ProductOptionPicker>
+        ))}
 
       <CartForm
         route="/cart"
@@ -191,8 +118,7 @@ export function ProductForm({
                     !selectedVariant ||
                     !selectedVariant.availableForSale ||
                     fetcher.state !== 'idle' ||
-                    loading ||
-                    engravingError !== null
+                    loading
                   }
                   onClick={onClick}
                   className="flex min-h-12 w-full items-center justify-center bg-primary px-6 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-50"
@@ -208,6 +134,66 @@ export function ProductForm({
           </>
         )}
       </CartForm>
+
+      {customization ? (
+        <>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setPersonalizeOpen(true)}
+            className="flex min-h-[48px] w-full items-center justify-center border border-ink px-6 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white"
+          >
+            {t('product.customize.sectionTitle')}
+          </button>
+
+          <CartForm
+            route="/cart"
+            action={CartForm.ACTIONS.LinesAdd}
+            inputs={{lines: personalizedLines}}
+            fetcherKey={PERSONALIZED_FETCHER_KEY}
+          >
+            <input name="analytics" type="hidden" value={JSON.stringify({})} />
+            <AddToBagGuard allergens={allergens} onProceed={() => open('cart')}>
+              {({onClick, loading}) => (
+                <>
+                  {/* Submitted by the dialog's button, which renders in a portal outside this form. */}
+                  <button
+                    ref={personalizedSubmitRef}
+                    type="submit"
+                    hidden
+                    aria-hidden
+                    tabIndex={-1}
+                    onClick={onClick}
+                  />
+                  <PersonalizeDialog
+                    open={personalizeOpen}
+                    onClose={() => setPersonalizeOpen(false)}
+                    customization={customization}
+                    value={choice}
+                    onChange={setChoice}
+                    engravingError={engravingError}
+                    hasChoice={personalizedAttributes.length > 0}
+                    price={selectedVariant?.price ?? null}
+                    fallbackImage={toPreviewImage(selectedVariant?.image)}
+                    variantColor={selectedColorValue(
+                      selectedVariant?.selectedOptions,
+                    )}
+                    colorOption={personalizationColorOption(productOptions)}
+                    productTitle={selectedVariant?.product?.title ?? ''}
+                    canAdd={
+                      Boolean(selectedVariant?.availableForSale) &&
+                      personalizedFetcher.state === 'idle' &&
+                      !loading
+                    }
+                    adding={personalizedFetcher.state !== 'idle'}
+                    onAdd={addPersonalized}
+                  />
+                </>
+              )}
+            </AddToBagGuard>
+          </CartForm>
+        </>
+      ) : null}
     </div>
   );
 }

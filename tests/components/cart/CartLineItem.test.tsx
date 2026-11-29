@@ -30,7 +30,9 @@ vi.mock('@shopify/hydrogen', () => {
 
   return {
     CartForm,
-    Image: ({alt}: {alt?: string}) => <img alt={alt ?? ''} />,
+    Image: ({alt, data}: {alt?: string; data?: {url?: string}}) => (
+      <img alt={alt ?? ''} src={data?.url} />
+    ),
   };
 });
 
@@ -177,5 +179,65 @@ describe('CartLineItem', () => {
 
     expect(screen.queryByText('Engraving')).not.toBeInTheDocument();
     expect(screen.queryByText('Hi')).not.toBeInTheDocument();
+  });
+});
+
+describe('CartLineItem gem photo', () => {
+  const variantImage = {
+    url: 'https://cdn.example.com/variant.jpg',
+    altText: 'Gold bracelet',
+    width: 800,
+    height: 800,
+  };
+  const rubyImage = {
+    url: 'https://cdn.example.com/ruby.jpg',
+    altText: 'Bracelet with ruby',
+    width: 800,
+    height: 800,
+  };
+
+  function personalizedLine(gem: string) {
+    return makeLine({
+      attributes: [{key: 'Gem color', value: gem}],
+      merchandise: {
+        title: 'Gold',
+        image: variantImage,
+        product: {
+          title: 'Bracelet',
+          handle: 'bracelet',
+          customizable: {value: 'true'},
+          customizationGemOptions: {
+            references: {
+              nodes: [
+                {
+                  name: {value: 'Ruby'},
+                  image: {reference: {image: rubyImage}},
+                },
+                {name: {value: 'Sapphire'}, image: null},
+              ],
+            },
+          },
+        },
+        selectedOptions: [{name: 'Color', value: 'Gold'}],
+      },
+    } as unknown as Partial<CartLine>);
+  }
+
+  it('shows the chosen gem photo instead of the variant photo', () => {
+    renderLine(personalizedLine('Ruby'));
+
+    expect(screen.getByRole('img', {name: 'Bracelet with ruby'})).toHaveAttribute(
+      'src',
+      rubyImage.url,
+    );
+  });
+
+  it('keeps the variant photo when the gem has no photo', () => {
+    renderLine(personalizedLine('Sapphire'));
+
+    expect(screen.getByRole('img', {name: 'Gold bracelet'})).toHaveAttribute(
+      'src',
+      variantImage.url,
+    );
   });
 });

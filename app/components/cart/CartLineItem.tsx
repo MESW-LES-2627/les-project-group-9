@@ -5,11 +5,9 @@ import {useVariantUrl} from '~/lib/variants';
 import {Link} from 'react-router';
 import {ProductPrice} from '~/components/product/ProductPrice';
 import {useAside} from '~/components/layout/Aside';
-import {useTranslation, type MessageKey} from '~/lib/i18n';
-import {
-  customizationLineDetails,
-  type CustomizationField,
-} from '~/lib/customization';
+import {useTranslation} from '~/lib/i18n';
+import {CustomizationDetails} from '~/components/shared/CustomizationDetails';
+import {customizationLineImage} from '~/lib/customization';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 
 export type CartLine = OptimisticCartLine<CartApiQueryFragment>;
@@ -24,7 +22,10 @@ export function CartLineItem({
   childrenMap: LineItemChildrenMap;
 }) {
   const {id, merchandise} = line;
-  const {product, title, image, selectedOptions} = merchandise;
+  const {product, title, selectedOptions} = merchandise;
+  // A personalized line shows the chosen gem's photo when the product has one.
+  const image =
+    customizationLineImage(product, line.attributes) ?? merchandise.image;
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
   const {close} = useAside();
   const t = useTranslation();
@@ -83,7 +84,7 @@ export function CartLineItem({
             </ul>
           ) : null}
 
-          <CartLineCustomization attributes={line.attributes} />
+          <CustomizationDetails attributes={line.attributes} />
 
           <CartLineQuantity line={line} />
         </div>
@@ -110,35 +111,6 @@ export function CartLineItem({
         </div>
       ) : null}
     </li>
-  );
-}
-
-const CUSTOMIZATION_LABEL_KEYS = {
-  gemColor: 'product.detail.gemColor',
-  engraving: 'product.customize.engraving',
-} as const satisfies Record<CustomizationField, MessageKey>;
-
-/** The shopper's gem color and engraving; the engraving keeps the case it was typed in. */
-function CartLineCustomization({
-  attributes,
-}: {
-  attributes?: CartLine['attributes'] | null;
-}) {
-  const t = useTranslation();
-  const details = customizationLineDetails(attributes);
-  if (!details.length) return null;
-
-  return (
-    <dl className="mt-2 space-y-1 text-xs">
-      {details.map(({field, value}) => (
-        <div key={field} className="flex flex-wrap gap-x-1">
-          <dt className="uppercase tracking-wider text-primary">
-            {t(CUSTOMIZATION_LABEL_KEYS[field])}
-          </dt>
-          <dd className="break-words text-ink">{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 

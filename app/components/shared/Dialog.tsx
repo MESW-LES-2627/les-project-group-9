@@ -96,10 +96,12 @@ export function Dialog({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto p-4">
+    // `m-auto` in a flex container centres the panel but, unlike grid centring,
+    // keeps a panel taller than the screen scrollable from its top.
+    <div className="fixed inset-0 z-[100] flex overflow-y-auto p-4">
       <button
         aria-label={t('common.closeDialog')}
-        className="absolute inset-0 h-full w-full cursor-default bg-ink/40"
+        className="fixed inset-0 h-full w-full cursor-default bg-ink/40"
         onClick={onClose}
         tabIndex={-1}
         type="button"
@@ -107,7 +109,7 @@ export function Dialog({
       <div
         aria-labelledby={titleId}
         aria-modal="true"
-        className={`relative w-full bg-cream shadow-stack focus:outline-none ${className}`}
+        className={`relative m-auto w-full bg-cream shadow-stack focus:outline-none ${className}`}
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}

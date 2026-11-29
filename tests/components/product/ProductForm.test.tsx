@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {MappedProductOptions} from '@shopify/hydrogen';
@@ -10,10 +10,12 @@ const mocks = vi.hoisted(() => ({
   requestSubmit: vi.fn(),
   useAllergenMatches: vi.fn(),
   cartInputs: vi.fn(),
+  fetcherState: 'idle',
 }));
 
 vi.mock('react-router', () => ({
   useNavigate: () => mocks.navigate,
+  useFetcher: () => ({state: mocks.fetcherState}),
   Link: ({
     children,
     ...props
@@ -41,14 +43,20 @@ vi.mock('@shopify/hydrogen', () => {
     ({
       children,
       inputs,
+      fetcherKey,
     }: {
-      children: (fetcher: {state: string}) => React.ReactNode;
+      children:
+        | React.ReactNode
+        | ((fetcher: {state: string}) => React.ReactNode);
       inputs: unknown;
+      fetcherKey?: string;
     }) => {
-      mocks.cartInputs(inputs);
+      mocks.cartInputs(inputs, fetcherKey);
       return (
         <form onSubmit={(event) => event.preventDefault()}>
-          {children({state: 'idle'})}
+          {typeof children === 'function'
+            ? children({state: 'idle'})
+            : children}
         </form>
       );
     },
@@ -91,6 +99,7 @@ const productOptions = [
 const selectedVariant = {
   id: 'variant-gold',
   availableForSale: true,
+  price: {amount: '55.0', currencyCode: 'EUR'},
 } as ProductFragment['selectedOrFirstAvailableVariant'];
 
 const nickelAllergens = {value: '["nickel"]'};
@@ -110,6 +119,7 @@ beforeEach(() => {
   mocks.open.mockReset();
   mocks.requestSubmit.mockReset();
   mocks.cartInputs.mockReset();
+  mocks.fetcherState = 'idle';
   mocks.useAllergenMatches.mockReset();
   mocks.useAllergenMatches.mockReturnValue({matches: [], loading: false});
 
@@ -205,6 +215,69 @@ describe('ProductForm swatches', () => {
     expect(screen.getByRole('button', {name: 'Silver'})).toHaveStyle({
       backgroundImage: 'url(/silver.jpg)',
     });
+  });
+});
+
+describe('ProductForm single-value options', () => {
+  function singleValue(name: string, value: string) {
+    return [
+      {
+        name,
+        optionValues: [
+          {
+            name: value,
+            handle: 'bracelet',
+            variantUriQuery: `${name}=${value}`,
+            selected: true,
+            available: true,
+            exists: true,
+            isDifferentProduct: false,
+            swatch: {color: '#d4af37'},
+          },
+        ],
+      },
+    ] as MappedProductOptions[];
+  }
+
+  it('shows the only colour as a selected swatch with its name', () => {
+    render(
+      <ProductForm
+        productOptions={singleValue('Cor', 'Gold')}
+        selectedVariant={selectedVariant}
+      />,
+    );
+
+    expect(screen.getByText('Cor')).toBeInTheDocument();
+    expect(screen.getByText('Gold')).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Gold'})).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('does not navigate when the only colour is clicked', async () => {
+    render(
+      <ProductForm
+        productOptions={singleValue('Color', 'Gold')}
+        selectedVariant={selectedVariant}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', {name: 'Gold'}));
+
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it('still hides a single-value option that is not a colour', () => {
+    render(
+      <ProductForm
+        productOptions={singleValue('Size', 'M')}
+        selectedVariant={selectedVariant}
+      />,
+    );
+
+    expect(screen.queryByText('Size')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'M'})).not.toBeInTheDocument();
   });
 });
 
@@ -416,35 +489,84 @@ describe('ProductForm customization', () => {
     engravingMaxLength: 10,
   };
 
-  function lastLine() {
-    const inputs = mocks.cartInputs.mock.lastCall?.[0] as {
-      lines: Array<{merchandiseId: string; attributes?: unknown}>;
-    };
+  type Line = {merchandiseId: string; attributes?: unknown};
+
+  /** Last lines rendered by the plain form or by the personalized (keyed) form. */
+  function lastLine(personalized = false) {
+    const calls = mocks.cartInputs.mock.calls.filter(
+      ([, key]) => Boolean(key) === personalized,
+    );
+    const inputs = calls[calls.length - 1]?.[0] as {lines: Line[]};
     return inputs.lines[0];
   }
 
-  it('adds no attributes to a product that is not customizable', () => {
-    renderForm();
-
-    expect(screen.queryByLabelText('Engraving')).not.toBeInTheDocument();
-    expect(lastLine()).not.toHaveProperty('attributes');
-  });
-
-  it('sends the chosen gem color and engraving with the cart line', async () => {
-    render(
+  function renderCustomizable(allergens?: {value: string}) {
+    return render(
       <ProductForm
+        allergens={allergens}
         productOptions={productOptions}
         selectedVariant={selectedVariant}
         customization={customization}
       />,
     );
+  }
 
-    expect(lastLine().attributes).toEqual([{key: 'Gem color', value: 'Ruby'}]);
+  async function openPersonalize() {
+    await userEvent.click(screen.getByRole('button', {name: 'Personalize'}));
+    return screen.getByRole('dialog', {name: 'Personalize'});
+  }
 
-    await userEvent.click(screen.getByRole('radio', {name: 'Sapphire'}));
+  it('adds no attributes to a product that is not customizable', () => {
+    renderForm();
+
+    expect(
+      screen.queryByRole('button', {name: 'Personalize'}),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Engraving')).not.toBeInTheDocument();
+    expect(lastLine()).not.toHaveProperty('attributes');
+  });
+
+  it('shows a Personalize button under add to bag and no choices on the page', () => {
+    renderCustomizable();
+
+    const add = screen.getByRole('button', {name: 'Add to bag'});
+    const personalize = screen.getByRole('button', {name: 'Personalize'});
+
+    expect(
+      add.compareDocumentPosition(personalize) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(personalize).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(screen.queryByLabelText('Engraving')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
+
+  it('offers Personalize for a product with gem colours only', async () => {
+    render(
+      <ProductForm
+        productOptions={productOptions}
+        selectedVariant={selectedVariant}
+        customization={{...customization, engravingMaxLength: null}}
+      />,
+    );
+
+    const dialog = await openPersonalize();
+
+    expect(within(dialog).getAllByRole('radio')).toHaveLength(2);
+    expect(within(dialog).queryByLabelText('Engraving')).not.toBeInTheDocument();
+  });
+
+  it('sends no customization from add to bag; the dialog sends gem colour and engraving', async () => {
+    renderCustomizable();
+
+    expect(lastLine()).not.toHaveProperty('attributes');
+
+    const dialog = await openPersonalize();
+    await userEvent.click(within(dialog).getByRole('radio', {name: 'Sapphire'}));
     await userEvent.type(screen.getByLabelText('Engraving'), ' Ana ');
 
-    expect(lastLine()).toMatchObject({
+    expect(lastLine()).not.toHaveProperty('attributes');
+    expect(lastLine(true)).toMatchObject({
       merchandiseId: 'variant-gold',
       attributes: [
         {key: 'Gem color', value: 'Sapphire'},
@@ -453,20 +575,117 @@ describe('ProductForm customization', () => {
     });
   });
 
-  it('disables add to bag while the engraving is invalid', async () => {
-    render(
-      <ProductForm
-        productOptions={productOptions}
-        selectedVariant={selectedVariant}
-        customization={customization}
-      />,
+  it('adds the personalized piece from the dialog and opens the bag', async () => {
+    renderCustomizable();
+
+    await openPersonalize();
+    await userEvent.type(screen.getByLabelText('Engraving'), 'Ana');
+    await userEvent.click(
+      screen.getByRole('button', {name: /Add personalized piece · €55\.00/}),
     );
 
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mocks.open).toHaveBeenCalledWith('cart');
+  });
+
+  it('keeps the engraving draft when the dialog is closed and reopened', async () => {
+    renderCustomizable();
+
+    const dialog = await openPersonalize();
+    await userEvent.type(screen.getByLabelText('Engraving'), 'Ana');
+    await userEvent.click(
+      within(dialog).getByRole('button', {name: 'Close dialog'}),
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await openPersonalize();
+    expect(screen.getByLabelText('Engraving')).toHaveValue('Ana');
+  });
+
+  it('shows the allergen warning on its own after the dialog closes', async () => {
+    mocks.useAllergenMatches.mockReturnValue({
+      matches: ['nickel'],
+      loading: false,
+    });
+    renderCustomizable(nickelAllergens);
+
+    await openPersonalize();
+    await userEvent.type(screen.getByLabelText('Engraving'), 'Ana');
+    await userEvent.click(
+      screen.getByRole('button', {name: /Add personalized piece/}),
+    );
+
+    const dialogs = screen.getAllByRole('dialog');
+    expect(dialogs).toHaveLength(1);
+    expect(dialogs[0]).toHaveTextContent(/contains Nickel/i);
+    expect(mocks.open).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Yes, add to bag'}));
+
+    expect(mocks.requestSubmit).toHaveBeenCalledTimes(1);
+    expect(mocks.open).toHaveBeenCalledWith('cart');
+  });
+
+  it('blocks the dialog button, not add to bag, while the engraving is invalid', async () => {
+    renderCustomizable();
+
+    await openPersonalize();
     await userEvent.type(screen.getByLabelText('Engraving'), 'Anabel Maria');
 
     expect(
       screen.getByText('Engraving can be up to 10 characters.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: 'Add to bag'})).toBeDisabled();
+    expect(
+      screen.getByRole('button', {name: /Add personalized piece/}),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', {name: 'Add to bag', hidden: true}),
+    ).toBeEnabled();
+  });
+
+  it('disables the dialog button while the personalized piece is being added', async () => {
+    mocks.fetcherState = 'submitting';
+    renderCustomizable();
+
+    await openPersonalize();
+
+    expect(screen.getByRole('button', {name: /Adding/})).toBeDisabled();
+  });
+
+  it('offers the colour variants in the dialog and switches the variant from there', async () => {
+    renderCustomizable();
+
+    const dialog = await openPersonalize();
+    const colors = within(dialog).getByRole('group', {name: /Color/});
+
+    expect(within(colors).getByRole('button', {name: 'Gold'})).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await userEvent.click(within(colors).getByRole('button', {name: 'Silver'}));
+
+    expect(mocks.navigate).toHaveBeenCalledWith('?Color=Silver', {
+      replace: true,
+      preventScrollReset: true,
+    });
+    expect(screen.getByRole('dialog', {name: 'Personalize'})).toBeInTheDocument();
+  });
+
+  it('shows no colour choice in the dialog for a single-colour product', async () => {
+    render(
+      <ProductForm
+        productOptions={[{...productOptions[0], optionValues: [productOptions[0].optionValues[0]]}]}
+        selectedVariant={selectedVariant}
+        customization={customization}
+      />,
+    );
+
+    const dialog = await openPersonalize();
+
+    expect(
+      within(dialog).queryByRole('group', {name: /Color/}),
+    ).not.toBeInTheDocument();
   });
 });

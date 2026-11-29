@@ -148,23 +148,81 @@ Request
 ## Product customization
 
 Store admins choose which products can be customized (engraving and gem colour, epic E06)
-with three product metafields. The product page shows a personalization row only for
-products marked as customizable that have a valid engraving option.
+with product metafields. The product page shows a **Personalize** button under
+Add to bag only for products marked as customizable that have at least one valid option;
+it opens the gem colour and engraving choices in a modal, with a photo that follows the
+chosen gem and shows the engraving on the plate as it is typed.
 
 | Metafield (namespace `custom`) | Type | Meaning |
 | --- | --- | --- |
 | `customizable` | True or false | Turns the options on for the product. |
-| `customization_gem_colors` | Single line text, **List of values** | Gem colours the shopper may choose. Shown as typed (Shopify content, translated in the admin). |
+| `customization_gem_options` | **Metaobject reference, list**, to `Gem option` | Gem choices with photos, in button order (first preselected). Replaces `customization_gem_colors` when it has entries. |
+| `customization_gem_colors` | Single line text, **List of values** | Older gem list without photos, used only when `customization_gem_options` is empty. Shown as typed (Shopify content, translated in the admin). |
 | `engraving_max_length` | Integer (min 1, max 40) | Maximum engraving length. Empty means no engraving. |
+| `personalization_color_images` | **Metaobject reference, list**, to `Gem option` | Blank-plate photos per **variant colour**, for products whose colour is a Shopify variant option (e.g. a signet ring in Gold and Silver). Each entry's `name` is the colour value exactly as in the variant option (`Gold`, `Silver`; case is ignored) and its `image` the blank photo. No buttons are shown for these: the colour is picked with the variant swatches (on the page or in the dialog) and the dialog photo follows the selected variant. |
+| `personalization_image` | File (image) | Photo of the piece with a **blank plate**, shown in the dialog when the chosen gem has no photo (or the product has no gems). Optional: the variant photo is the last fallback. |
+| `engraving_area` | JSON | Where the engraving is drawn on the dialog photos, as fractions of the image: `{"x":0.61,"y":0.65,"width":0.36,"height":0.08,"rotate":-8}`. `x`/`y` are the plate centre, `width`/`height` its size, `rotate` its angle in degrees (negative tilts up to the right, at most ±90). Empty or malformed means no text overlay. |
 
-- **Admin setup:** Settings → Metafields and metaobjects → Products → Add definition. The
-  key must match the table exactly (Shopify suggests one from the name; correct it), and
-  each definition needs **Storefronts** access, or the Storefront API returns `null`.
+The **`Gem option`** metaobject (type `gem_option`, Storefronts access on) has two fields:
+`name` (single line text, required; shown on the button and stored on the order as
+`Gem color`) and `image` (file, images only: the piece with that gem and a blank plate).
+Each product has its own entries, because the photo shows that product. All photos of a
+product should share the same framing, so one `engraving_area` fits them all.
+
+- **Admin setup:** Settings → Metafields and metaobjects → Products → Add definition (and
+  Metaobjects → Add definition for `Gem option`). The key must match the table exactly
+  (Shopify suggests one from the name; correct it), and each definition needs
+  **Storefronts** access, or the Storefront API returns `null`. To measure
+  `engraving_area`, open the blank-plate photo in an image editor, read the plate centre
+  and size in pixels and divide by the image width and height.
 - **Data flow:** `PRODUCT_CUSTOMIZATION_FRAGMENT` (`app/lib/customization.ts`) reads the
-  three metafields; `PRODUCT_FRAGMENT` (`products.$handle.tsx`) and the cart check both use
-  it. The loader calls `parseProductCustomization()` and returns `customization` (or
+  metafields (gem option names and images through `references`, the blank-plate image
+  through `reference`); `PRODUCT_FRAGMENT` (`products.$handle.tsx`), the cart check and
+  `CART_QUERY_FRAGMENT` (`app/lib/fragments.ts`, both line kinds) all use it.
+  `parseGemOptions()` turns the metaobjects into choices (blank names skipped, duplicates
+  by slug keep the first); `parseEngravingArea()` and `engravingTextLayout()`
+  (`app/lib/customization-preview.ts`) validate the area and turn it into an SVG position
+  and font size for the text. The loader calls `parseProductCustomization()` and returns `customization` (or
   `null`). `ProductForm` (keyed by product, so the choice resets on another product) holds
-  the shopper's choice and renders `ProductCustomization.tsx` above the add-to-bag button.
+  the shopper's choice and renders a `Personalize` button below Add to bag that opens
+  `PersonalizeDialog.tsx`. No customization control is shown on the page itself.
+- **Personalize dialog:** `PersonalizeDialog` (`app/components/product/PersonalizeDialog.tsx`)
+  uses the shared `Dialog` shell (focus trap, Escape, backdrop) plus a visible close button.
+  **Layout:** on phones everything is stacked (title, photo, choices, add button); from
+  `tablet` (50rem) up, when there is a photo, the panel is a two-column grid with the photo
+  on the left spanning all rows and the title, choices and add button in the right column
+  (the Dialog body uses `tablet:contents` so the photo and the choices become grid cells).
+  The dialog keeps one size while the shopper works: the photo is a fixed square (the photo
+  covers it with `object-cover` and the engraving SVG uses the matching
+  `preserveAspectRatio="xMidYMid slice"`, so photos of different sizes neither resize the
+  dialog nor misplace the text), and `EngravingEditor` keeps room for a two-line error and
+  always lays out its preview line (hidden while empty), so typing never moves the panel.
+  `PersonalizationPreview` shows `customizationPreviewImage()`: the chosen
+  gem's photo, else the `personalization_color_images` entry for the selected variant's
+  colour (`selectedColorValue()` in `app/lib/options.ts`), else `personalization_image`,
+  else the selected variant's photo, and swaps it when another gem is picked (alt text from Shopify, else
+  `product.customize.previewAlt*`). With an `engraving_area`, the normalized engraving is
+  drawn on the plate in an `aria-hidden` SVG (dark ink multiplied over the metal, so it
+  reads as engraved on gold and silver) that shares the image's coordinates, so it
+  scales with the photo; invalid text is not drawn, and the editor's text preview stays
+  for screen readers and photos without an area. When the product has a colour variant
+  option with two or more values (`personalizationColorOption()`), the dialog first shows
+  it with `ProductOptionPicker` (`app/components/product/ProductOptionPicker.tsx`, the same
+  swatches the page renders for every option): picking a value navigates to that variant in
+  place (`?Color=Silver&…`, other options kept), so the dialog stays open and its photo,
+  price and cart line follow. It then holds the gem colour fieldset (`ProductCustomization.tsx`, first colour preselected)
+  above the engraving row, then an `Add personalized piece · {price}` button (the selected
+  variant's price until US-028 adds surcharges). The button needs a choice to add (a gem
+  colour or a non-empty engraving, i.e. `customizationAttributes()` is not empty) and is
+  disabled while the engraving is invalid, the piece is sold out, the allergen profile is
+  loading or the add is in flight. A product may have gem colours only or an engraving
+  only; the dialog shows just what the product allows. The plain Add to bag button sends
+  the piece with no customization attributes. The dialog
+  renders in a portal, so its button closes the dialog and clicks a hidden submit button in
+  a second `CartForm` (fetcher key `personalized-add-to-bag`) that `ProductForm` renders in
+  the page; that button is wrapped in `AddToBagGuard`, so an allergen warning opens on its
+  own, never stacked over the dialog. The choice (gem colour and engraving draft) is kept
+  while the dialog is closed and reopened on the same product.
 - **Section foundation:** `PersonalizationSection`
   (`app/components/product/PersonalizationSection.tsx`) owns the reusable row/editor
   contract described by `PersonalizationGroupBase` and the `PersonalizationGroup` union
@@ -177,10 +235,10 @@ products marked as customizable that have a valid engraving option.
   (`app/components/product/EngravingEditor.tsx`) renders a single-line input, a
   `used/max` character counter, an error line shown only when invalid, and a live text
   preview. The input has no native `maxLength`: over-limit text is shown with an error and
-  the Add to bag button is disabled. The placeholder is limit-aware (`One character` for a
+  the dialog's add button is disabled. The placeholder is limit-aware (`One character` for a
   max of 1, otherwise `Type your engraving`); there is no persistent helper text. Case is
-  preserved. Gem colours remain in the existing `ProductCustomization` fieldset and are not
-  part of this section yet.
+  preserved. Gem colours use the `ProductCustomization` fieldset above this section in the
+  dialog; they are not a `PersonalizationGroup` yet.
 - **Rules in `parseProductCustomization()`:** returns `null` unless `customizable` is
   `true` and at least one option is valid. Gem colours are trimmed and de-duplicated by slug
   (`value` is the slug, `label` the admin text). Engraving limits that are not positive
@@ -206,8 +264,18 @@ products marked as customizable that have a valid engraving option.
   `LinesUpdate` requests that set customization attributes are rejected, because the
   storefront never changes a customization after it is added.
 - **Shopping bag:** `CartLineItem` lists the gem colour and engraving under the product name
-  (`customizationLineDetails()`), with translated labels; the engraving keeps the
-  shopper's case.
+  with `CustomizationDetails` (`app/components/shared/CustomizationDetails.tsx`, built on
+  `customizationLineDetails()`), with translated labels; the engraving keeps the
+  shopper's case. Its thumbnail is the chosen gem's photo (`customizationLineImage()`,
+  matched by the stored `Gem color` label) when the product has one, else the variant
+  photo; an optimistic line shows the variant photo until the cart returns. The engraving
+  is not drawn on the thumbnail. Shopify checkout and the order keep the variant photo.
+- **On the order (US-029):** Shopify copies cart line attributes onto the order line.
+  `CUSTOMER_ORDER_QUERY` requests `customAttributes { key value }` on each line item and
+  the account order page (`routes/account.orders.$id.tsx`, `OrderLineRow`) renders them with
+  the same `CustomizationDetails`, so the bag and the order read alike; other attributes are
+  ignored. In the Shopify admin the order shows them as line item properties (`Gem color`,
+  `Engraving`) with no setup, because the keys do not start with `_`.
 - **Not done yet:** metal/stone/artwork groups, price changes for customized pieces
   (US-028) and the 3D preview (US-027).
 
@@ -986,6 +1054,7 @@ See [testing.md](testing.md). In short:
 | Add a catalog filter | Shopify admin (Search & Discovery filters). If it needs a new filter key, extend `allowedKeys` in `readCatalogFilters()` (`app/lib/search.ts`). UI changes go in `CatalogFilters.tsx`. |
 | Add a sort option | `SORT_OPTIONS` in `app/routes/collections.$handle.tsx`. |
 | Change the try-on gate or overlay | `app/lib/try-on/catalog.ts` (supported categories, the variant's `custom.try_on_overlay` PNG, `custom.try_on_size_cm`); variant/product loading in `app/lib/variants.server.ts`; geometry in `app/lib/try-on/anchors.ts`; MediaPipe assets in `app/lib/try-on/assets.ts` (the model lives in `app/assets/models/`). |
+| Change which product options show on the product page | `isVisibleProductOption()` in `app/lib/options.ts`, used by `ProductForm.tsx` (each option is drawn by `ProductOptionPicker.tsx`, also used for the colour choice in the Personalize dialog): colour options (any name `isColorOption()` recognises) always show, even with one value such as Gold; other options show only with two or more values. |
 | Change product customization options | Metafield definitions in the Shopify admin (see [Product customization](#product-customization)); rules in `app/lib/customization.ts`; cart check in `app/lib/customization.server.ts`; UI in `components/product/ProductCustomization.tsx`, `ProductForm.tsx` and `cart/CartLineItem.tsx`. |
 | Change order ratings | Rules in `app/lib/ratings/` (`delivery.ts`, `rating.ts`), Shopify access in `order-eligibility.server.ts` and `rating-store.server.ts`, endpoint `routes/api.order-ratings.tsx`, UI `components/account/OrderRatings.tsx`. See [Order ratings](#order-ratings-us-058). |
 | Change rating comments or product reviews | Rules in `app/lib/ratings/comment.ts` (length, normalisation) and `reviews.ts` (average); storage in `comment-store.server.ts`; product page data in `product-reviews.server.ts`; endpoint `routes/api.rating-comments.tsx`; UI `components/account/RatingComment.tsx` and `components/product/ProductReviews.tsx`. See [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060). |

@@ -104,6 +104,8 @@ Shopify menu needs a re-check.
   already in the code: the order table in `account.orders.$id.tsx` and tables in `RichText`.
 - **Fixed and sticky elements** (the sticky header, asides/drawers, dialogs) must not cover
   content or actions. Use `dvh`/`svh` units for full-height panels.
+  The shared `Dialog` centres its panel with `m-auto` in a scrolling flex overlay, so a
+  panel taller than a short screen starts at the top and scrolls instead of being cut off.
 - **Dropdowns and popovers** (filters, sort) stay within the viewport.
 - **Longer text**: Portuguese and French strings are usually longer than English. Layouts
   must wrap rather than truncate or overflow, so check in every supported language (EN, PT,
@@ -139,6 +141,6 @@ EN, PT and FR.
 
 Known items before the audit (see [architecture.md → Known issues](architecture.md#known-issues)):
 - Inputs styled `text-base` render at 14px because of the root font size; the engraving
-  input (`ProductCustomization.tsx`) uses `text-sm` (about 12.25px).
+  input (`EngravingEditor.tsx`, in the Personalize dialog) uses `text-sm` (about 12.25px).
 - Header favorites and fitting-room links are `h-10 w-10` (40px nominal, 35px computed).
 - `size-11`/`min-h-11`, used throughout as the "44px" target, compute to 38.5px.

@@ -8,6 +8,7 @@ import {
 import type {Route} from './+types/account.orders.$id';
 import {Image} from '@shopify/hydrogen';
 import {Money} from '~/components/shared/Money';
+import {CustomizationDetails} from '~/components/shared/CustomizationDetails';
 import type {
   OrderLineItemFullFragment,
   OrderQuery,
@@ -292,6 +293,7 @@ function OrderLineRow({lineItem}: {lineItem: OrderLineItemFullFragment}) {
           <div>
             <p>{lineItem.title}</p>
             <small>{lineItem.variantTitle}</small>
+            <CustomizationDetails attributes={lineItem.customAttributes} />
           </div>
         </div>
       </td>

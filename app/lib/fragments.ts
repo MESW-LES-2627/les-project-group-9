@@ -1,5 +1,7 @@
-// NOTE: https://shopify.dev/docs/api/storefront/latest/queries/cart
+import {PRODUCT_CUSTOMIZATION_FRAGMENT} from '~/lib/customization';
+
 export const CART_QUERY_FRAGMENT = `#graphql
+  ${PRODUCT_CUSTOMIZATION_FRAGMENT}
   fragment Money on MoneyV2 {
     currencyCode
     amount
@@ -47,6 +49,7 @@ export const CART_QUERY_FRAGMENT = `#graphql
           title
           id
           vendor
+          ...ProductCustomizationFields
         }
         selectedOptions {
           name
@@ -102,6 +105,7 @@ export const CART_QUERY_FRAGMENT = `#graphql
           title
           id
           vendor
+          ...ProductCustomizationFields
         }
         selectedOptions {
           name
