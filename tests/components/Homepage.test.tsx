@@ -77,13 +77,14 @@ describe('home loader', () => {
           {title: 'Other', resource: {__typename: 'Page'}},
         ],
       },
-      products: {nodes: [product('best')]},
+      topSellingProducts: {nodes: [product('best')]},
       collections: {nodes: [hero]},
     });
 
     expect(result).toEqual({
       hero,
       story,
+      topSellingProducts: [product('best')],
       featuredProducts: featured.products.nodes,
       featuredUrl: '/collections/picks',
       fallbackProducts: [product('best')],
@@ -94,7 +95,7 @@ describe('home loader', () => {
   it('falls back to best sellers when the menu is missing or links non-collections', async () => {
     const result = await run({
       contentMenu: {items: [{title: 'Hero', resource: {__typename: 'Page'}}]},
-      products: {nodes: [product('best')]},
+      topSellingProducts: {nodes: [product('best')]},
       collections: {nodes: []},
     });
     expect(result).toMatchObject({
@@ -104,7 +105,7 @@ describe('home loader', () => {
       featuredUrl: '/collections/all',
     });
 
-    const noMenu = await run({contentMenu: null, products: {nodes: []}, collections: {nodes: []}});
+    const noMenu = await run({contentMenu: null, topSellingProducts: {nodes: []}, collections: {nodes: []}});
     expect(noMenu.hero).toBeNull();
   });
 
@@ -127,6 +128,7 @@ describe('Homepage', () => {
     mocks.loaderData = {
       hero,
       story,
+      topSellingProducts: [],
       featuredProducts: [product('1'), product('2')],
       featuredUrl: '/collections/picks',
       fallbackProducts: [],
@@ -165,6 +167,7 @@ describe('Homepage', () => {
     mocks.loaderData = {
       hero: null,
       story: null,
+      topSellingProducts: [],
       featuredProducts: [],
       featuredUrl: '/collections/all',
       fallbackProducts: [product('a', image(null))],
@@ -186,6 +189,7 @@ describe('Homepage', () => {
     mocks.loaderData = {
       hero: null,
       story: null,
+      topSellingProducts: [],
       featuredProducts: [],
       featuredUrl: '/collections/all',
       fallbackProducts: [],
