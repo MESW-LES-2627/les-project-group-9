@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {Image} from '@shopify/hydrogen';
 import type {CatalogImage} from '~/lib/jeweliette-catalog';
 import type {Product3dModel} from '~/lib/model3d';
@@ -10,14 +10,30 @@ type Props = {
   variantImage?: CatalogImage | null;
   title: string;
   model?: Product3dModel | null;
+  onMainImageReady?: () => void;
 };
 
 type Active = '3d' | number;
 
-export function ProductGallery({images, variantImage, title, model}: Props) {
+export function ProductGallery({
+  images,
+  variantImage,
+  title,
+  model,
+  onMainImageReady,
+}: Props) {
   const t = useTranslation();
   const [manual, setManual] = useState<Active | null>(null);
   const [modelFailed, setModelFailed] = useState(false);
+  const mainImageRef = useRef<HTMLImageElement>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const usableModel = model && !modelFailed ? model : null;
 
@@ -34,6 +50,30 @@ export function ProductGallery({images, variantImage, title, model}: Props) {
 
   const showStrip = usableModel ? images.length >= 1 : images.length > 1;
 
+  const current =
+    typeof active === 'number' ? (images[active] ?? images[0]) : null;
+
+  const notifyMainImageReady = useCallback(() => {
+    const image = mainImageRef.current;
+    if (!image?.decode) {
+      onMainImageReady?.();
+      return;
+    }
+
+    void image
+      .decode()
+      .catch(() => undefined)
+      .finally(() => {
+        if (mountedRef.current) onMainImageReady?.();
+      });
+  }, [onMainImageReady]);
+
+  useEffect(() => {
+    if (current && mainImageRef.current?.complete) {
+      notifyMainImageReady();
+    }
+  }, [current, notifyMainImageReady]);
+
   if (!usableModel && !images.length) {
     return (
       <div className="flex aspect-[4/5] items-center justify-center bg-secondary text-sm text-primary">
@@ -41,9 +81,6 @@ export function ProductGallery({images, variantImage, title, model}: Props) {
       </div>
     );
   }
-
-  const current =
-    typeof active === 'number' ? (images[active] ?? images[0]) : null;
 
   return (
     <div
@@ -109,11 +146,15 @@ export function ProductGallery({images, variantImage, title, model}: Props) {
         ) : current ? (
           <Image
             key={current.url}
+            ref={mainImageRef}
             data={current}
             alt={current.altText || title}
             loading="eager"
+            fetchPriority="high"
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="h-full w-full object-cover"
+            onLoad={notifyMainImageReady}
+            onError={notifyMainImageReady}
           />
         ) : null}
       </div>
