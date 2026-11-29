@@ -595,7 +595,7 @@ export const pt: Messages = {
   'blog.empty': 'Ainda não há artigos. Volte em breve.',
   'blog.blogsEmpty': 'Ainda não há blogues.',
   'blog.byAuthor': 'Por {author}',
-  'blog.tags': 'Etiquetas',
+  'blog.tags': 'Etiquetas:',
   'blog.backToBlog': 'Voltar a {blog}',
 
   // Errors and content pages

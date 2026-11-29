@@ -603,7 +603,7 @@ export const fr: Messages = {
   'blog.empty': 'Aucun article pour le moment. Revenez bientôt.',
   'blog.blogsEmpty': 'Aucun blog pour le moment.',
   'blog.byAuthor': 'Par {author}',
-  'blog.tags': 'Étiquettes',
+  'blog.tags': 'Étiquettes :',
   'blog.backToBlog': 'Retour à {blog}',
 
   // Errors and content pages

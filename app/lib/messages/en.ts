@@ -591,7 +591,7 @@ export const en = {
   'blog.empty': 'No articles yet. Check back soon.',
   'blog.blogsEmpty': 'No blogs yet.',
   'blog.byAuthor': 'By {author}',
-  'blog.tags': 'Tags',
+  'blog.tags': 'Tags:',
   'blog.backToBlog': 'Back to {blog}',
 
   // Errors and content pages

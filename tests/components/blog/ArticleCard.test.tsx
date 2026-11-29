@@ -68,11 +68,23 @@ describe('ArticleCard', () => {
 });
 
 describe('ArticleTags', () => {
-  it('lists tags under an accessible label', () => {
+  it('lists tags after a visible label that also names the list', () => {
     render(<ArticleTags tags={['Guides', ' ', 'Rings']} />);
-    const list = screen.getByRole('list', {name: 'Tags'});
+    const list = screen.getByRole('list', {name: 'Tags:'});
     expect(list).toHaveTextContent('Guides');
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    // The label is shown on screen, outside the list itself.
+    expect(list).not.toHaveTextContent('Tags:');
+    expect(screen.getByText('Tags:')).toBeInTheDocument();
+  });
+
+  it('labels the tags in the active language', () => {
+    render(
+      <LocaleContext.Provider value={toAppLocale({language: 'FR', country: 'FR'})}>
+        <ArticleTags tags={['Guides']} />
+      </LocaleContext.Provider>,
+    );
+    expect(screen.getByRole('list', {name: 'Étiquettes :'})).toBeInTheDocument();
   });
 
   it('renders nothing without tags', () => {

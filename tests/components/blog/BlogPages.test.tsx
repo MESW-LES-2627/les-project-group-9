@@ -106,7 +106,7 @@ describe('article page', () => {
     expect(screen.getByRole('img', {name: 'Pieces on linen'})).toBeInTheDocument();
     expect(screen.getByText('Body text')).toBeInTheDocument();
     expect(document.querySelector('script')).toBeNull();
-    expect(within(screen.getByRole('list', {name: 'Tags'})).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(screen.getByRole('list', {name: 'Tags:'})).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByRole('link', {name: /Back to Journal/})).toHaveAttribute('href', '/blogs/journal');
   });
 
@@ -115,7 +115,7 @@ describe('article page', () => {
 
     expect(screen.queryByRole('img')).toBeNull();
     expect(container.querySelector('[data-placeholder]')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.queryByRole('list', {name: 'Tags'})).toBeNull();
+    expect(screen.queryByRole('list', {name: 'Tags:'})).toBeNull();
     expect(container.querySelector('article > footer')).toBeNull();
     expect(screen.queryByText(/^By /)).toBeNull();
   });
