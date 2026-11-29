@@ -1,5 +1,6 @@
+import {renderToString} from 'react-dom/server';
 import {render, screen} from '@testing-library/react';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {RichText} from '~/components/RichText';
 import {SafeHtml} from '~/components/shared/SafeHtml';
 
@@ -91,5 +92,24 @@ describe('SafeHtml', () => {
     );
     expect(container.querySelector('.evil, .x, .y, [style]')).toBeNull();
     expect(container.querySelector('blockquote')).toHaveAttribute('data-variant', 'pull');
+  });
+
+  it('hydrates without errors when the source nests blocks inside a paragraph', () => {
+    const html = '<p>Intro<figure data-image-slot="01"><figcaption>Caption</figcaption></figure>after<p>Next<ul><li>One<li>Two</ul>';
+    const container = document.createElement('div');
+    // The browser parses the server markup itself, so invalid nesting would be restructured here.
+    container.innerHTML = renderToString(<SafeHtml html={html} />);
+    document.body.append(container);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      render(<SafeHtml html={html} />, {container, hydrate: true});
+
+      expect(errors).not.toHaveBeenCalled();
+      expect(container.querySelector('p figure, p p, p ul, li li')).toBeNull();
+      expect(container.querySelectorAll('li')).toHaveLength(2);
+    } finally {
+      errors.mockRestore();
+    }
   });
 });

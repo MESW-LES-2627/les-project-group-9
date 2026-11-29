@@ -144,6 +144,48 @@ describe('parseSafeHtml', () => {
     expect(clean('<ul>\n  <li>a</li>\n</ul>')).toBe('<ul><li>a</li></ul>');
   });
 
+  it('closes an open paragraph before a block, as the browser does', () => {
+    expect(clean('<p>One<p>Two</p>')).toBe('<p>One</p><p>Two</p>');
+    expect(clean('<p>Intro<figure data-image-slot="01"></figure>after</p>')).toBe(
+      '<p>Intro</p><figure data-image-slot="01"></figure>after',
+    );
+    expect(clean('<p>A <strong>bold<h2>Heading</h2>')).toBe('<p>A <strong>bold</strong></p><h2>Heading</h2>');
+    for (const block of ['ul', 'ol', 'blockquote', 'pre', 'table']) {
+      expect(clean(`<p>a<${block}></${block}>`)).toBe(`<p>a</p><${block}></${block}>`);
+    }
+    expect(clean('<p>a<hr>b')).toBe('<p>a</p><hr></hr>b');
+  });
+
+  it('keeps inline elements inside a paragraph and does not close one outside a table cell', () => {
+    expect(clean('<p>a <em>b</em> <a href="/x">c</a><br>d</p>')).toBe('<p>a <em>b</em> <a href="/x">c</a><br></br>d</p>');
+    expect(clean('<p>a<table><tr><td><p>b</p></td></tr></table>')).toBe(
+      '<p>a</p><table><tr><td><p>b</p></td></tr></table>',
+    );
+  });
+
+  it('closes an open list item at the next one, but not across nested lists', () => {
+    expect(clean('<ul><li>One<li>Two</ul>')).toBe('<ul><li>One</li><li>Two</li></ul>');
+    expect(clean('<ul><li>One<ul><li>Inner</li></ul></li><li>Two</li></ul>')).toBe(
+      '<ul><li>One<ul><li>Inner</li></ul></li><li>Two</li></ul>',
+    );
+  });
+
+  it('removes everything after a script, style or textarea that is never closed', () => {
+    expect(clean('<p>ok</p><script>alert(1)<p>hidden</p>')).toBe('<p>ok</p>');
+    expect(clean('<p>ok</p><style>p{}</style><textarea><p>hidden</p>')).toBe('<p>ok</p>');
+  });
+
+  it('survives a tag cut off at the end of the input', () => {
+    expect(clean('<p>ok</p><p')).toBe('<p>ok</p><p></p>');
+    expect(clean('<p>ok</p><a href="javascript:alert(1)"')).toBe('<p>ok</p><a></a>');
+    expect(clean('<p>ok</p><script')).toBe('<p>ok</p>');
+  });
+
+  it('skips stray characters inside a tag and still sanitises its attributes', () => {
+    expect(clean('<p / onclick="x()">a</p>')).toBe('<p>a</p>');
+    expect(clean('<a / href="/collections/all" =x>b</a>')).toBe('<a href="/collections/all">b</a>');
+  });
+
   it('accepts empty input', () => {
     expect(parseSafeHtml('')).toEqual([]);
     expect(parseSafeHtml(null)).toEqual([]);

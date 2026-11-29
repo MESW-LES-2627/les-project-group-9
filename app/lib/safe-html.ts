@@ -295,6 +295,28 @@ type Frame = {tag: string; children: SafeNode[] | null; attrs?: Record<string, s
 
 const isElement = (node: SafeNode, tag: string) => node.type === 'element' && node.tag === tag;
 
+/** Allowed elements whose start tag closes an open `p`, as the HTML parser does. */
+const CLOSES_P = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'pre', 'figure', 'figcaption', 'hr', 'table']);
+
+/**
+ * Closes the open element that a start tag ends implicitly, so the tree never
+ * nests a block inside a `p` or an `li` inside an `li`: the browser would
+ * restructure that markup and React would fail to hydrate it. The search stops
+ * at the boundaries the HTML parser uses (table cells for `p`, lists for `li`).
+ */
+function closeImplied(stack: Frame[], tag: string): void {
+  const target = tag === 'li' ? 'li' : CLOSES_P.has(tag) ? 'p' : null;
+  if (!target) return;
+  const boundaries = target === 'li' ? ['ul', 'ol'] : ['table', 'td', 'th'];
+  for (let index = stack.length - 1; index > 0; index--) {
+    if (boundaries.includes(stack[index].tag)) return;
+    if (stack[index].tag === target) {
+      stack.length = index;
+      return;
+    }
+  }
+}
+
 /**
  * Where an allowed element may appear. Images only as the one image of a
  * non-pair figure; figures nest only directly inside a pair (and then lose
@@ -348,14 +370,16 @@ export function parseSafeHtml(html: string | null | undefined): SafeNode[] {
     }
     if (!(tag in ALLOWED)) continue;
 
-    const attrs = top.children ? sanitizeAttributes(tag, token.attrs) : null;
-    if (top.children && attrs && !fitsContext(tag, attrs, top)) {
+    if (top.children) closeImplied(stack, tag);
+    const parent = stack[stack.length - 1];
+    const attrs = parent.children ? sanitizeAttributes(tag, token.attrs) : null;
+    if (parent.children && attrs && !fitsContext(tag, attrs, parent)) {
       // Unwrapped: a transparent frame keeps the children in the parent and
       // absorbs this element's closing tag.
-      if (!isVoid) stack.push({tag, children: top.children});
-    } else if (top.children && attrs) {
+      if (!isVoid) stack.push({tag, children: parent.children});
+    } else if (parent.children && attrs) {
       const element: SafeElement = {type: 'element', tag, attrs, children: []};
-      top.children.push(element);
+      parent.children.push(element);
       if (!VOID.has(tag) && !token.selfClosing) {
         stack.push({tag, children: element.children, attrs});
       }

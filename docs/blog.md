@@ -48,6 +48,11 @@ an allow list of elements and attributes, and React builds the elements, escapin
 - Links keep relative paths, fragments and `http(s)`/`mailto`/`tel` URLs (obfuscated schemes
   such as `java\tscript:` are caught); absolute links get `rel="noopener noreferrer"`.
 - An `h1` in the body becomes `h2`, so the article title stays the page's only `h1`.
+- Implied end tags are closed as the browser closes them: a block (`p`, heading, list,
+  `blockquote`, `pre`, `figure`, `figcaption`, `hr`, `table`) closes an open `p`, and an `li`
+  closes an open `li` of the same list. HTML edited by hand in the Shopify admin (for example
+  a figure inside a paragraph) therefore renders the same on the server and the client, with
+  no hydration error.
 - No dependency was added. Embedded videos or iframes in an article body are **not shown**.
 
 ### Layout blocks
@@ -282,7 +287,7 @@ and the planned creates and updates. Credentials being present is not approval.
 
 | Layer | File | Proves |
 | --- | --- | --- |
-| Unit | `tests/unit/safe-html.test.ts` | Allow list, XSS vectors (scripts, handlers, obfuscated `javascript:` links, data URLs), figure layouts, slots and ratios, images only in figures with Shopify CDN sources and alt text, pairs, pull quotes, entities, malformed markup |
+| Unit | `tests/unit/safe-html.test.ts` | Allow list, XSS vectors (scripts, handlers, obfuscated `javascript:` links, data URLs), figure layouts, slots and ratios, images only in figures with Shopify CDN sources and alt text, pairs, pull quotes, entities, malformed markup (unclosed raw-text elements, tags cut off at the end, stray characters inside tags), implied `p` and `li` end tags |
 | Unit | `tests/unit/blog-content.test.ts` | Paths, description truncation, SEO meta fallbacks |
 | Unit | `tests/unit/blog-routes.test.ts` | Loaders: empty blog, 404 for missing blog/article, no hardcoded language; `meta` |
 | Unit | `tests/unit/blog-drafts.test.ts` | Draft and slot rules, links to existing routes, the 14 versioned articles, domain/argument checks |
@@ -290,7 +295,8 @@ and the planned creates and updates. Credentials being present is not approval.
 | Unit | `tests/unit/blog-image-files.test.ts` | Image type detection, folder scan (missing, invalid, unexpected), unknown-handle grouping, Shopify file names, the checklist being up to date |
 | Unit | `tests/unit/sync-blog-articles.test.ts` | `blog:sync` against a fake Shopify: no request before validation, dry run never writes, creates unpublished, updates only managed fields, skips unmanaged, token never printed, userErrors exit 1, scope, token and blog stops |
 | Unit | `tests/unit/upload-blog-images.test.ts` | `blog:images` against a fake Shopify: dry run uploads nothing, invalid files and missing scopes or articles stop a write, upload → READY → manifest → article update, reuse of READY files, waiting for UPLOADED/PROCESSING files, FAILED files and the poll limit stop without duplicates, missing slots listed by article, unknown-handle files grouped; the fake rejects `node` fields outside a fragment, as Shopify does |
-| Component | `tests/components/shared/SafeHtml.test.tsx`, `tests/components/blog/ArticleCard.test.tsx` | Safe rendering in the DOM, layout classes, hidden placeholders, lazy images; card placeholder, byline (localized date) and tags |
-| E2E | `tests/e2e/blog.spec.ts`, `tests/e2e/footer.spec.ts` | 404 for missing blog/article, blogs index, Journal listing → article (skipped when the store has no Journal or no published article, e.g. mock.shop), no horizontal scroll at 375px, footer link |
+| Component | `tests/components/shared/SafeHtml.test.tsx`, `tests/components/blog/ArticleCard.test.tsx` | Safe rendering in the DOM, hydration without errors for blocks inside a paragraph, layout classes, hidden placeholders, lazy images; card placeholder, byline (localized date) and tags |
+| Component | `tests/components/blog/BlogPages.test.tsx` | Route pages: article (featured image or placeholder, safe body, tags footer only with tags, back link), blog listing and blogs index (cards, empty states, no empty state past the first page) |
+| E2E | `tests/e2e/blog.spec.ts`, `tests/e2e/footer.spec.ts` | 404 for missing blog/article, blogs index, first listed blog → article (runs on mock.shop too, so CI covers the article page), Journal listing → article (skipped when the store has no Journal or no published article, e.g. mock.shop), no horizontal scroll at 375px, footer link |
 
 The scripts are never run against Shopify by the tests.
