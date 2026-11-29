@@ -220,17 +220,24 @@ npm run blog:images -- --write   # uploads new images and places them in their a
 
 1. Checks the folder: valid images, missing slots, invalid files (wrong or upper-case
    extension, empty, over 10 MB, content not matching the extension, two files for one slot)
-   and unexpected files (ignored). A write run stops if any file is invalid.
+   and unexpected files (ignored). It lists every missing slot file name under its article,
+   and groups slot-like files whose handle matches no current article (for example leftovers
+   of a renamed article) apart from other unexpected files. A write run stops if any file is
+   invalid.
 2. Skips images whose hash matches their manifest entry (already uploaded).
 3. Stops a write run if an image's article does not exist in Shopify yet (run `blog:sync`
    first).
-4. For each new image: looks for a READY Shopify file with the same deterministic name and
-   reuses it; otherwise `stagedUploadsCreate` (resource `IMAGE`, POST), uploads the file to the
+4. For each new image: looks for a Shopify file with the same deterministic name. A READY
+   file with an image URL is reused; an UPLOADED or PROCESSING file (matched by name and the
+   slot's alt text, since it has no URL yet) is polled until READY, with the same limit; a
+   FAILED file stops the run with its error, so no duplicate is created. Otherwise `stagedUploadsCreate` (resource `IMAGE`, POST), uploads the file to the
    returned target (parameters first, then the file; the signed URL is never printed),
    `fileCreate` with the resource URL, the slot's alt text, the file name and
    `duplicateResolutionMode: RAISE_ERROR`, then polls the file until it is `READY` (or stops on
    `FAILED`, or after 30 checks two seconds apart). Each READY file is written to the manifest
-   at once.
+   at once. `fileStatus`, `alt` and `fileErrors` are read through a `... on File` fragment and
+   `image` through `... on MediaImage`, because the polling query uses `node(id:)`, whose
+   `Node` type only has `id`.
 5. Updates the managed articles that use uploaded images, exactly like `blog:sync`: the slot
    figure gets its `<img>`, the hero becomes the featured image. Missing images keep their
    placeholders.
@@ -280,9 +287,9 @@ and the planned creates and updates. Credentials being present is not approval.
 | Unit | `tests/unit/blog-routes.test.ts` | Loaders: empty blog, 404 for missing blog/article, no hardcoded language; `meta` |
 | Unit | `tests/unit/blog-drafts.test.ts` | Draft and slot rules, links to existing routes, the 14 versioned articles, domain/argument checks |
 | Unit | `tests/unit/blog-article-sync.test.ts` | Body generation, slot positions, manifest, changed fields, create/update inputs without publication fields, the sync plan |
-| Unit | `tests/unit/blog-image-files.test.ts` | Image type detection, folder scan (missing, invalid, unexpected), Shopify file names, the checklist being up to date |
+| Unit | `tests/unit/blog-image-files.test.ts` | Image type detection, folder scan (missing, invalid, unexpected), unknown-handle grouping, Shopify file names, the checklist being up to date |
 | Unit | `tests/unit/sync-blog-articles.test.ts` | `blog:sync` against a fake Shopify: no request before validation, dry run never writes, creates unpublished, updates only managed fields, skips unmanaged, token never printed, userErrors exit 1, scope, token and blog stops |
-| Unit | `tests/unit/upload-blog-images.test.ts` | `blog:images` against a fake Shopify: dry run uploads nothing, invalid files and missing scopes or articles stop a write, upload → READY → manifest → article update, reuse of existing files, failures stop |
+| Unit | `tests/unit/upload-blog-images.test.ts` | `blog:images` against a fake Shopify: dry run uploads nothing, invalid files and missing scopes or articles stop a write, upload → READY → manifest → article update, reuse of READY files, waiting for UPLOADED/PROCESSING files, FAILED files and the poll limit stop without duplicates, missing slots listed by article, unknown-handle files grouped; the fake rejects `node` fields outside a fragment, as Shopify does |
 | Component | `tests/components/shared/SafeHtml.test.tsx`, `tests/components/blog/ArticleCard.test.tsx` | Safe rendering in the DOM, layout classes, hidden placeholders, lazy images; card placeholder, byline (localized date) and tags |
 | E2E | `tests/e2e/blog.spec.ts`, `tests/e2e/footer.spec.ts` | 404 for missing blog/article, blogs index, Journal listing → article (skipped when the store has no Journal or no published article, e.g. mock.shop), no horizontal scroll at 375px, footer link |
 

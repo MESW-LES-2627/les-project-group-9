@@ -5,6 +5,7 @@ import {renderImageChecklist} from '../../app/lib/blog/image-checklist';
 import {validateDraft, type ArticleDraft} from '../../app/lib/blog/drafts';
 import {
   detectImageType,
+  groupUnexpectedFiles,
   IMAGE_SIZE_LIMIT_BYTES,
   mimeTypeOf,
   scanImageFiles,
@@ -78,6 +79,21 @@ describe('shopifyFilename and mimeTypeOf', () => {
     expect(shopifyFilename('a--01', '0123456789abcdef', 'webp')).toBe('a--01-01234567.webp');
     expect(mimeTypeOf('jpg')).toBe('image/jpeg');
     expect(mimeTypeOf('png')).toBe('image/png');
+  });
+});
+
+describe('groupUnexpectedFiles', () => {
+  it('groups slot-like files of unknown handles apart and keeps the rest as other files', () => {
+    const groups = groupUnexpectedFiles(
+      ['caring-for-your-jewelry--01.jpg', 'caring-for-your-jewelry--hero.jpg', 'notes.txt', 'old--hero.png', 'sample-article--09.jpg'],
+      [draft()],
+    );
+    expect(groups.unknownHandles).toEqual([
+      {handle: 'caring-for-your-jewelry', files: ['caring-for-your-jewelry--01.jpg', 'caring-for-your-jewelry--hero.jpg']},
+      {handle: 'old', files: ['old--hero.png']},
+    ]);
+    expect(groups.other).toEqual(['notes.txt', 'sample-article--09.jpg']);
+    expect(groupUnexpectedFiles([], [draft()])).toEqual({unknownHandles: [], other: []});
   });
 });
 

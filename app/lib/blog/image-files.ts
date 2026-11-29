@@ -121,3 +121,27 @@ export function scanImageFiles(files: LocalImageFile[], drafts: ArticleDraft[]):
 export function shopifyFilename(stem: string, sha256: string, extension: ImageExtension): string {
   return `${stem}-${sha256.slice(0, 8)}.${extension === 'jpeg' ? 'jpg' : extension}`;
 }
+
+export type UnexpectedGroups = {
+  /** Slot-like file names (`<handle>--<slot>.<ext>`) whose handle matches no current article, by handle. */
+  unknownHandles: Array<{handle: string; files: string[]}>;
+  /** Every other unexpected file (unknown slot of a current article, or not a slot name at all). */
+  other: string[];
+};
+
+/** Groups unexpected files so that leftovers of renamed or removed articles stand out. */
+export function groupUnexpectedFiles(unexpected: string[], drafts: ArticleDraft[]): UnexpectedGroups {
+  const handles = new Set(drafts.map((draft) => draft.handle));
+  const byHandle = new Map<string, string[]>();
+  const other: string[] = [];
+  for (const name of unexpected) {
+    const separator = name.indexOf('--');
+    const handle = separator > 0 ? name.slice(0, separator) : '';
+    if (handle && !handles.has(handle)) byHandle.set(handle, [...(byHandle.get(handle) ?? []), name]);
+    else other.push(name);
+  }
+  return {
+    unknownHandles: [...byHandle].sort(([a], [b]) => a.localeCompare(b)).map(([handle, files]) => ({handle, files})),
+    other,
+  };
+}

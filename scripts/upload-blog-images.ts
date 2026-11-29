@@ -30,9 +30,11 @@ import type {ImageManifest, UploadedImage} from '../app/lib/blog/article-body.ts
 import {imageMatchesFile, planSync} from '../app/lib/blog/article-sync.ts';
 import type {ArticleDraft} from '../app/lib/blog/drafts.ts';
 import {
+  groupUnexpectedFiles,
   mimeTypeOf,
   scanImageFiles,
   shopifyFilename,
+  type ImageScan,
   type LocalImageFile,
   type ValidImage,
 } from '../app/lib/blog/image-files.ts';
@@ -63,13 +65,17 @@ const UPLOAD_TIMEOUT_MS = 120_000;
 
 export type ImageScriptDeps = ScriptDeps & {sleep?: (ms: number) => Promise<void>};
 
+/** A Shopify file as `MEDIA_IMAGE_FIELDS` reads it (`fileStatus`: UPLOADED, PROCESSING, READY or FAILED). */
 type FileNode = {
   id?: string;
   fileStatus?: string;
-  status?: string;
+  alt?: string | null;
   image?: {url?: string; width?: number | null; height?: number | null} | null;
   fileErrors?: Array<{code?: string; message?: string}>;
 };
+
+/** A Shopify file that already holds an upload: reusable, still being processed, or failed. */
+type ExistingFile = {kind: 'ready' | 'pending' | 'failed'; node: FileNode & {id: string}};
 
 type PlannedUpload = ValidImage & {sha256: string; filename: string; alt: string};
 
@@ -106,17 +112,75 @@ function slotAlt(drafts: ArticleDraft[], handle: string, slotId: string): string
   return drafts.find((draft) => draft.handle === handle)?.image_slots.find((slot) => slot.id === slotId)?.alt ?? '';
 }
 
-/** The newest READY Shopify file whose name is exactly this upload's name, if any. */
-async function findExistingFile(adminGraphql: AdminGraphql, filename: string): Promise<FileNode | null> {
-  const stem = filename.replace(/\.[a-z0-9]+$/i, '');
+const hasId = (node: FileNode): node is FileNode & {id: string} => typeof node.id === 'string' && node.id !== '';
+
+const fileErrorText = (node: FileNode) =>
+  (node.fileErrors ?? []).map((error) => `${error.code ?? '-'}: ${error.message ?? ''}`).join('; ') || 'no details';
+
+/**
+ * The Shopify file that already holds this upload (newest first), if any. A
+ * READY file is matched by its image URL. A file still being processed has no
+ * URL yet, so the name search (the name carries the content hash) plus the
+ * slot's alt text identify it. A READY file whose URL names another file is
+ * ignored.
+ */
+async function findExistingFile(adminGraphql: AdminGraphql, upload: PlannedUpload): Promise<ExistingFile | null> {
+  const stem = upload.filename.replace(/\.[a-z0-9]+$/i, '');
   const data = await adminGraphql<{files?: {nodes?: FileNode[]}}>(ADMIN_FILES_BY_NAME_QUERY, {
     query: `filename:${stem}*`,
   });
-  return (
-    (data.files?.nodes ?? []).find(
-      (node) => node.fileStatus === 'READY' && typeof node.image?.url === 'string' && imageMatchesFile(node.image.url, filename),
-    ) ?? null
+  const nodes = (data.files?.nodes ?? []).filter(hasId);
+  const ready = nodes.find(
+    (node) => node.fileStatus === 'READY' && typeof node.image?.url === 'string' && imageMatchesFile(node.image.url, upload.filename),
   );
+  if (ready) return {kind: 'ready', node: ready};
+  const sameSlot = nodes.filter((node) => node.alt === upload.alt && !(node.fileStatus === 'READY' && node.image?.url));
+  const pending = sameSlot.find((node) => node.fileStatus !== 'FAILED');
+  if (pending) return {kind: 'pending', node: pending};
+  const failed = sameSlot.find((node) => node.fileStatus === 'FAILED');
+  return failed ? {kind: 'failed', node: failed} : null;
+}
+
+/** Polls a file, at most POLL_ATTEMPTS times, until it is READY with a usable image URL. */
+async function waitUntilReady(
+  adminGraphql: AdminGraphql,
+  id: string,
+  upload: PlannedUpload,
+  sleep: (ms: number) => Promise<void>,
+): Promise<FileNode> {
+  for (let attempt = 1; attempt <= POLL_ATTEMPTS; attempt++) {
+    const node = (await adminGraphql<{node?: FileNode | null}>(ADMIN_FILE_STATUS_QUERY, {id})).node;
+    if (!node) throw new StopError(`Shopify file ${id} for ${upload.name} was not found.`);
+    if (node.fileStatus === 'FAILED') {
+      throw new StopError(`Shopify could not process ${upload.name} (${fileErrorText(node)}). The file ${id} is left in Shopify Files for review.`);
+    }
+    if (node.fileStatus === 'READY' && node.image?.url) {
+      if (!imageMatchesFile(node.image.url, upload.filename)) {
+        throw new StopError(`Shopify file ${id} is READY but its URL does not name ${upload.filename}. Check it in Shopify Files.`);
+      }
+      return node;
+    }
+    if (attempt < POLL_ATTEMPTS) await sleep(POLL_INTERVAL_MS);
+  }
+  throw new StopError(`${upload.name} was not READY after ${POLL_ATTEMPTS} checks. Rerun later: the file ${id} will be found by name.`);
+}
+
+/** Lists unexpected files (leftovers of unknown handles grouped apart), then the missing slot files by article. */
+function logFolderDetails(scan: ImageScan, drafts: ArticleDraft[], log: (line: string) => void) {
+  const groups = groupUnexpectedFiles(scan.unexpected, drafts);
+  for (const {handle, files} of groups.unknownHandles) {
+    log(`  Unexpected files for "${handle}" (${files.length}): this handle does not match any current article; ignored, never uploaded:`);
+    for (const name of files) log(`    ${name}`);
+  }
+  for (const name of groups.other) log(`  unexpected  ${name} (not a slot file name; ignored)`);
+  if (scan.missing.length === 0) return;
+  log(`  Missing images (${scan.missing.length}), by article (save as .jpg, .jpeg, .png or .webp):`);
+  for (const draft of drafts) {
+    const missing = scan.missing.filter((slot) => slot.handle === draft.handle);
+    if (missing.length === 0) continue;
+    log(`    ${draft.handle} ("${draft.title}"): ${missing.length} missing`);
+    for (const slot of missing) log(`      ${slot.stem}.jpg`);
+  }
 }
 
 async function uploadToStagedTarget(
@@ -180,17 +244,7 @@ async function createFileAndWait(
     logUserErrors(userErrors, (line) => lines.push(line.trim()));
     throw new StopError(`fileCreate failed for ${upload.name}: ${lines.join('; ') || 'no file returned'}`);
   }
-  for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt++) {
-    const status = await adminGraphql<{node?: FileNode | null}>(ADMIN_FILE_STATUS_QUERY, {id});
-    const node = status.node;
-    if (node?.fileStatus === 'FAILED' || node?.status === 'FAILED') {
-      const reasons = (node.fileErrors ?? []).map((error) => `${error.code ?? '-'}: ${error.message ?? ''}`).join('; ');
-      throw new StopError(`Shopify could not process ${upload.name} (${reasons || 'no details'}). The file ${id} is left in Shopify Files for review.`);
-    }
-    if (node?.fileStatus === 'READY' && node.image?.url) return node;
-    await sleep(POLL_INTERVAL_MS);
-  }
-  throw new StopError(`${upload.name} was not READY after ${POLL_ATTEMPTS} checks. Rerun later: the file ${id} will be found by name.`);
+  return waitUntilReady(adminGraphql, id, upload, sleep);
 }
 
 function manifestEntry(upload: PlannedUpload, node: FileNode): UploadedImage {
@@ -230,9 +284,9 @@ export function uploadBlogImages(deps: ImageScriptDeps): Promise<number> {
     log(`Images folder: ${imagesDir}`);
     log(`Slots: ${scan.valid.length + scan.missing.length + scan.invalid.length}, images found: ${scan.valid.length}, missing: ${scan.missing.length}, invalid: ${scan.invalid.length}, unexpected files: ${scan.unexpected.length}`);
     for (const {name, reason} of scan.invalid) log(`  invalid     ${name}: ${reason}`);
-    for (const name of scan.unexpected) log(`  unexpected  ${name} (not a slot file name; ignored)`);
     for (const image of current) log(`  uploaded    ${image.name} (unchanged since its upload)`);
     for (const upload of uploads) log(`  new         ${upload.name} → ${upload.filename}`);
+    logFolderDetails(scan, drafts, log);
     if (scan.invalid.length > 0 && write) throw new StopError('Fix or remove the invalid files first; nothing was uploaded.');
 
     const {adminGraphql, scopes} = await connect(environment, fetchImpl, log);
@@ -250,8 +304,12 @@ export function uploadBlogImages(deps: ImageScriptDeps): Promise<number> {
     if (!write) {
       if (scoped) {
         for (const upload of uploads) {
-          const found = await findExistingFile(adminGraphql, upload.filename);
-          log(`  ${found ? 'reuse ' : 'upload'}      ${upload.filename}${found ? ' (already in Shopify Files)' : ''}`);
+          const found = await findExistingFile(adminGraphql, upload);
+          if (!found) log(`  upload      ${upload.filename}`);
+          else if (found.kind === 'ready') log(`  reuse       ${upload.filename} (already in Shopify Files, READY)`);
+          else if (found.kind === 'pending') {
+            log(`  wait        ${upload.filename} (already in Shopify Files, ${found.node.fileStatus ?? 'processing'}; a write run waits for it)`);
+          } else log(`  failed      ${upload.filename} (in Shopify Files with status FAILED: ${fileErrorText(found.node)}; a write run stops here)`);
         }
       }
       // Same rule as a write run: articles with a new image, or with a recorded image not yet placed.
@@ -269,11 +327,19 @@ export function uploadBlogImages(deps: ImageScriptDeps): Promise<number> {
 
     log('');
     for (const upload of uploads) {
-      const reused = await findExistingFile(adminGraphql, upload.filename);
+      const existingFile = await findExistingFile(adminGraphql, upload);
       let node: FileNode;
-      if (reused) {
-        node = reused;
-        log(`  reused      ${upload.filename} (${reused.id})`);
+      if (existingFile?.kind === 'failed') {
+        throw new StopError(
+          `Shopify Files already has ${upload.filename} (${existingFile.node.id}) with status FAILED (${fileErrorText(existingFile.node)}). Review or delete it in Shopify Files, then rerun. No duplicate was created.`,
+        );
+      } else if (existingFile?.kind === 'pending') {
+        log(`  waiting     ${upload.filename} (${existingFile.node.id}, ${existingFile.node.fileStatus ?? 'processing'})`);
+        node = await waitUntilReady(adminGraphql, existingFile.node.id, upload, sleep);
+        log(`  reused      ${upload.filename} (${existingFile.node.id}, READY)`);
+      } else if (existingFile) {
+        node = existingFile.node;
+        log(`  reused      ${upload.filename} (${existingFile.node.id})`);
       } else {
         const bytes = new Uint8Array(await readFile(join(imagesDir, upload.name)));
         const resourceUrl = await uploadToStagedTarget(adminGraphql, fetchImpl, upload, bytes);

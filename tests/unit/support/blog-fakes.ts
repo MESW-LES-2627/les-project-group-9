@@ -1,3 +1,4 @@
+import {Kind, parse, type FieldNode, type SelectionSetNode} from 'graphql';
 import type {ShopifyArticle} from '../../../app/lib/blog/article-sync';
 import type {ArticleDraft, ImageSlot} from '../../../app/lib/blog/drafts';
 import {ADMIN_API_VERSION} from '../../../app/lib/admin-api-version';
@@ -78,12 +79,33 @@ export type FakeShop = {
   graphqlErrors?: string[];
   createErrors?: (input: {handle: string}) => unknown[] | undefined;
   updateErrors?: (id: string) => unknown[] | undefined;
-  /** Files already in Shopify Files. */
-  files?: Array<{id: string; url: string}>;
+  /** Files already in Shopify Files (`status` defaults to READY; `url` is the URL once READY). */
+  files?: Array<{id: string; url: string; status?: string; alt?: string}>;
   uploadStatus?: number;
   /** File statuses returned by successive polls. */
   pollStatuses?: string[];
 };
+
+/**
+ * Like the real Admin API, rejects a `node(id:)` selection that asks for a
+ * field outside an inline fragment (the `Node` interface only has `id`).
+ */
+function nodeFieldError(query: string): string | null {
+  const find = (set: SelectionSetNode | undefined): FieldNode | undefined => {
+    for (const selection of set?.selections ?? []) {
+      if (selection.kind === Kind.FIELD && selection.name.value === 'node') return selection;
+      const nested = 'selectionSet' in selection ? find(selection.selectionSet) : undefined;
+      if (nested) return nested;
+    }
+    return undefined;
+  };
+  const operation = parse(query).definitions.find((definition) => definition.kind === Kind.OPERATION_DEFINITION);
+  const node = operation && 'selectionSet' in operation ? find(operation.selectionSet) : undefined;
+  const field = node?.selectionSet?.selections.find(
+    (selection): selection is FieldNode => selection.kind === Kind.FIELD && !['id', '__typename'].includes(selection.name.value),
+  );
+  return field ? `Field '${field.name.value}' doesn't exist on type 'Node'` : null;
+}
 
 /** A fake Shopify (token endpoint, Admin GraphQL and the staged upload target) that records every call. */
 export function fakeShopify(shop: FakeShop = {}) {
@@ -120,7 +142,9 @@ export function fakeShopify(shop: FakeShop = {}) {
     if (shop.graphqlErrors) {
       return Response.json({errors: shop.graphqlErrors.map((message) => ({message}))});
     }
-    const {variables} = JSON.parse(body) as {variables: Record<string, unknown>};
+    const {query, variables} = JSON.parse(body) as {query: string; variables: Record<string, unknown>};
+    const schemaError = nodeFieldError(query);
+    if (schemaError) return Response.json({errors: [{message: schemaError}]});
     const data = (() => {
       switch (operation) {
         case 'AppScopes':
@@ -151,7 +175,20 @@ export function fakeShopify(shop: FakeShop = {}) {
           };
         }
         case 'BlogImageFiles':
-          return {files: {nodes: (shop.files ?? []).map((file) => ({id: file.id, fileStatus: 'READY', status: 'READY', image: {url: file.url, width: 1600, height: 900}}))}};
+          return {
+            files: {
+              nodes: (shop.files ?? []).map((file) => {
+                const fileStatus = file.status ?? 'READY';
+                return {
+                  id: file.id,
+                  fileStatus,
+                  alt: file.alt ?? '',
+                  image: fileStatus === 'READY' ? {url: file.url, width: 1600, height: 900} : null,
+                  fileErrors: fileStatus === 'FAILED' ? [{code: 'UNKNOWN', message: 'processing failed'}] : [],
+                };
+              }),
+            },
+          };
         case 'BlogImageStagedUpload':
           return {stagedUploadsCreate: {stagedTargets: [{url: STAGED_URL, resourceUrl: 'https://staged.example/resource/1', parameters: [{name: 'key', value: 'k'}]}], userErrors: []}};
         case 'BlogImageFileCreate': {
@@ -161,13 +198,14 @@ export function fakeShopify(shop: FakeShop = {}) {
         }
         case 'BlogImageFileStatus': {
           const status = polls.length > 1 ? polls.shift() : polls[0];
+          const known = (shop.files ?? []).find((file) => file.id === variables.id);
           const filename = String(fileCreates[fileCreates.length - 1]?.filename ?? 'file.jpg');
+          const url = known?.url ?? `https://cdn.shopify.com/s/files/1/0001/files/${filename}?v=1`;
           return {
             node: {
               id: variables.id,
               fileStatus: status,
-              status,
-              image: status === 'READY' ? {url: `https://cdn.shopify.com/s/files/1/0001/files/${filename}?v=1`, width: 1600, height: 900} : null,
+              image: status === 'READY' ? {url, width: 1600, height: 900} : null,
               fileErrors: status === 'FAILED' ? [{code: 'UNKNOWN', message: 'processing failed'}] : [],
             },
           };

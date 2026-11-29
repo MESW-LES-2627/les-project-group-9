@@ -107,19 +107,25 @@ export const ADMIN_ARTICLE_UPDATE_MUTATION = `
   }
 `;
 
+// `fileStatus`, `alt` and `fileErrors` belong to the `File` interface and
+// `image` to `MediaImage`, so both are read through inline fragments: the same
+// selection then works on `files`/`fileCreate` (typed `File`) and on `node`
+// (typed `Node`, which has only `id`).
 const MEDIA_IMAGE_FIELDS = `
   id
-  fileStatus
+  ... on File {
+    fileStatus
+    alt
+    fileErrors {
+      code
+      message
+    }
+  }
   ... on MediaImage {
-    status
     image {
       url
       width
       height
-    }
-    fileErrors {
-      code
-      message
     }
   }
 `;

@@ -1,13 +1,18 @@
+import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {desiredArticle} from '../../app/lib/blog/article-sync';
 import {EMPTY_MANIFEST} from '../../app/lib/blog/article-body';
+import {shopifyFilename} from '../../app/lib/blog/image-files';
 import {uploadBlogImages} from '../../scripts/upload-blog-images';
 import {CLIENT_SECRET, draft, ENV, fakeShopify, shopifyArticle, STAGED_URL, TOKEN} from './support/blog-fakes';
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+/** The Shopify file name the script derives for a JPEG slot file holding `JPEG`. */
+const shopifyName = (stem: string) => shopifyFilename(stem, createHash('sha256').update(JPEG).digest('hex').slice(0, 16), 'jpg');
+const cdnUrl = (filename: string) => `https://cdn.shopify.com/s/files/1/files/${filename}?v=3`;
 
 let dir: string;
 let imagesDir: string;
@@ -50,6 +55,46 @@ describe('uploadBlogImages', () => {
     expect(output()).toContain('Dry run: nothing was uploaded or changed.');
     expect(shop.calls.map((call) => call.operation).filter(Boolean)).toEqual(['AppScopes', 'BlogByHandle', 'BlogArticles']);
     expect(output()).not.toContain(TOKEN);
+  });
+
+  it('dry run: lists every missing slot file by article and groups files of unknown handles apart', async () => {
+    writeFileSync(join(imagesDir, 'sample-article--hero.jpg'), JPEG);
+    for (const name of ['caring-for-your-jewelry--hero.jpg', 'caring-for-your-jewelry--01.jpg', 'sample-article--09.jpg']) {
+      writeFileSync(join(imagesDir, name), JPEG);
+    }
+    const shop = fakeShopify({articles: [article()]});
+
+    expect(await run([], shop.fetchImpl)).toBe(0);
+
+    expect(output()).toContain('Missing images (1), by article');
+    expect(output()).toMatch(/sample-article \("Sample"\): 1 missing\n\s+sample-article--01\.jpg/);
+    expect(output()).toContain('Unexpected files for "caring-for-your-jewelry" (2): this handle does not match any current article');
+    expect(output()).toMatch(/caring-for-your-jewelry--01\.jpg\n\s+caring-for-your-jewelry--hero\.jpg/);
+    expect(output()).toContain('unexpected  sample-article--09.jpg (not a slot file name; ignored)');
+    expect(output()).not.toContain('unexpected  caring-for-your-jewelry');
+  });
+
+  it('dry run: says whether an existing Shopify file is reused, waited for or failed', async () => {
+    writeFileSync(join(imagesDir, 'sample-article--hero.jpg'), JPEG);
+    writeFileSync(join(imagesDir, 'sample-article--01.jpg'), JPEG);
+    const hero = shopifyName('sample-article--hero');
+    const body = shopifyName('sample-article--01');
+    let shop = fakeShopify({
+      articles: [article()],
+      files: [
+        {id: 'gid://shopify/MediaImage/1', url: cdnUrl(hero)},
+        {id: 'gid://shopify/MediaImage/2', url: cdnUrl(body), status: 'PROCESSING', alt: 'Alt text'},
+      ],
+    });
+    expect(await run([], shop.fetchImpl)).toBe(0);
+    expect(output()).toContain(`reuse       ${hero} (already in Shopify Files, READY)`);
+    expect(output()).toContain(`wait        ${body} (already in Shopify Files, PROCESSING; a write run waits for it)`);
+
+    lines = [];
+    shop = fakeShopify({articles: [article()], files: [{id: 'gid://shopify/MediaImage/2', url: cdnUrl(body), status: 'FAILED', alt: 'Alt text'}]});
+    expect(await run([], shop.fetchImpl)).toBe(0);
+    expect(output()).toContain(`failed      ${body} (in Shopify Files with status FAILED: UNKNOWN: processing failed; a write run stops here)`);
+    expect(shop.fileCreates).toEqual([]);
   });
 
   it('dry run: lists new, invalid and unexpected files and whether Shopify already has a file', async () => {
@@ -96,6 +141,9 @@ describe('uploadBlogImages', () => {
 
     expect(await run(['--write'], shop.fetchImpl)).toBe(0);
 
+    // Regression: polling goes through node(id:), where fileStatus must sit in a File fragment.
+    expect(shop.calls.filter((call) => call.operation === 'BlogImageFileStatus').length).toBeGreaterThanOrEqual(2);
+    expect(output()).not.toContain("doesn't exist on type 'Node'");
     expect(shop.fileCreates).toHaveLength(2);
     expect(shop.fileCreates[0]).toMatchObject({
       originalSource: 'https://staged.example/resource/1',
@@ -134,6 +182,90 @@ describe('uploadBlogImages', () => {
     expect(shop.fileCreates).toEqual([]);
     expect(shop.calls.some((call) => call.url === STAGED_URL)).toBe(false);
     expect(manifest().files['sample-article--01'].filename).toBe(filename);
+    expect(output()).toContain(`reused      ${filename} (gid://shopify/MediaImage/9)`);
+  });
+
+  it('write: reuses the hero, then uploads and polls the next image (regression for the Node fileStatus error)', async () => {
+    writeFileSync(join(imagesDir, 'sample-article--hero.jpg'), JPEG);
+    writeFileSync(join(imagesDir, 'sample-article--01.jpg'), JPEG);
+    const hero = shopifyName('sample-article--hero');
+    const shop = fakeShopify({
+      articles: [article()],
+      files: [{id: 'gid://shopify/MediaImage/50', url: cdnUrl(hero)}],
+      pollStatuses: ['UPLOADED', 'PROCESSING', 'READY'],
+    });
+
+    expect(await run(['--write'], shop.fetchImpl)).toBe(0);
+
+    expect(output()).toContain(`reused      ${hero} (gid://shopify/MediaImage/50)`);
+    expect(output()).toMatch(/uploaded {4}sample-article--01-[0-9a-f]{8}\.jpg \(gid:\/\/shopify\/MediaImage\/1, READY\)/);
+    expect(shop.fileCreates).toHaveLength(1);
+    expect(shop.calls.filter((call) => call.operation === 'BlogImageFileStatus')).toHaveLength(3);
+    expect(Object.keys(manifest().files)).toEqual(['sample-article--01', 'sample-article--hero']);
+    expect(shop.updated).toHaveLength(1);
+  });
+
+  it('write: waits for an existing file that is still processing and reuses it without a duplicate', async () => {
+    writeFileSync(join(imagesDir, 'sample-article--01.jpg'), JPEG);
+    const filename = shopifyName('sample-article--01');
+    const shop = fakeShopify({
+      articles: [article()],
+      files: [{id: 'gid://shopify/MediaImage/5', url: cdnUrl(filename), status: 'UPLOADED', alt: 'Alt text'}],
+      pollStatuses: ['PROCESSING', 'READY'],
+    });
+
+    expect(await run(['--write'], shop.fetchImpl)).toBe(0);
+
+    expect(output()).toContain(`waiting     ${filename} (gid://shopify/MediaImage/5, UPLOADED)`);
+    expect(output()).toContain(`reused      ${filename} (gid://shopify/MediaImage/5, READY)`);
+    expect(shop.fileCreates).toEqual([]);
+    expect(shop.calls.some((call) => call.url === STAGED_URL)).toBe(false);
+    expect(manifest().files['sample-article--01']).toMatchObject({fileId: 'gid://shopify/MediaImage/5', url: cdnUrl(filename)});
+  });
+
+  it('write: stops after the poll limit when an existing file never becomes READY', async () => {
+    writeFileSync(join(imagesDir, 'sample-article--01.jpg'), JPEG);
+    const filename = shopifyName('sample-article--01');
+    const shop = fakeShopify({
+      articles: [article()],
+      files: [{id: 'gid://shopify/MediaImage/5', url: cdnUrl(filename), status: 'PROCESSING', alt: 'Alt text'}],
+      pollStatuses: ['PROCESSING'],
+    });
+
+    expect(await run(['--write'], shop.fetchImpl)).toBe(1);
+
+    expect(output()).toContain('sample-article--01.jpg was not READY after 30 checks.');
+    expect(shop.calls.filter((call) => call.operation === 'BlogImageFileStatus')).toHaveLength(30);
+    expect(shop.fileCreates).toEqual([]);
+    expect(shop.updated).toEqual([]);
+  });
+
+  it('write: stops with a clear message when an existing file FAILED, without uploading a duplicate', async () => {
+    writeFileSync(join(imagesDir, 'sample-article--01.jpg'), JPEG);
+    const filename = shopifyName('sample-article--01');
+    const shop = fakeShopify({
+      articles: [article()],
+      files: [{id: 'gid://shopify/MediaImage/5', url: cdnUrl(filename), status: 'FAILED', alt: 'Alt text'}],
+    });
+
+    expect(await run(['--write'], shop.fetchImpl)).toBe(1);
+
+    expect(output()).toContain(`Shopify Files already has ${filename} (gid://shopify/MediaImage/5) with status FAILED (UNKNOWN: processing failed)`);
+    expect(output()).toContain('No duplicate was created.');
+    expect(shop.fileCreates).toEqual([]);
+    expect(shop.calls.some((call) => call.url === STAGED_URL)).toBe(false);
+  });
+
+  it('write: ignores a processing file of another slot and uploads instead', async () => {
+    writeFileSync(join(imagesDir, 'sample-article--01.jpg'), JPEG);
+    const shop = fakeShopify({
+      articles: [article()],
+      files: [{id: 'gid://shopify/MediaImage/5', url: cdnUrl('other.jpg'), status: 'PROCESSING', alt: 'Another alt'}],
+    });
+
+    expect(await run(['--write'], shop.fetchImpl)).toBe(0);
+
+    expect(shop.fileCreates).toHaveLength(1);
   });
 
   it('write: skips images that are unchanged since their upload', async () => {
