@@ -9,6 +9,7 @@ import {
   type CustomizationError,
 } from '~/lib/customization';
 import {validateCartLinesCustomization} from '~/lib/customization.server';
+import {toSafeRedirectPath} from '~/lib/redirect';
 
 /** 400 for a customization the product does not allow; the cart is left unchanged. */
 function rejectCustomization(code: CustomizationError) {
@@ -100,8 +101,12 @@ export async function action({request, context}: Route.ActionArgs) {
   const headers = cartId ? cart.setCartId(result.cart.id) : new Headers();
   const {cart: cartResult, errors, warnings} = result;
 
-  const redirectTo = formData.get('redirectTo') ?? null;
-  if (typeof redirectTo === 'string') {
+  const redirectTo = toSafeRedirectPath(
+    formData.get('redirectTo'),
+    request.url,
+    '',
+  );
+  if (redirectTo) {
     status = 303;
     headers.set('Location', redirectTo);
   }
