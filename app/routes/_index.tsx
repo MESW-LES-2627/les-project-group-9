@@ -3,6 +3,7 @@ import {Image} from '@shopify/hydrogen';
 import type {Route} from './+types/_index';
 import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {ProductItem} from '~/components/product/ProductItem';
+import {ProductSlideshow} from '~/components/product/ProductSlideshow';
 import {RecommendedProducts} from '~/components/product/RecommendedProducts';
 import {
   JEWELIETTE_PRODUCT_CARD_FRAGMENT,
@@ -37,13 +38,14 @@ export async function loader({context}: Route.LoaderArgs) {
   return {
     hero,
     story,
+    topSellingProducts: result.topSellingProducts.nodes,
     featuredProducts: featured
       ? featured.products.nodes
-      : result.products.nodes,
+      : result.topSellingProducts.nodes,
     featuredUrl: featured
       ? `/collections/${featured.handle}`
       : '/collections/all',
-    fallbackProducts: result.products.nodes,
+    fallbackProducts: result.topSellingProducts.nodes,
     collections: result.collections.nodes,
   };
 }
@@ -52,6 +54,7 @@ export default function Homepage() {
   const {
     hero,
     story,
+    topSellingProducts,
     featuredProducts,
     featuredUrl,
     fallbackProducts,
@@ -105,40 +108,44 @@ export default function Homepage() {
           </Link>
         </div>
 
-        <Link
-          to={heroUrl}
-          prefetch="intent"
-          aria-label={
-            hero
-              ? t('home.exploreTitle', {title: hero.title})
-              : t('home.exploreAll')
-          }
-          className="group relative order-1 block min-h-[48svh] overflow-hidden bg-primary/10 tablet:order-2"
-        >
-          {heroImage ? (
-            <Image
-              data={heroImage}
-              alt={
-                heroImage.altText ||
-                hero?.title ||
-                t('home.heroAlt')
-              }
-              loading="eager"
-              sizes="(min-width: 800px) 57vw, 100vw"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-[1.035]"
-            />
-          ) : null}
+        {topSellingProducts.length ? (
+          <ProductSlideshow products={topSellingProducts} />
+        ) : (
+          <Link
+            to={heroUrl}
+            prefetch="intent"
+            aria-label={
+              hero
+                ? t('home.exploreTitle', {title: hero.title})
+                : t('home.exploreAll')
+            }
+            className="group relative order-1 block min-h-[max(72svh,520px)] overflow-hidden bg-primary/10 tablet:order-2 tablet:min-h-0"
+          >
+            {heroImage ? (
+              <Image
+                data={heroImage}
+                alt={
+                  heroImage.altText ||
+                  hero?.title ||
+                  t('home.heroAlt')
+                }
+                loading="eager"
+                sizes="(min-width: 800px) 57vw, 100vw"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-[1.025]"
+              />
+            ) : null}
 
-          <div className="absolute bottom-6 left-6 max-w-[80%] bg-paper/90 px-6 py-5 text-primary backdrop-blur-md">
-            <p className="text-xs uppercase tracking-widest">
-              {t('home.edit')}
-            </p>
+            <div className="absolute bottom-6 left-6 max-w-[80%] bg-paper/90 px-6 py-5 text-primary backdrop-blur-md">
+              <p className="text-xs uppercase tracking-widest">
+                {t('home.edit')}
+              </p>
 
-            <p className="mt-2 font-display text-2xl">
-              {hero?.title || t('home.editFallback')}
-            </p>
-          </div>
-        </Link>
+              <p className="mt-2 font-display text-2xl">
+                {hero?.title || t('home.editFallback')}
+              </p>
+            </div>
+          </Link>
+        )}
       </section>
 
       <div className="flex min-h-14 flex-wrap items-center justify-around gap-4 bg-primary px-6 py-4 text-xs uppercase tracking-[0.18em] text-white">
@@ -392,7 +399,7 @@ const HOME_QUERY = `#graphql
       }
     }
 
-    products(first: 4, sortKey: BEST_SELLING) {
+    topSellingProducts: products(first: 4, sortKey: BEST_SELLING) {
       nodes {
         ...JewelietteProductCard
       }

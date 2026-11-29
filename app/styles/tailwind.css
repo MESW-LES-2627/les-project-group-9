@@ -18,6 +18,14 @@
     --shadow-stack: 0 20px 45px rgb(70 45 43 / 13%);
     --shadow-toast: 0 12px 40px rgb(0 0 0 / 20%);
     --ease-jewel: cubic-bezier(0.77, 0, 0.18, 1);
+    --animate-hero-reveal: hero-reveal 0.7s ease both;
+}
+
+@keyframes hero-reveal {
+    from {
+        opacity: 0.35;
+        transform: scale(1.025);
+    }
 }
 
 @layer base {
