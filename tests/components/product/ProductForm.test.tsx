@@ -688,4 +688,65 @@ describe('ProductForm customization', () => {
       within(dialog).queryByRole('group', {name: /Color/}),
     ).not.toBeInTheDocument();
   });
+
+  describe('personalization charge (US-028)', () => {
+    const addon = {
+      variantId: 'gid://shopify/ProductVariant/addon',
+      price: {amount: '10.0', currencyCode: 'EUR'},
+      availableForSale: true,
+    };
+
+    function renderWithAddon(available = true) {
+      return render(
+        <ProductForm
+          productOptions={productOptions}
+          selectedVariant={selectedVariant}
+          customization={{
+            ...customization,
+            addon: {...addon, availableForSale: available},
+          }}
+        />,
+      );
+    }
+
+    it('shows the piece price plus the charge on the dialog button', async () => {
+      renderWithAddon();
+
+      await openPersonalize();
+
+      expect(
+        screen.getByRole('button', {name: /Add personalized piece · €65\.00/}),
+      ).toBeInTheDocument();
+    });
+
+    it('keeps the plain add to bag at the piece price, without the charge', () => {
+      renderWithAddon();
+
+      expect(lastLine()).not.toHaveProperty('attributes');
+      expect(lastLine()).toMatchObject({merchandiseId: 'variant-gold'});
+    });
+
+    it('sends only the piece from the dialog; the server adds the charge', async () => {
+      renderWithAddon();
+
+      await openPersonalize();
+      await userEvent.type(screen.getByLabelText('Engraving'), 'Ana');
+
+      const inputs = mocks.cartInputs.mock.calls
+        .filter(([, key]) => Boolean(key))
+        .at(-1)?.[0] as {lines: unknown[]};
+      expect(inputs.lines).toHaveLength(1);
+    });
+
+    it('blocks the personalized add while the charge cannot be sold', async () => {
+      renderWithAddon(false);
+
+      await openPersonalize();
+      await userEvent.type(screen.getByLabelText('Engraving'), 'Ana');
+
+      expect(
+        screen.getByRole('button', {name: /Add personalized piece/}),
+      ).toBeDisabled();
+    });
+  });
 });

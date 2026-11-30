@@ -162,6 +162,7 @@ chosen gem and shows the engraving on the plate as it is typed.
 | `personalization_color_images` | **Metaobject reference, list**, to `Gem option` | Blank-plate photos per **variant colour**, for products whose colour is a Shopify variant option (e.g. a signet ring in Gold and Silver). Each entry's `name` is the colour value exactly as in the variant option (`Gold`, `Silver`; case is ignored) and its `image` the blank photo. No buttons are shown for these: the colour is picked with the variant swatches (on the page or in the dialog) and the dialog photo follows the selected variant. |
 | `personalization_image` | File (image) | Photo of the piece with a **blank plate**, shown in the dialog when the chosen gem has no photo (or the product has no gems). Optional: the variant photo is the last fallback. |
 | `engraving_area` | JSON | Where the engraving is drawn on the dialog photos, as fractions of the image: `{"x":0.61,"y":0.65,"width":0.36,"height":0.08,"rotate":-8}`. `x`/`y` are the plate centre, `width`/`height` its size, `rotate` its angle in degrees (negative tilts up to the right, at most ±90). Empty or malformed means no text overlay. |
+| `personalization_add_on` | **Product variant** reference (one) | The **personalization charge** (US-028): the variant of a service product (e.g. "Personalização", €10) added once per personalized piece. Empty means personalization is free. Every personalizable product points to the same variant. |
 
 The **`Gem option`** metaobject (type `gem_option`, Storefronts access on) has two fields:
 `name` (single line text, required; shown on the button and stored on the order as
@@ -276,8 +277,35 @@ product should share the same framing, so one `engraving_area` fits them all.
   the same `CustomizationDetails`, so the bag and the order read alike; other attributes are
   ignored. In the Shopify admin the order shows them as line item properties (`Gem color`,
   `Engraving`) with no setup, because the keys do not start with `_`.
-- **Not done yet:** metal/stone/artwork groups, price changes for customized pieces
-  (US-028) and the 3D preview (US-027).
+- **Personalization charge (US-028):** any personalization (a gem colour, an engraving or
+  both) costs the price of the `personalization_add_on` variant, read from Shopify (so it
+  follows markets and currencies; never hard-coded). The dialog shows it as a
+  `Personalization +€10` row (`PriceDelta`) and the add button shows the total
+  (`personalizedPiecePrice()` in `app/lib/personalization.ts`); the plain Add to bag keeps the
+  variant price. The add button is disabled while the charge variant cannot be sold.
+  The charge is a **child cart line** of the piece (`CartLineInput.parent`), added by the
+  server, never by the browser: after every `LinesAdd`, `LinesUpdate` and `LinesRemove`
+  the cart action runs `syncPersonalizationAddons()` (`app/lib/personalization-addon.server.ts`),
+  which reads the full cart with `cart.get()` (mutations answer with Hydrogen's short mutate
+  fragment, without lines) and applies `planPersonalizationAddonSync()` (`app/lib/personalization-addon.ts`, pure):
+  each personalized piece gets exactly one charge line with its quantity, and charge lines
+  without a personalized parent are removed. This is needed because Shopify does not keep
+  child lines in step (checked on the Storefront API on 2026-11-30: a parent quantity change
+  does not reach the child, and a child can be changed or removed on its own; removing the
+  parent removes its children). The bag shows the charge small, under the piece's price in
+  the piece's own block (`Customization +€10`, via `splitChildLines()` and `PriceDelta`), with
+  no link or quantity/remove controls (`isChildCartLine()` in `app/lib/cart-lines.ts`); other
+  child lines (bundle components) stay nested below the piece. Also,
+  the header badge counts pieces, not charge lines (`cartItemCount()`). Checkout and the
+  order show the charge as its own line. **Limit:** the sync runs in this storefront's cart
+  action; a client calling the public Storefront API directly could still change the cart,
+  and only a Shopify cart/checkout validation Function could enforce the charge there.
+- **Charge setup in Shopify:** create a product (e.g. "Personalização") priced at the charge,
+  not a physical product, without inventory tracking, available on the storefront's sales
+  channel and kept out of collections; create the product metafield definition
+  `custom.personalization_add_on` (Product variant, one, Storefronts access) and set it on
+  each personalizable product to that product's variant.
+- **Not done yet:** metal/stone/artwork groups and the 3D preview (US-027).
 
 ## Session and cart
 

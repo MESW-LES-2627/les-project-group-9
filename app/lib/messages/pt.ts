@@ -203,6 +203,7 @@ export const pt: Messages = {
   'product.customize.addPersonalizedWithPrice': 'Adicionar peça personalizada · {price}',
   'product.customize.previewAlt': '{title}, pré-visualização da personalização',
   'product.customize.previewAltWithGem': '{title} com {gem}, pré-visualização da personalização',
+  'product.customize.addonLabel': 'Personalização',
   'product.customize.included': 'Incluído',
   'product.customize.engraving': 'Gravação',
   'product.customize.engravingSummary': '«\u00a0{text}\u00a0»',

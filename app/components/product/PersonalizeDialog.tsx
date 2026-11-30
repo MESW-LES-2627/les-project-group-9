@@ -14,6 +14,7 @@ import type {MoneyAmount, PersonalizationGroup} from '~/lib/personalization';
 import {EngravingEditor} from './EngravingEditor';
 import {PersonalizationPreview} from './PersonalizationPreview';
 import {PersonalizationSection} from './PersonalizationSection';
+import {PriceDelta} from './PriceDelta';
 import {ProductCustomization} from './ProductCustomization';
 import {ProductOptionPicker} from './ProductOptionPicker';
 
@@ -27,8 +28,10 @@ type PersonalizeDialogProps = {
   engravingError: EngravingError | null;
   /** True when the choice adds something to the piece (a gem colour or an engraving). */
   hasChoice: boolean;
-  /** Price shown on the add button; null hides it. */
+  /** Price of the personalized piece, shown on the add button; null hides it. */
   price: MoneyAmount | null;
+  /** The personalization charge (US-028), shown as its own row; null when free. */
+  addonPrice?: MoneyAmount | null;
   /** Photo used when neither the gem nor the product has a preview image. */
   fallbackImage?: PreviewImage | null;
   /** The selected variant's colour (e.g. "Silver"), to pick its blank photo. */
@@ -59,6 +62,7 @@ export function PersonalizeDialog({
   engravingError,
   hasChoice,
   price,
+  addonPrice = null,
   fallbackImage = null,
   variantColor = null,
   colorOption = null,
@@ -192,6 +196,17 @@ export function PersonalizeDialog({
             />
           )}
         />
+        {addonPrice ? (
+          <div
+            data-personalization-charge
+            className="flex items-baseline justify-between gap-4 border-t border-line pt-3 text-xs"
+          >
+            <span className="uppercase tracking-widest text-primary">
+              {t('product.customize.addonLabel')}
+            </span>
+            <PriceDelta price={addonPrice} className="text-ink" />
+          </div>
+        ) : null}
       </div>
     </Dialog>
   );

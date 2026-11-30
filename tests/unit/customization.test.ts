@@ -7,6 +7,7 @@ import {
   customizationPreviewImage,
   gemColorImageForLabel,
   parseGemOptions,
+  parsePersonalizationAddon,
   engravingLength,
   hasCustomizationAttributes,
   initialCustomizationChoice,
@@ -582,5 +583,49 @@ describe('colour photos for variant colours', () => {
     expect(customizationPreviewImage(customization, '', null, 'Gold')).toEqual(
       photo('gold-blank'),
     );
+  });
+});
+
+describe('personalization charge', () => {
+  const reference = {
+    id: 'gid://shopify/ProductVariant/addon',
+    availableForSale: true,
+    price: {amount: '10.0', currencyCode: 'EUR'},
+  };
+
+  it('reads the charge variant and its price', () => {
+    expect(parsePersonalizationAddon(reference)).toEqual({
+      variantId: reference.id,
+      price: {amount: '10.0', currencyCode: 'EUR'},
+      availableForSale: true,
+    });
+  });
+
+  it('marks a charge that cannot be sold', () => {
+    expect(
+      parsePersonalizationAddon({...reference, availableForSale: false})
+        ?.availableForSale,
+    ).toBe(false);
+  });
+
+  it('treats a missing or unpriced reference as free', () => {
+    expect(parsePersonalizationAddon(null)).toBeNull();
+    expect(parsePersonalizationAddon({id: reference.id})).toBeNull();
+  });
+
+  it('adds the charge to the customization only when configured', () => {
+    expect(
+      parseProductCustomization({
+        customizable: mf('true'),
+        engravingMaxLength: mf('10'),
+        personalizationAddon: {reference},
+      })?.addon?.variantId,
+    ).toBe(reference.id);
+    expect(
+      parseProductCustomization({
+        customizable: mf('true'),
+        engravingMaxLength: mf('10'),
+      }),
+    ).not.toHaveProperty('addon');
   });
 });

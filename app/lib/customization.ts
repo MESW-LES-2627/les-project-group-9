@@ -1,4 +1,5 @@
 import {normalizeValue} from '~/lib/metafields';
+import type {MoneyAmount} from '~/lib/personalization';
 import {
   parseEngravingArea,
   toPreviewImage,
@@ -31,9 +32,24 @@ export type ProductCustomization = {
   previewImage?: PreviewImage | null;
   colorImages?: GemColorChoice[];
   engravingArea?: EngravingArea | null;
+  /** The variant charged once per personalized piece (US-028), from Shopify. */
+  addon?: PersonalizationAddon;
+};
+
+/** The personalization charge: a variant added as a child line of the piece. */
+export type PersonalizationAddon = {
+  variantId: string;
+  price: MoneyAmount;
+  availableForSale: boolean;
 };
 
 type ImageReference = {image?: Partial<PreviewImage> | null} | null;
+
+type AddonReference = {
+  id?: string;
+  availableForSale?: boolean;
+  price?: {amount?: string | null; currencyCode?: string | null} | null;
+} | null;
 
 /** A `gem_option` metaobject: `name` (text) and `image` (file). */
 type GemOptionNode = {
@@ -53,7 +69,25 @@ type CustomizationMetafields = {
     references?: {nodes: GemOptionNode[]} | null;
   } | null;
   engravingArea?: {value: string} | null;
+  personalizationAddon?: {reference?: AddonReference} | null;
 };
+
+/**
+ * The `custom.personalization_add_on` variant reference, or null when it is
+ * missing or has no price (then personalization is free).
+ */
+export function parsePersonalizationAddon(
+  reference?: AddonReference,
+): PersonalizationAddon | null {
+  const amount = reference?.price?.amount;
+  const currencyCode = reference?.price?.currencyCode;
+  if (!reference?.id || !amount || !currencyCode) return null;
+  return {
+    variantId: reference.id,
+    price: {amount, currencyCode},
+    availableForSale: reference.availableForSale !== false,
+  };
+}
 
 /**
  * Gem choices from the `custom.customization_gem_options` metaobject list:
@@ -130,12 +164,16 @@ export function parseProductCustomization(
   const colorImages = parseGemOptions(
     product.personalizationColorImages?.references?.nodes,
   ).filter((choice) => choice.image);
+  const addon = parsePersonalizationAddon(
+    product.personalizationAddon?.reference,
+  );
   return {
     gemColors,
     engravingMaxLength,
     ...(previewImage ? {previewImage} : {}),
     ...(colorImages.length ? {colorImages} : {}),
     ...(engravingArea ? {engravingArea} : {}),
+    ...(addon ? {addon} : {}),
   };
 }
 
@@ -253,6 +291,11 @@ export const PRODUCT_CUSTOMIZATION_FRAGMENT = `#graphql
       }
     }
     engravingArea: metafield(namespace: "custom", key: "engraving_area") { value }
+    personalizationAddon: metafield(namespace: "custom", key: "personalization_add_on") {
+      reference {
+        ... on ProductVariant { id availableForSale price { amount currencyCode } }
+      }
+    }
     personalizationColorImages: metafield(namespace: "custom", key: "personalization_color_images") {
       references(first: 20) {
         nodes {
@@ -332,7 +375,7 @@ export function customizationAttributes(
 
 /** True when any attribute is one of the customization keys. */
 export function hasCustomizationAttributes(
-  attributes?: readonly CartAttribute[] | null,
+  attributes?: ReadonlyArray<{key: string; value?: string | null}> | null,
 ): boolean {
   return (attributes ?? []).some((attribute) =>
     CUSTOMIZATION_KEYS.has(attribute.key),

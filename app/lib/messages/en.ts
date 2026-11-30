@@ -213,6 +213,7 @@ export const en = {
   'product.customize.addPersonalizedWithPrice': 'Add personalized piece · {price}',
   'product.customize.previewAlt': '{title}, personalization preview',
   'product.customize.previewAltWithGem': '{title} with {gem}, personalization preview',
+  'product.customize.addonLabel': 'Personalization',
   'product.customize.included': 'Included',
   'product.customize.engraving': 'Engraving',
   'product.customize.engravingSummary': '“{text}”',

@@ -25,6 +25,7 @@ type HarnessProps = {
   colorImages?: GemColorChoice[];
   variantColor?: string | null;
   price?: MoneyAmount | null;
+  addonPrice?: MoneyAmount | null;
   canAdd?: boolean;
   adding?: boolean;
   onAdd?: () => void;
@@ -42,6 +43,7 @@ function Harness({
   colorImages,
   variantColor = null,
   price = {amount: '55.0', currencyCode: 'EUR'},
+  addonPrice = null,
   canAdd = true,
   adding = false,
   onAdd = () => {},
@@ -76,6 +78,7 @@ function Harness({
         setValue(next);
       }}
       price={price}
+      addonPrice={addonPrice}
       fallbackImage={fallbackImage}
       variantColor={variantColor}
       productTitle="Aura bracelet"
@@ -413,5 +416,27 @@ describe('PersonalizeDialog', () => {
 
     await userEvent.tab();
     expect(input).toHaveValue('Ana Maria');
+  });
+});
+
+describe('PersonalizeDialog personalization charge', () => {
+  it('shows the charge as its own row and the total on the button', () => {
+    render(
+      <Harness
+        price={{amount: '65.00', currencyCode: 'EUR'}}
+        addonPrice={{amount: '10.0', currencyCode: 'EUR'}}
+      />,
+    );
+
+    const row = document.querySelector('[data-personalization-charge]');
+    expect(row).toHaveTextContent('Personalization');
+    expect(row).toHaveTextContent('+€10');
+    expect(addButton()).toHaveTextContent('Add personalized piece · €65.00');
+  });
+
+  it('shows no charge row when personalization is free', () => {
+    render(<Harness />);
+
+    expect(document.querySelector('[data-personalization-charge]')).toBeNull();
   });
 });

@@ -18,7 +18,8 @@ code offers:
   (desktop shows a QR code), including a multi-piece look from the fitting room
 - **Restricted customization** on products the merchant enables: a gem colour from an
   allowed list and an engraving up to a set length, both chosen in a Personalize
-  dialog, with a live engraving preview and character validation
+  dialog, with a live engraving preview and character validation; personalization adds a
+  charge (a Shopify variant, added as a child cart line)
 - **Order ratings** (US-058): 1–5 stars per product of a fully delivered order, stored
   privately; they are not shown publicly yet
 - **English (US), Portuguese (Portugal) and French**: language selection and a fully

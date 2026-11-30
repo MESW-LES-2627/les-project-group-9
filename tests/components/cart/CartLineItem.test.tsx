@@ -241,3 +241,70 @@ describe('CartLineItem gem photo', () => {
     );
   });
 });
+
+describe('CartLineItem personalization charge', () => {
+  it('shows an attached charge line without a link or quantity controls', () => {
+    renderLine(
+      makeLine({
+        id: 'fee',
+        quantity: 1,
+        cost: {totalAmount: {amount: '10.00', currencyCode: 'EUR'}},
+        parentRelationship: {parent: {id: 'piece'}},
+        merchandise: {
+          title: 'Default Title',
+          image: null,
+          product: {title: 'Personalization', handle: 'personalization'},
+          selectedOptions: [{name: 'Title', value: 'Default Title'}],
+        },
+      } as unknown as Partial<CartLine>),
+    );
+
+    expect(screen.getByText('Personalization')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {name: 'Personalization'}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: 'Remove'}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: 'Increase quantity'}),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('€10.00')).toBeInTheDocument();
+  });
+});
+
+describe('CartLineItem attached charge under the piece', () => {
+  const charge = {
+    id: 'fee',
+    quantity: 1,
+    isOptimistic: false,
+    cost: {totalAmount: {amount: '10.00', currencyCode: 'EUR'}},
+    parentRelationship: {parent: {id: 'line-1'}},
+    merchandise: {
+      title: 'Default Title',
+      image: null,
+      product: {title: 'Personalization', handle: 'personalization'},
+      selectedOptions: [{name: 'Title', value: 'Default Title'}],
+    },
+  } as unknown as CartLine;
+
+  it('shows the charge small, under the piece price, not as its own line', () => {
+    render(
+      <LocaleContext.Provider value={DEFAULT_APP_LOCALE}>
+        <ul>
+          <CartLineItem
+            childrenMap={{'line-1': [charge]}}
+            layout="aside"
+            line={makeLine({quantity: 1})}
+          />
+        </ul>
+      </LocaleContext.Provider>,
+    );
+
+    const attached = document.querySelector('[data-attached-lines]');
+    expect(attached).toHaveTextContent('Personalization');
+    expect(attached).toHaveTextContent('+€10');
+    expect(screen.getAllByText('Personalization')).toHaveLength(1);
+    expect(screen.getAllByRole('button', {name: 'Remove'})).toHaveLength(1);
+  });
+});

@@ -26,6 +26,7 @@ import {
   type CartAttribute,
   type ProductCustomization as Customization,
 } from '~/lib/customization';
+import {personalizedPiecePrice} from '~/lib/personalization';
 
 type SelectedVariant = ProductFragment['selectedOrFirstAvailableVariant'];
 
@@ -173,7 +174,11 @@ export function ProductForm({
                     onChange={setChoice}
                     engravingError={engravingError}
                     hasChoice={personalizedAttributes.length > 0}
-                    price={selectedVariant?.price ?? null}
+                    price={personalizedPiecePrice(
+                      selectedVariant?.price,
+                      customization.addon?.price,
+                    )}
+                    addonPrice={customization.addon?.price ?? null}
                     fallbackImage={toPreviewImage(selectedVariant?.image)}
                     variantColor={selectedColorValue(
                       selectedVariant?.selectedOptions,
@@ -182,6 +187,7 @@ export function ProductForm({
                     productTitle={selectedVariant?.product?.title ?? ''}
                     canAdd={
                       Boolean(selectedVariant?.availableForSale) &&
+                      (customization.addon?.availableForSale ?? true) &&
                       personalizedFetcher.state === 'idle' &&
                       !loading
                     }

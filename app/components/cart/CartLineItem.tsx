@@ -8,6 +8,8 @@ import {useAside} from '~/components/layout/Aside';
 import {useTranslation} from '~/lib/i18n';
 import {CustomizationDetails} from '~/components/shared/CustomizationDetails';
 import {customizationLineImage} from '~/lib/customization';
+import {isChildCartLine, splitChildLines} from '~/lib/cart-lines';
+import {PriceDelta} from '~/components/product/PriceDelta';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 
 export type CartLine = OptimisticCartLine<CartApiQueryFragment>;
@@ -29,8 +31,12 @@ export function CartLineItem({
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
   const {close} = useAside();
   const t = useTranslation();
-  const lineItemChildren = childrenMap[id];
+  // Charges attached to this piece show small under its price; other child
+  // lines (e.g. bundle components) stay nested below.
+  const {attached, nested} = splitChildLines(childrenMap[id]);
   const childrenLabelId = `cart-line-children-${id}`;
+  // Attached lines (the personalization charge) follow their piece.
+  const isChild = isChildCartLine(line);
 
   const visibleOptions = selectedOptions.filter(
     (option) => !(option.name === 'Title' && option.value === 'Default Title'),
@@ -39,7 +45,12 @@ export function CartLineItem({
   return (
     <li className="py-6">
       <div className="grid grid-cols-[96px_1fr] gap-5">
-        <div className="aspect-square overflow-hidden bg-secondary">
+        {/* A photo-less charge line keeps the column but shows no empty tile. */}
+        <div
+          className={`aspect-square overflow-hidden ${
+            image || !isChild ? 'bg-secondary' : ''
+          }`}
+        >
           {image ? (
             <Image
               alt={image.altText || title}
@@ -55,19 +66,40 @@ export function CartLineItem({
 
         <div className="flex min-w-0 flex-col">
           <div className="flex items-start justify-between gap-3">
-            <Link
-              prefetch="intent"
-              to={lineItemUrl}
-              onClick={() => {
-                if (layout === 'aside') close();
-              }}
-              className="font-display text-lg leading-tight text-ink hover:text-bark"
-            >
-              {product.title}
-            </Link>
+            {isChild ? (
+              <span className="font-display text-lg leading-tight text-ink">
+                {product.title}
+              </span>
+            ) : (
+              <Link
+                prefetch="intent"
+                to={lineItemUrl}
+                onClick={() => {
+                  if (layout === 'aside') close();
+                }}
+                className="font-display text-lg leading-tight text-ink hover:text-bark"
+              >
+                {product.title}
+              </Link>
+            )}
 
-            <div className="shrink-0 text-sm text-ink">
+            <div className="shrink-0 text-right text-sm text-ink">
               <ProductPrice price={line?.cost?.totalAmount} />
+              {attached.length ? (
+                <ul className="mt-1 space-y-0.5" data-attached-lines>
+                  {attached.map((child) => (
+                    <li
+                      key={child.id}
+                      className="flex items-baseline justify-end gap-1 text-[11px] text-primary"
+                    >
+                      <span>{child.merchandise.product.title}</span>
+                      {child.cost?.totalAmount ? (
+                        <PriceDelta price={child.cost.totalAmount} />
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </div>
 
@@ -86,11 +118,11 @@ export function CartLineItem({
 
           <CustomizationDetails attributes={line.attributes} />
 
-          <CartLineQuantity line={line} />
+          {isChild ? null : <CartLineQuantity line={line} />}
         </div>
       </div>
 
-      {lineItemChildren ? (
+      {nested.length ? (
         <div className="mt-4 pl-[116px]">
           <p id={childrenLabelId} className="sr-only">
             {t('cart.lineChildren', {title: product.title})}
@@ -99,7 +131,7 @@ export function CartLineItem({
             aria-labelledby={childrenLabelId}
             className="divide-y divide-line"
           >
-            {lineItemChildren.map((childLine) => (
+            {nested.map((childLine) => (
               <CartLineItem
                 childrenMap={childrenMap}
                 key={childLine.id}
