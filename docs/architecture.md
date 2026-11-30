@@ -148,7 +148,7 @@ Request
 ## Product customization
 
 Store admins choose which products can be customized (engraving and gem colour, epic E06)
-with product metafields. The product page shows a **Personalize** button under
+with product metafields. The product page shows a **Personalize** button next to
 Add to bag only for products marked as customizable that have at least one valid option;
 it opens the gem colour and engraving choices in a modal, with a photo that follows the
 chosen gem and shows the engraving on the plate as it is typed.
@@ -185,7 +185,7 @@ product should share the same framing, so one `engraving_area` fits them all.
   (`app/lib/customization-preview.ts`) validate the area and turn it into an SVG position
   and font size for the text. The loader calls `parseProductCustomization()` and returns `customization` (or
   `null`). `ProductForm` (keyed by product, so the choice resets on another product) holds
-  the shopper's choice and renders a `Personalize` button below Add to bag that opens
+  the shopper's choice and renders a `Personalize` button beside Add to bag (one row, half the width each) that opens
   `PersonalizeDialog.tsx`. No customization control is shown on the page itself.
 - **Personalize dialog:** `PersonalizeDialog` (`app/components/product/PersonalizeDialog.tsx`)
   uses the shared `Dialog` shell (focus trap, Escape, backdrop) plus a visible close button.

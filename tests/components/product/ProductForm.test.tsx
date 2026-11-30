@@ -526,12 +526,15 @@ describe('ProductForm customization', () => {
     expect(lastLine()).not.toHaveProperty('attributes');
   });
 
-  it('shows a Personalize button under add to bag and no choices on the page', () => {
+  it('shows Personalize next to add to bag, in one row, and no choices on the page', () => {
     renderCustomizable();
 
     const add = screen.getByRole('button', {name: 'Add to bag'});
     const personalize = screen.getByRole('button', {name: 'Personalize'});
+    const row = add.closest('[data-product-actions]');
 
+    expect(row).not.toBeNull();
+    expect(row).toContainElement(personalize);
     expect(
       add.compareDocumentPosition(personalize) &
         Node.DOCUMENT_POSITION_FOLLOWING,

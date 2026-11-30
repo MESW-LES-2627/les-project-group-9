@@ -103,50 +103,67 @@ export function ProductForm({
           </ProductOptionPicker>
         ))}
 
-      <CartForm
-        route="/cart"
-        action={CartForm.ACTIONS.LinesAdd}
-        inputs={{lines}}
+      {/* Add to bag and Personalize share one row, half the width each. */}
+      <div
+        data-product-actions
+        className={`grid gap-3 ${customization ? 'grid-cols-2' : 'grid-cols-1'}`}
       >
-        {(fetcher) => (
-          <>
-            <input name="analytics" type="hidden" value={JSON.stringify({})} />
-            <AddToBagGuard allergens={allergens} onProceed={() => open('cart')}>
-              {({onClick, loading}) => (
-                <button
-                  type="submit"
-                  disabled={
-                    !selectedVariant ||
-                    !selectedVariant.availableForSale ||
-                    fetcher.state !== 'idle' ||
-                    loading
-                  }
-                  onClick={onClick}
-                  className="flex min-h-12 w-full items-center justify-center bg-primary px-6 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-50"
+        <div className="min-w-0">
+          <CartForm
+            route="/cart"
+            action={CartForm.ACTIONS.LinesAdd}
+            inputs={{lines}}
+          >
+            {(fetcher) => (
+              <>
+                <input
+                  name="analytics"
+                  type="hidden"
+                  value={JSON.stringify({})}
+                />
+                <AddToBagGuard
+                  allergens={allergens}
+                  onProceed={() => open('cart')}
                 >
-                  {!selectedVariant?.availableForSale
-                    ? t('product.soldOut')
-                    : fetcher.state !== 'idle'
-                      ? t('product.adding')
-                      : t('product.addToBag')}
-                </button>
-              )}
-            </AddToBagGuard>
-          </>
-        )}
-      </CartForm>
+                  {({onClick, loading}) => (
+                    <button
+                      type="submit"
+                      disabled={
+                        !selectedVariant ||
+                        !selectedVariant.availableForSale ||
+                        fetcher.state !== 'idle' ||
+                        loading
+                      }
+                      onClick={onClick}
+                      className="flex min-h-[48px] w-full items-center justify-center bg-primary px-3 text-center text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {!selectedVariant?.availableForSale
+                        ? t('product.soldOut')
+                        : fetcher.state !== 'idle'
+                          ? t('product.adding')
+                          : t('product.addToBag')}
+                    </button>
+                  )}
+                </AddToBagGuard>
+              </>
+            )}
+          </CartForm>
+        </div>
 
-      {customization ? (
-        <>
+        {customization ? (
           <button
             type="button"
             aria-haspopup="dialog"
             onClick={() => setPersonalizeOpen(true)}
-            className="flex min-h-[48px] w-full items-center justify-center border border-ink px-6 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white"
+            className="flex min-h-[48px] min-w-0 items-center justify-center border border-ink px-3 text-center text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white"
           >
             {t('product.customize.sectionTitle')}
           </button>
+        ) : null}
+      </div>
 
+      {customization ? (
+        <>
           <CartForm
             route="/cart"
             action={CartForm.ACTIONS.LinesAdd}
