@@ -21,15 +21,46 @@ test('home page loads', async ({page}) => {
   await expect(page.getByRole('contentinfo')).toBeVisible();
 });
 
-test('the hero banner opens a collection and the header goes back home', async ({
+test('the hero call to action opens a collection and the header goes back home', async ({
   page,
 }) => {
   await page
-    .getByRole('link', {name: /^Explore /})
-    .filter({has: page.locator('img')})
+    .getByRole('main')
+    .getByRole('link', {name: /^Explore the collection$/})
     .click();
 
   await expect(page).toHaveURL(/\/collections\//);
+
+  await backHomeThroughHeader(page);
+});
+
+test('the hero slideshow moves through top sellers and opens a product', async ({
+  page,
+}) => {
+  const slideshow = page.getByRole('region', {
+    name: 'Top-selling products',
+  });
+
+  await expect(slideshow).toBeVisible();
+
+  const next = slideshow.getByRole('button', {name: 'Next slide'});
+  await expect(next).toBeVisible();
+
+  const activeSlide = slideshow.getByRole('link', {name: /^View /});
+  const firstHref = (await activeSlide.getAttribute('href')) ?? '';
+
+  expect(firstHref).toMatch(/^\/products\//);
+
+  await next.click();
+  await expect(
+    slideshow.getByRole('link', {name: /^View /}),
+  ).not.toHaveAttribute('href', firstHref);
+
+  await slideshow.getByRole('link', {name: /^View /}).click();
+
+  await expect(page).toHaveURL((url) =>
+    url.pathname.startsWith('/products/'),
+  );
 
   await backHomeThroughHeader(page);
 });

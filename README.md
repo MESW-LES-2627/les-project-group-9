@@ -6,6 +6,7 @@ Jeweliette is a headless e-commerce storefront for a fashion jewelry and accesso
 Shopify Oxygen. Besides the usual catalog, search, cart and customer account, the current
 code offers:
 
+- A **top-selling hero slideshow** on the home page, with autoplay and product links
 - **Favorites** and a **fitting room** saved to the customer's account
 - A **preference profile**: allergies, skin tone and undertone, ring sizes, preferred
   materials, colours and gemstones; it can be edited, exported and deleted. Skin tone is
