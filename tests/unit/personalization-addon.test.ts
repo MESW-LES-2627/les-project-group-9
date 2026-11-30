@@ -1,7 +1,10 @@
 import {describe, expect, it, vi} from 'vitest';
 import {
+  HIDE_PERSONALIZATION_ADDON_QUERY,
   isEmptyAddonSyncPlan,
+  isPersonalizationAddonProduct,
   planPersonalizationAddonSync,
+  withoutPersonalizationAddon,
   toAddonSyncLines,
   type AddonSyncLine,
 } from '~/lib/personalization-addon';
@@ -208,5 +211,26 @@ describe('syncPersonalizationAddons', () => {
     expect(await syncPersonalizationAddons(cart as never, failed)).toBe(failed);
     expect(cart.get).toHaveBeenCalledTimes(1);
     expect(cart.addLines).not.toHaveBeenCalled();
+  });
+});
+
+describe('hiding the personalization charge product', () => {
+  it('recognises the charge product by its tag, ignoring case and spaces', () => {
+    expect(isPersonalizationAddonProduct({tags: ['service', ' Personalization-Addon ']})).toBe(true);
+    expect(isPersonalizationAddonProduct({tags: ['gold']})).toBe(false);
+    expect(isPersonalizationAddonProduct({tags: null})).toBe(false);
+    expect(isPersonalizationAddonProduct({})).toBe(false);
+  });
+
+  it('drops only the charge product from a list, keeping the order', () => {
+    const ring = {id: 'ring', tags: ['gold']};
+    const charge = {id: 'charge', tags: ['personalization-addon']};
+    const hoops = {id: 'hoops', tags: null};
+
+    expect(withoutPersonalizationAddon([ring, charge, hoops])).toEqual([ring, hoops]);
+  });
+
+  it('builds the products query filter from the same tag', () => {
+    expect(HIDE_PERSONALIZATION_ADDON_QUERY).toBe('tag_not:personalization-addon');
   });
 });

@@ -90,3 +90,53 @@ describe('CatalogFilters labels', () => {
     expect(screen.getByText('Minimalista', {exact: false})).toBeInTheDocument();
   });
 });
+
+describe('CatalogFilters swatches', () => {
+  it('shows the Shopify swatch beside a filter value that has one', () => {
+    const {container} = render(
+      <LocaleContext.Provider
+        value={toAppLocale({language: 'EN', country: 'US'})}
+      >
+        <CatalogFilters
+          filters={[
+            {
+              id: 'filter.p.m.custom.gem_color',
+              label: 'Gem color',
+              type: 'LIST',
+              values: [
+                {
+                  id: 'gem.emerald',
+                  label: 'Emerald',
+                  count: 1,
+                  input: '{"productMetafield":{"value":"emerald"}}',
+                  swatch: {
+                    image: {
+                      previewImage: {url: 'https://cdn.example.com/emerald.png'},
+                    },
+                  },
+                },
+                {
+                  id: 'gem.ruby',
+                  label: 'Ruby',
+                  count: 1,
+                  input: '{"productMetafield":{"value":"ruby"}}',
+                },
+              ],
+            },
+          ]}
+          selectedFilters={[]}
+          priceMin=""
+          priceMax=""
+          clearHref="/collections/all"
+        />
+      </LocaleContext.Provider>,
+    );
+
+    const swatches = container.querySelectorAll('label span[aria-hidden="true"]');
+    expect(swatches).toHaveLength(1);
+    expect((swatches[0] as HTMLElement).style.backgroundImage).toContain(
+      'emerald.png',
+    );
+    expect(screen.getByRole('checkbox', {name: /Emerald/})).toBeInTheDocument();
+  });
+});

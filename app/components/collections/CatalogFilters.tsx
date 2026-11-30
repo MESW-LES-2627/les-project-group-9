@@ -12,6 +12,11 @@ type Filter = {
     label: string;
     count: number;
     input: unknown;
+    /** Shopify swatch, set for values backed by metaobjects with a colour or image. */
+    swatch?: {
+      color?: string | null;
+      image?: {previewImage?: {url: string} | null} | null;
+    } | null;
   }>;
 };
 
@@ -163,6 +168,8 @@ export function CatalogFilters({
                       className="h-4 w-4 accent-primary"
                     />
 
+                    <FilterSwatch swatch={value.swatch} />
+
                     <span>
                       {parseFilterObject(value.input).available === true
                         ? t('filters.inStock')
@@ -203,5 +210,23 @@ export function CatalogFilters({
         </details>
       ) : null}
     </Form>
+  );
+}
+
+/** Round colour or image beside a filter value; nothing when Shopify sends no swatch. */
+function FilterSwatch({swatch}: {swatch: Filter['values'][number]['swatch']}) {
+  const color = swatch?.color ?? undefined;
+  const image = swatch?.image?.previewImage?.url;
+  if (!color && !image) return null;
+
+  return (
+    <span
+      aria-hidden="true"
+      className="size-6 shrink-0 rounded-full border border-line bg-cover bg-center"
+      style={{
+        backgroundColor: color,
+        backgroundImage: image ? `url(${image})` : undefined,
+      }}
+    />
   );
 }

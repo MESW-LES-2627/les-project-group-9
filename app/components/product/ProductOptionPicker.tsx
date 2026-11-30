@@ -11,7 +11,8 @@ type ProductOptionPickerProps = {
 };
 
 /**
- * One product option (colour swatches or text buttons). Picking a value
+ * One product option (swatches or text buttons). Colour options, and any value
+ * with a Shopify swatch (e.g. a gem option), render as round swatches. Picking a value
  * navigates to that variant in place, so the product page and the
  * Personalize dialog share the same variant selection.
  */
@@ -45,8 +46,9 @@ export function ProductOptionPicker({option, children}: ProductOptionPickerProps
 
           const swatchColor = swatch?.color ?? undefined;
           const swatchImage = swatch?.image?.previewImage?.url;
+          const isSwatch = isColor || Boolean(swatchColor || swatchImage);
 
-          const classes = isColor
+          const classes = isSwatch
             ? `h-8 w-8 rounded-full border bg-cover bg-center ${
                 selected
                   ? 'ring-1 ring-ink ring-offset-2 border-ink'
@@ -58,7 +60,7 @@ export function ProductOptionPicker({option, children}: ProductOptionPickerProps
                   : 'border-line bg-paper hover:border-bark'
               } ${available ? '' : 'text-ink/40 line-through'}`;
 
-          const style = isColor
+          const style = isSwatch
             ? {
                 backgroundColor: swatchColor,
                 backgroundImage: swatchImage ? `url(${swatchImage})` : undefined,
@@ -78,7 +80,7 @@ export function ProductOptionPicker({option, children}: ProductOptionPickerProps
                 className={classes}
                 style={style}
               >
-                {isColor ? null : name}
+                {isSwatch ? null : name}
               </Link>
             );
           }
@@ -102,7 +104,7 @@ export function ProductOptionPicker({option, children}: ProductOptionPickerProps
                 }
               }}
             >
-              {isColor ? null : name}
+              {isSwatch ? null : name}
             </button>
           );
         })}

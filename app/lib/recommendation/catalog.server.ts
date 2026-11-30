@@ -4,6 +4,7 @@ import {
   JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT,
   type CatalogProductWithTraits,
 } from '~/lib/jeweliette-catalog';
+import {HIDE_PERSONALIZATION_ADDON_QUERY} from '~/lib/personalization-addon';
 
 type Context = Pick<HydrogenRouterContextProvider, 'storefront'>;
 
@@ -12,8 +13,9 @@ const RECOMMENDATION_CANDIDATES_QUERY = `#graphql
   query JewelietteRecommendationCandidates(
     $country: CountryCode
     $language: LanguageCode
+    $productQuery: String
   ) @inContext(country: $country, language: $language) {
-    products(first: 250, sortKey: BEST_SELLING) {
+    products(first: 250, sortKey: BEST_SELLING, query: $productQuery) {
       nodes {
         ...JewelietteRecommendationProduct
       }
@@ -28,6 +30,7 @@ export async function getRecommendationCandidates(
     RECOMMENDATION_CANDIDATES_QUERY,
     {
       cache: context.storefront.CacheShort(),
+      variables: {productQuery: HIDE_PERSONALIZATION_ADDON_QUERY},
     },
   );
 

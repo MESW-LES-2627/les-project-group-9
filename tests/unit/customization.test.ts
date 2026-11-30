@@ -370,6 +370,27 @@ describe('gem options with photos', () => {
     ]);
   });
 
+  it('reads the swatch picture shown on the gem button', () => {
+    expect(
+      parseGemOptions([
+        {
+          name: {value: 'Emerald'},
+          image: {reference: {image: photo('emerald')}},
+          swatch: {reference: {image: photo('emerald-swatch')}},
+        },
+        {name: {value: 'Ruby'}, swatch: {reference: {image: {url: ''}}}},
+      ]),
+    ).toEqual([
+      {
+        value: 'emerald',
+        label: 'Emerald',
+        image: photo('emerald'),
+        swatch: photo('emerald-swatch'),
+      },
+      {value: 'ruby', label: 'Ruby'},
+    ]);
+  });
+
   it('ignores reference nodes that are not gem options', () => {
     expect(parseGemOptions([{}])).toEqual([]);
     expect(parseGemOptions(null)).toEqual([]);

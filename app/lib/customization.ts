@@ -24,6 +24,8 @@ export type GemColorChoice = {
   label: string;
   /** Photo of the piece with this gem and a blank plate (gem options only). */
   image?: PreviewImage | null;
+  /** Small round picture of the gem, shown on the choice button (gem options only). */
+  swatch?: PreviewImage | null;
 };
 
 export type ProductCustomization = {
@@ -51,10 +53,11 @@ type AddonReference = {
   price?: {amount?: string | null; currencyCode?: string | null} | null;
 } | null;
 
-/** A `gem_option` metaobject: `name` (text) and `image` (file). */
+/** A `gem_option` metaobject: `name` (text), `image` and `swatch` (files). */
 type GemOptionNode = {
   name?: {value?: string | null} | null;
   image?: {reference?: ImageReference} | null;
+  swatch?: {reference?: ImageReference} | null;
 };
 
 type CustomizationMetafields = {
@@ -91,8 +94,8 @@ export function parsePersonalizationAddon(
 
 /**
  * Gem choices from the `custom.customization_gem_options` metaobject list:
- * each entry's name becomes the choice and its image the preview photo.
- * Entries without a name are skipped; duplicates keep the first.
+ * each entry's name becomes the choice, its image the preview photo and its
+ * swatch the picture on the choice button. Entries without a name are skipped; duplicates keep the first.
  */
 export function parseGemOptions(
   nodes?: readonly GemOptionNode[] | null,
@@ -103,7 +106,13 @@ export function parseGemOptions(
     const slug = normalizeValue(label);
     if (!slug || choices.has(slug)) continue;
     const image = toPreviewImage(node.image?.reference?.image);
-    choices.set(slug, {value: slug, label, ...(image ? {image} : {})});
+    const swatch = toPreviewImage(node.swatch?.reference?.image);
+    choices.set(slug, {
+      value: slug,
+      label,
+      ...(image ? {image} : {}),
+      ...(swatch ? {swatch} : {}),
+    });
   }
   return [...choices.values()];
 }
@@ -277,6 +286,11 @@ export const PRODUCT_CUSTOMIZATION_FRAGMENT = `#graphql
           ... on Metaobject {
             name: field(key: "name") { value }
             image: field(key: "image") {
+              reference {
+                ... on MediaImage { image { url altText width height } }
+              }
+            }
+            swatch: field(key: "swatch") {
               reference {
                 ... on MediaImage { image { url altText width height } }
               }

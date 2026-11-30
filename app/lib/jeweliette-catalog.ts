@@ -82,6 +82,7 @@ export const JEWELIETTE_PRODUCT_CARD_FRAGMENT = `#graphql
     title
     handle
     productType
+    tags
     allergens: metafield(namespace: "custom", key: "allergens") { value }
     badge: metafield(namespace: "custom", key: "product_badge") { value }
     featuredImage { id url altText width height }
