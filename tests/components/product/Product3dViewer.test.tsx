@@ -97,6 +97,20 @@ describe('Product3dViewer', () => {
     expect(viewerIn(container)).toBeNull();
   });
 
+  it('ignores a chunk failure after unmounting', async () => {
+    const Product3dViewer = await loadViewer();
+    const onError = vi.fn();
+    const {unmount} = render(
+      <Product3dViewer model={model} title="Ring" onError={onError} />,
+    );
+
+    unmount();
+    failScript();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('reports an error when the model itself fails to load', async () => {
     const Product3dViewer = await loadViewer();
     const onError = vi.fn();
