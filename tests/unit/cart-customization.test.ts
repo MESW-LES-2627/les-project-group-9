@@ -28,12 +28,14 @@ function contextWith(products: Record<string, object> = {}) {
   const addLines = vi.fn().mockResolvedValue({cart: {id: 'cart-1'}});
   const updateLines = vi.fn().mockResolvedValue({cart: {id: 'cart-1'}});
   const setCartId = vi.fn().mockReturnValue(new Headers());
+  // The full cart read after each change (personalization charge sync).
+  const get = vi.fn().mockResolvedValue({id: 'cart-1', lines: {nodes: []}});
   const context = {
     storefront,
-    cart: {addLines, updateLines, setCartId},
+    cart: {addLines, updateLines, setCartId, get},
   } as unknown as ActionArgs['context'];
 
-  return {context, storefront, addLines, updateLines};
+  return {context, storefront, addLines, updateLines, get};
 }
 
 function cartRequest(action: string, inputs: object) {
@@ -235,5 +237,80 @@ describe('cart action customization', () => {
 
     expect(status).toBe(200);
     expect(updateLines).toHaveBeenCalledWith([{id: 'line-1', quantity: 2}]);
+  });
+});
+
+describe('cart action personalization charge (US-028)', () => {
+  const ADDON_ID = 'gid://shopify/ProductVariant/addon';
+  const productWithCharge = {
+    ...customizableProduct,
+    personalizationAddon: {
+      reference: {
+        id: ADDON_ID,
+        availableForSale: true,
+        price: {amount: '10.0', currencyCode: 'EUR'},
+      },
+    },
+  };
+
+  function cartWith(lines: object[]) {
+    return {id: 'cart-1', lines: {nodes: lines}};
+  }
+
+  const personalizedLine = (quantity: number) => ({
+    id: 'line-1',
+    quantity,
+    attributes: [{key: 'Engraving', value: 'Ana'}],
+    merchandise: {id: VARIANT_ID, product: productWithCharge},
+    parentRelationship: null,
+  });
+
+  it('adds the charge as a child line after adding a personalized piece', async () => {
+    const {context, addLines, get} = contextWith({[VARIANT_ID]: productWithCharge});
+    get.mockResolvedValueOnce(cartWith([personalizedLine(1)]));
+
+    const {status} = await runAction(
+      context,
+      cartRequest(CartForm.ACTIONS.LinesAdd, {
+        lines: [
+          {
+            merchandiseId: VARIANT_ID,
+            quantity: 1,
+            attributes: [{key: 'Engraving', value: 'Ana'}],
+          },
+        ],
+      }),
+    );
+
+    expect(status).toBe(200);
+    expect(addLines).toHaveBeenCalledTimes(2);
+    expect(addLines).toHaveBeenLastCalledWith([
+      {merchandiseId: ADDON_ID, quantity: 1, parent: {lineId: 'line-1'}},
+    ]);
+  });
+
+  it('keeps the charge quantity in step when the piece quantity changes', async () => {
+    const {context, updateLines, get} = contextWith();
+    get.mockResolvedValueOnce(
+        cartWith([
+          personalizedLine(2),
+          {
+            id: 'fee-1',
+            quantity: 1,
+            attributes: [],
+            merchandise: {id: ADDON_ID, product: {}},
+            parentRelationship: {parent: {id: 'line-1'}},
+          },
+        ]),
+      );
+
+    await runAction(
+      context,
+      cartRequest(CartForm.ACTIONS.LinesUpdate, {
+        lines: [{id: 'line-1', quantity: 2}],
+      }),
+    );
+
+    expect(updateLines).toHaveBeenLastCalledWith([{id: 'fee-1', quantity: 2}]);
   });
 });
