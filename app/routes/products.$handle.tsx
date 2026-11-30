@@ -14,6 +14,10 @@ import {ProductPrice} from '~/components/product/ProductPrice';
 import {ProductForm} from '~/components/product/ProductForm';
 import {ProductGallery} from '~/components/product/ProductGallery';
 import {ProductMediaGate} from '~/components/product/ProductMediaGate';
+import {
+  PRODUCT_PAGE_CONTAINER,
+  PRODUCT_PAGE_GRID,
+} from '~/components/product/product-page-layout';
 import {ProductItem} from '~/components/product/ProductItem';
 import {AllergenBadge} from '~/components/product/AllergenBadge';
 import {FavoriteButton} from '~/components/product/FavoriteButton';
@@ -156,7 +160,7 @@ export default function Product() {
     <ProductMediaGate
       ready={mediaReady}
       onTimeout={markMainImageReady}
-      className="mx-auto max-w-[1280px] px-[4vw] pb-20 pt-6"
+      className={`${PRODUCT_PAGE_CONTAINER} pb-20 pt-6`}
     >
       <nav
         aria-label={t('product.breadcrumb')}
@@ -182,7 +186,7 @@ export default function Product() {
         </span>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
+      <div className={PRODUCT_PAGE_GRID}>
         {/* Keyed by product so media state (manual pick, model failure)
             resets when navigating between products. */}
         <ProductGallery

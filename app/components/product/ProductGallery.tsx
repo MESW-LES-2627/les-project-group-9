@@ -55,7 +55,9 @@ export function ProductGallery({
 
   const notifyMainImageReady = useCallback(() => {
     const image = mainImageRef.current;
-    if (!image?.decode) {
+    if (!image) return;
+
+    if (!image.decode) {
       onMainImageReady?.();
       return;
     }
@@ -69,10 +71,10 @@ export function ProductGallery({
   }, [onMainImageReady]);
 
   useEffect(() => {
-    if (current && mainImageRef.current?.complete) {
+    if (current?.url && mainImageRef.current?.complete) {
       notifyMainImageReady();
     }
-  }, [current, notifyMainImageReady]);
+  }, [current?.url, notifyMainImageReady]);
 
   if (!usableModel && !images.length) {
     return (

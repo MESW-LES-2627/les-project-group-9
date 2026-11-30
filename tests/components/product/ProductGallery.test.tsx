@@ -1,6 +1,6 @@
 import {forwardRef, type ImgHTMLAttributes} from 'react';
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
-import {describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ProductGallery} from '~/components/product/ProductGallery';
 import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
 
@@ -18,6 +18,10 @@ vi.mock('@shopify/hydrogen', () => ({
 }));
 
 vi.mock('@google/model-viewer', () => ({}));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const images = [
   {id: 'image-1', url: '/image-1.jpg', altText: 'Gold ring'},
@@ -55,6 +59,41 @@ describe('ProductGallery', () => {
     fireEvent.load(main);
 
     expect(onMainImageReady).toHaveBeenCalled();
+  });
+
+  it('signals readiness when the main image fails', () => {
+    const onMainImageReady = vi.fn();
+    render(
+      <ProductGallery
+        images={images}
+        variantImage={images[0]}
+        title="Ring"
+        onMainImageReady={onMainImageReady}
+      />,
+    );
+
+    fireEvent.error(screen.getByRole('img', {name: 'Gold ring'}));
+
+    expect(onMainImageReady).toHaveBeenCalled();
+  });
+
+  it('signals readiness for a cached image before hydration events fire', () => {
+    const complete = vi
+      .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+      .mockReturnValue(true);
+    const onMainImageReady = vi.fn();
+
+    render(
+      <ProductGallery
+        images={images}
+        variantImage={images[0]}
+        title="Ring"
+        onMainImageReady={onMainImageReady}
+      />,
+    );
+
+    expect(onMainImageReady).toHaveBeenCalled();
+    complete.mockRestore();
   });
 
   it('jumps back to the variant image after the shopper browses the gallery', () => {

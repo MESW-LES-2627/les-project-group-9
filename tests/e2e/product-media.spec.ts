@@ -11,7 +11,9 @@ test('keeps the product page hidden until its primary image is ready', async ({
     .first();
 
   const href = await productLink.getAttribute('href');
-  expect(href).toBeTruthy();
+  const expectedPath = href ? new URL(href, 'http://localhost').pathname : '';
+
+  expect(expectedPath).toMatch(/^\/products\//);
 
   await page.route('https://cdn.shopify.com/**', async (route) => {
     if (route.request().resourceType() === 'image') {
@@ -23,6 +25,8 @@ test('keeps the product page hidden until its primary image is ready', async ({
 
   await productLink.click();
 
+  await expect(page).toHaveURL((url) => url.pathname === expectedPath);
+
   const skeleton = page.getByRole('status', {name: 'Loading…'});
   await expect(skeleton).toBeVisible();
   await expect(page.getByRole('heading', {level: 1})).not.toBeVisible();
@@ -32,4 +36,16 @@ test('keeps the product page hidden until its primary image is ready', async ({
   await expect(
     page.getByRole('button', {name: /^(Add to bag|Sold out)$/}),
   ).toBeVisible();
+
+  const mainImage = page.locator('main img[fetchpriority="high"]').first();
+  await expect(mainImage).toBeVisible();
+  await expect
+    .poll(() =>
+      mainImage.evaluate(
+        (image) =>
+          (image as HTMLImageElement).complete &&
+          (image as HTMLImageElement).naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
 });

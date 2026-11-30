@@ -6,6 +6,7 @@ import {SearchResultsPredictive} from '~/components/search/SearchResultsPredicti
 import {Icon} from '~/components/shared/Icon';
 import {Money} from '~/components/shared/Money';
 import {useTranslation} from '~/lib/i18n';
+import {useScrollLock} from '~/lib/use-scroll-lock';
 
 type Suggestion = {title: string; to: string};
 
@@ -24,16 +25,13 @@ export function SearchOverlay({
 }) {
   const t = useTranslation();
 
+  useScrollLock(open);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
   if (!open) return null;

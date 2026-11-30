@@ -1,3 +1,7 @@
+import {
+  PRODUCT_PAGE_CONTAINER,
+  PRODUCT_PAGE_GRID,
+} from '~/components/product/product-page-layout';
 import {useTranslation} from '~/lib/i18n';
 
 /**
@@ -18,11 +22,11 @@ export function ProductPageSkeleton() {
 
       <div
         aria-hidden="true"
-        className="mx-auto max-w-[1280px] px-[4vw] pt-[90px]"
+        className={`${PRODUCT_PAGE_CONTAINER} pt-[90px]`}
       >
         <div className="mb-6 h-3 w-56 animate-pulse bg-secondary/60" />
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
+        <div className={PRODUCT_PAGE_GRID}>
           <div className="aspect-[4/5] animate-pulse bg-secondary" />
 
           <div className="space-y-4">

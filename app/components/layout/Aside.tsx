@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {Icon} from '~/components/shared/Icon';
 import {useTranslation} from '~/lib/i18n';
+import {useScrollLock} from '~/lib/use-scroll-lock';
 
 type AsideType = 'search' | 'cart' | 'mobile' | 'closed';
 type AsideContextValue = {
@@ -31,21 +32,17 @@ export function Aside({
   const id = useId();
   const isSearch = type === 'search';
 
+  useScrollLock(expanded);
+
   useEffect(() => {
     if (!expanded) return;
-
-    const previousOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') close();
     }
 
     document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.documentElement.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKeyDown);
-    };
+    return () => document.removeEventListener('keydown', onKeyDown);
   }, [close, expanded]);
 
   return (

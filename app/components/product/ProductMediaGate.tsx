@@ -1,7 +1,8 @@
 import {useEffect, useRef} from 'react';
 import {ProductPageSkeleton} from '~/components/product/ProductPageSkeleton';
+import {useScrollLock} from '~/lib/use-scroll-lock';
 
-const READY_TIMEOUT_MS = 8000;
+export const PRODUCT_MEDIA_READY_TIMEOUT_MS = 8000;
 
 type Props = {
   ready: boolean;
@@ -24,16 +25,7 @@ export function ProductMediaGate({
 }: Props) {
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (ready) return;
-
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [ready]);
+  useScrollLock(!ready);
 
   useEffect(() => {
     const content = contentRef.current;
@@ -49,7 +41,10 @@ export function ProductMediaGate({
   useEffect(() => {
     if (ready) return;
 
-    const timeout = window.setTimeout(onTimeout, READY_TIMEOUT_MS);
+    const timeout = window.setTimeout(
+      onTimeout,
+      PRODUCT_MEDIA_READY_TIMEOUT_MS,
+    );
     return () => window.clearTimeout(timeout);
   }, [onTimeout, ready]);
 

@@ -1,10 +1,13 @@
 import {act, render, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {ProductMediaGate} from '~/components/product/ProductMediaGate';
+import {
+  ProductMediaGate,
+  PRODUCT_MEDIA_READY_TIMEOUT_MS,
+} from '~/components/product/ProductMediaGate';
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
 });
 
 describe('ProductMediaGate', () => {
@@ -25,7 +28,7 @@ describe('ProductMediaGate', () => {
     expect(content).toHaveAttribute('aria-busy', 'true');
     expect(content).toHaveAttribute('aria-hidden', 'true');
     expect(content).toHaveAttribute('inert');
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
 
     rerender(
       <ProductMediaGate ready onTimeout={onTimeout}>
@@ -37,7 +40,44 @@ describe('ProductMediaGate', () => {
     expect(content).not.toHaveAttribute('aria-busy', 'true');
     expect(content).not.toHaveAttribute('aria-hidden');
     expect(content).not.toHaveAttribute('inert');
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('restores the previous scroll state when unmounted before ready', () => {
+    document.documentElement.style.overflow = 'scroll';
+
+    const {unmount} = render(
+      <ProductMediaGate ready={false} onTimeout={vi.fn()}>
+        <p>Product details</p>
+      </ProductMediaGate>,
+    );
+
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.documentElement.style.overflow).toBe('scroll');
+  });
+
+  it('does not call the timeout after the image is ready', async () => {
+    vi.useFakeTimers();
+    const onTimeout = vi.fn();
+
+    const {rerender} = render(
+      <ProductMediaGate ready={false} onTimeout={onTimeout}>
+        <p>Product details</p>
+      </ProductMediaGate>,
+    );
+
+    rerender(
+      <ProductMediaGate ready onTimeout={onTimeout}>
+        <p>Product details</p>
+      </ProductMediaGate>,
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(PRODUCT_MEDIA_READY_TIMEOUT_MS);
+    });
+
+    expect(onTimeout).not.toHaveBeenCalled();
   });
 
   it('reveals the page after the image timeout', async () => {
@@ -51,7 +91,7 @@ describe('ProductMediaGate', () => {
     );
 
     await act(async () => {
-      vi.advanceTimersByTime(8000);
+      vi.advanceTimersByTime(PRODUCT_MEDIA_READY_TIMEOUT_MS);
     });
 
     expect(onTimeout).toHaveBeenCalledTimes(1);
