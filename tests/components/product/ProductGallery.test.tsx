@@ -234,6 +234,10 @@ describe('ProductGallery with a 3D model', () => {
       screen.queryByRole('button', {name: 'Show the 3D view'}),
     ).not.toBeInTheDocument();
     expect(container.querySelector('model-viewer')).toBeNull();
+    expect(screen.queryByText(/error/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: /view in your space|try on/i}),
+    ).not.toBeInTheDocument();
   });
 
   it('marks only the picked entry as current', async () => {
