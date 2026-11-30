@@ -68,7 +68,8 @@ export function EngravingEditor({
         }`}
       />
 
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex min-h-[2.5rem] items-start justify-between gap-4">
+        {/* The row keeps room for a two-line error, so it can appear without a jump. */}
         {errorMessage ? (
           <p
             id={messageId}
@@ -89,16 +90,21 @@ export function EngravingEditor({
         </span>
       </div>
 
-      {normalized ? (
-        <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
-          <span className="text-[10px] uppercase tracking-[0.16em] text-primary">
-            {t('product.customize.engravingPreview')}
-          </span>
-          <span className="break-words text-right font-display text-base italic text-ink">
-            {normalized}
-          </span>
-        </div>
-      ) : null}
+      {/* Always laid out (hidden while empty) so typing never changes the height. */}
+      <div
+        data-engraving-preview
+        aria-hidden={normalized ? undefined : true}
+        className={`flex items-center justify-between gap-4 border-t border-line pt-3 ${
+          normalized ? '' : 'invisible'
+        }`}
+      >
+        <span className="text-[10px] uppercase tracking-[0.16em] text-primary">
+          {t('product.customize.engravingPreview')}
+        </span>
+        <span className="min-h-6 break-words text-right font-display text-base leading-6 italic text-ink">
+          {normalized}
+        </span>
+      </div>
     </div>
   );
 }

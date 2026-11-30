@@ -19,10 +19,33 @@ async function firstEngravableProduct(page: Page) {
   for (const href of hrefs.slice(0, 15)) {
     await page.goto(href);
     await waitForProductPage(page);
-    if (await page.locator('input[name="engraving"]').count()) return true;
+    if (!(await personalizeButton(page).count())) continue;
+
+    // Personalize also opens for gem-colour-only products; look for the engraving field.
+    const dialog = await openPersonalize(page);
+    const hasEngraving = await dialog.locator('input[name="engraving"]').count();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    if (hasEngraving) return true;
   }
 
   return false;
+}
+
+function personalizeButton(page: Page) {
+  return page.getByRole('button', {name: 'Personalize', exact: true});
+}
+
+/** Opens the Personalize dialog and returns it. */
+async function openPersonalize(page: Page) {
+  await personalizeButton(page).click();
+  const dialog = page.getByRole('dialog', {name: 'Personalize'});
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+function addPersonalizedButton(page: Page) {
+  return page.getByRole('button', {name: /Add personalized piece/});
 }
 
 async function engravingLimit(page: Page): Promise<number> {
@@ -34,38 +57,62 @@ async function engravingLimit(page: Page): Promise<number> {
   return Number(text.split('/')[1]);
 }
 
-test('a customizable product shows the engraving row', async ({page}) => {
+test('a customizable product opens the engraving from a Personalize button', async ({
+  page,
+}) => {
   if (!(await firstEngravableProduct(page))) {
     test.skip(true, 'No product with engraving in this store');
   }
 
-  await expect(page.getByText('Engraving').first()).toBeVisible();
-  await expect(page.getByText('Optional').first()).toBeVisible();
-  await expect(page.locator('input[name="engraving"]')).toBeVisible();
+  await expect(page.locator('input[name="engraving"]')).toHaveCount(0);
+
+  const dialog = await openPersonalize(page);
+
+  await expect(dialog.getByText('Engraving').first()).toBeVisible();
+  await expect(dialog.getByText('Optional').first()).toBeVisible();
+  await expect(dialog.locator('input[name="engraving"]')).toBeVisible();
   await expect(
-    page.locator('[data-engraving-editor]').getByText(/^\d+\/\d+$/).first(),
+    dialog.locator('[data-engraving-editor]').getByText(/^\d+\/\d+$/).first(),
   ).toBeVisible();
+  // A preselected gem colour is already a choice; without gems, an engraving is needed.
+  const hasGems = (await dialog.getByRole('radio').count()) > 0;
+  if (hasGems) {
+    await expect(addPersonalizedButton(page)).toBeEnabled();
+  } else {
+    await expect(addPersonalizedButton(page)).toBeDisabled();
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
 });
 
-test('the engraving previews and appears in the bag', async ({page}) => {
+test('the engraving previews and the personalized piece appears in the bag', async ({
+  page,
+}) => {
   if (!(await firstEngravableProduct(page))) {
     test.skip(true, 'No product with engraving in this store');
   }
 
-  const input = page.locator('input[name="engraving"]');
+  const dialog = await openPersonalize(page);
   const text = 'Zq7';
-  await input.fill(text);
+  await dialog.locator('input[name="engraving"]').fill(text);
 
-  await expect(page.getByText('Preview')).toBeVisible();
-  await expect(page.getByText(text, {exact: true})).toBeVisible();
+  const editor = dialog.locator('[data-engraving-editor]');
+  await expect(editor.getByText('Preview')).toBeVisible();
+  await expect(editor.getByText(text, {exact: true})).toBeVisible();
+
+  // Products with an engraving area also draw the text on the photo.
+  const overlay = dialog.locator('[data-engraving-overlay]');
+  if (await overlay.count()) await expect(overlay).toHaveText(text);
 
   const saved = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname.startsWith('/cart') &&
       response.request().method() === 'POST',
   );
-  await page.getByRole('button', {name: 'Add to bag'}).click();
+  await addPersonalizedButton(page).click();
   expect((await saved).status()).toBe(200);
+  await expect(dialog).toBeHidden();
 
   await page.goto('/cart');
   const cart = page.getByRole('region', {name: 'Cart page'});
@@ -75,29 +122,37 @@ test('the engraving previews and appears in the bag', async ({page}) => {
   await expect(line.getByText(text, {exact: true})).toBeVisible();
 });
 
-test('too-long engraving shows a message and blocks the cart', async ({page}) => {
+test('too-long engraving shows a message and blocks the personalized add', async ({
+  page,
+}) => {
   if (!(await firstEngravableProduct(page))) {
     test.skip(true, 'No product with engraving in this store');
   }
 
+  const dialog = await openPersonalize(page);
   const max = await engravingLimit(page);
-  await page.locator('input[name="engraving"]').fill('X'.repeat(max + 1));
+  await dialog.locator('input[name="engraving"]').fill('X'.repeat(max + 1));
 
   await expect(
-    page.getByText(new RegExp(`Engraving can be up to ${max} characters`)),
+    dialog.getByText(new RegExp(`Engraving can be up to ${max} characters`)),
   ).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Add to bag'})).toBeDisabled();
+  await expect(addPersonalizedButton(page)).toBeDisabled();
 });
 
-test('disallowed characters show a message and block the cart', async ({page}) => {
+test('disallowed characters show a message and block the personalized add', async ({
+  page,
+}) => {
   if (!(await firstEngravableProduct(page))) {
     test.skip(true, 'No product with engraving in this store');
   }
 
-  await page.locator('input[name="engraving"]').fill('<');
+  const dialog = await openPersonalize(page);
+  await dialog.locator('input[name="engraving"]').fill('<');
 
   await expect(
-    page.getByText('Use letters, numbers, spaces and simple punctuation only.'),
+    dialog.getByText(
+      'Use letters, numbers, spaces and simple punctuation only.',
+    ),
   ).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Add to bag'})).toBeDisabled();
+  await expect(addPersonalizedButton(page)).toBeDisabled();
 });

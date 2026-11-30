@@ -54,3 +54,19 @@ export function totalPersonalizationPrice(
   );
   return {amount: (cents / 100).toFixed(2), currencyCode};
 }
+
+/**
+ * The price of the personalized piece: the variant price plus the
+ * personalization charge. Without a charge it is the variant price; with
+ * prices in different currencies it is null rather than a wrong total.
+ */
+export function personalizedPiecePrice(
+  base: MoneyAmount | null | undefined,
+  addon: MoneyAmount | null | undefined,
+): MoneyAmount | null {
+  if (!base) return null;
+  if (!addon) return base;
+  if (addon.currencyCode !== base.currencyCode) return null;
+  const cents = toCents(base.amount) + toCents(addon.amount);
+  return {amount: (cents / 100).toFixed(2), currencyCode: base.currencyCode};
+}

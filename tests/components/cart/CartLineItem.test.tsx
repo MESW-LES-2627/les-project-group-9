@@ -30,7 +30,9 @@ vi.mock('@shopify/hydrogen', () => {
 
   return {
     CartForm,
-    Image: ({alt}: {alt?: string}) => <img alt={alt ?? ''} />,
+    Image: ({alt, data}: {alt?: string; data?: {url?: string}}) => (
+      <img alt={alt ?? ''} src={data?.url} />
+    ),
   };
 });
 
@@ -177,5 +179,132 @@ describe('CartLineItem', () => {
 
     expect(screen.queryByText('Engraving')).not.toBeInTheDocument();
     expect(screen.queryByText('Hi')).not.toBeInTheDocument();
+  });
+});
+
+describe('CartLineItem gem photo', () => {
+  const variantImage = {
+    url: 'https://cdn.example.com/variant.jpg',
+    altText: 'Gold bracelet',
+    width: 800,
+    height: 800,
+  };
+  const rubyImage = {
+    url: 'https://cdn.example.com/ruby.jpg',
+    altText: 'Bracelet with ruby',
+    width: 800,
+    height: 800,
+  };
+
+  function personalizedLine(gem: string) {
+    return makeLine({
+      attributes: [{key: 'Gem color', value: gem}],
+      merchandise: {
+        title: 'Gold',
+        image: variantImage,
+        product: {
+          title: 'Bracelet',
+          handle: 'bracelet',
+          customizable: {value: 'true'},
+          customizationGemOptions: {
+            references: {
+              nodes: [
+                {
+                  name: {value: 'Ruby'},
+                  image: {reference: {image: rubyImage}},
+                },
+                {name: {value: 'Sapphire'}, image: null},
+              ],
+            },
+          },
+        },
+        selectedOptions: [{name: 'Color', value: 'Gold'}],
+      },
+    } as unknown as Partial<CartLine>);
+  }
+
+  it('shows the chosen gem photo instead of the variant photo', () => {
+    renderLine(personalizedLine('Ruby'));
+
+    expect(screen.getByRole('img', {name: 'Bracelet with ruby'})).toHaveAttribute(
+      'src',
+      rubyImage.url,
+    );
+  });
+
+  it('keeps the variant photo when the gem has no photo', () => {
+    renderLine(personalizedLine('Sapphire'));
+
+    expect(screen.getByRole('img', {name: 'Gold bracelet'})).toHaveAttribute(
+      'src',
+      variantImage.url,
+    );
+  });
+});
+
+describe('CartLineItem personalization charge', () => {
+  it('shows an attached charge line without a link or quantity controls', () => {
+    renderLine(
+      makeLine({
+        id: 'fee',
+        quantity: 1,
+        cost: {totalAmount: {amount: '10.00', currencyCode: 'EUR'}},
+        parentRelationship: {parent: {id: 'piece'}},
+        merchandise: {
+          title: 'Default Title',
+          image: null,
+          product: {title: 'Personalization', handle: 'personalization'},
+          selectedOptions: [{name: 'Title', value: 'Default Title'}],
+        },
+      } as unknown as Partial<CartLine>),
+    );
+
+    expect(screen.getByText('Personalization')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {name: 'Personalization'}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: 'Remove'}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: 'Increase quantity'}),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('€10.00')).toBeInTheDocument();
+  });
+});
+
+describe('CartLineItem attached charge under the piece', () => {
+  const charge = {
+    id: 'fee',
+    quantity: 1,
+    isOptimistic: false,
+    cost: {totalAmount: {amount: '10.00', currencyCode: 'EUR'}},
+    parentRelationship: {parent: {id: 'line-1'}},
+    merchandise: {
+      title: 'Default Title',
+      image: null,
+      product: {title: 'Personalization', handle: 'personalization'},
+      selectedOptions: [{name: 'Title', value: 'Default Title'}],
+    },
+  } as unknown as CartLine;
+
+  it('shows the charge small, under the piece price, not as its own line', () => {
+    render(
+      <LocaleContext.Provider value={DEFAULT_APP_LOCALE}>
+        <ul>
+          <CartLineItem
+            childrenMap={{'line-1': [charge]}}
+            layout="aside"
+            line={makeLine({quantity: 1})}
+          />
+        </ul>
+      </LocaleContext.Provider>,
+    );
+
+    const attached = document.querySelector('[data-attached-lines]');
+    expect(attached).toHaveTextContent('Personalization');
+    expect(attached).toHaveTextContent('+€10');
+    expect(screen.getAllByText('Personalization')).toHaveLength(1);
+    expect(screen.getAllByRole('button', {name: 'Remove'})).toHaveLength(1);
   });
 });

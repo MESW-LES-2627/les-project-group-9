@@ -11,6 +11,7 @@ import {LanguageSelector} from '~/components/layout/LanguageSelector';
 import {Icon} from '~/components/shared/Icon';
 import {useFavorites} from '~/lib/favorites';
 import {useFittingRoom} from '~/lib/fitting-room';
+import {cartItemCount} from '~/lib/cart-lines';
 import {useTranslation, type Translate} from '~/lib/i18n';
 import {toMenuPath} from '~/lib/menu';
 
@@ -257,7 +258,7 @@ function CartToggle({cart}: Pick<HeaderProps, 'cart'>) {
 function CartBanner() {
   const originalCart = useAsyncValue() as CartApiQueryFragment | null;
   const cart = useOptimisticCart(originalCart);
-  return <CartBadge count={cart?.totalQuantity ?? 0} />;
+  return <CartBadge count={cartItemCount(cart)} />;
 }
 
 /** Used when Shopify returns no `main-menu`; titles come from the dictionary. */

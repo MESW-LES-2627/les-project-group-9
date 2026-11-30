@@ -1,4 +1,11 @@
 import {normalizeValue} from '~/lib/metafields';
+import type {MoneyAmount} from '~/lib/personalization';
+import {
+  parseEngravingArea,
+  toPreviewImage,
+  type EngravingArea,
+  type PreviewImage,
+} from '~/lib/customization-preview';
 
 export const ENGRAVING_LENGTH_CAP = 40;
 
@@ -15,18 +22,91 @@ export type EngravingError = 'too-long' | 'invalid-characters';
 export type GemColorChoice = {
   value: string;
   label: string;
+  /** Photo of the piece with this gem and a blank plate (gem options only). */
+  image?: PreviewImage | null;
 };
 
 export type ProductCustomization = {
   gemColors: GemColorChoice[];
   engravingMaxLength: number | null;
+  previewImage?: PreviewImage | null;
+  colorImages?: GemColorChoice[];
+  engravingArea?: EngravingArea | null;
+  /** The variant charged once per personalized piece (US-028), from Shopify. */
+  addon?: PersonalizationAddon;
+};
+
+/** The personalization charge: a variant added as a child line of the piece. */
+export type PersonalizationAddon = {
+  variantId: string;
+  price: MoneyAmount;
+  availableForSale: boolean;
+};
+
+type ImageReference = {image?: Partial<PreviewImage> | null} | null;
+
+type AddonReference = {
+  id?: string;
+  availableForSale?: boolean;
+  price?: {amount?: string | null; currencyCode?: string | null} | null;
+} | null;
+
+/** A `gem_option` metaobject: `name` (text) and `image` (file). */
+type GemOptionNode = {
+  name?: {value?: string | null} | null;
+  image?: {reference?: ImageReference} | null;
 };
 
 type CustomizationMetafields = {
   customizable?: {value: string} | null;
   customizationGemColors?: {value: string} | null;
+  customizationGemOptions?: {
+    references?: {nodes: GemOptionNode[]} | null;
+  } | null;
   engravingMaxLength?: {value: string} | null;
+  personalizationImage?: {reference?: ImageReference} | null;
+  personalizationColorImages?: {
+    references?: {nodes: GemOptionNode[]} | null;
+  } | null;
+  engravingArea?: {value: string} | null;
+  personalizationAddon?: {reference?: AddonReference} | null;
 };
+
+/**
+ * The `custom.personalization_add_on` variant reference, or null when it is
+ * missing or has no price (then personalization is free).
+ */
+export function parsePersonalizationAddon(
+  reference?: AddonReference,
+): PersonalizationAddon | null {
+  const amount = reference?.price?.amount;
+  const currencyCode = reference?.price?.currencyCode;
+  if (!reference?.id || !amount || !currencyCode) return null;
+  return {
+    variantId: reference.id,
+    price: {amount, currencyCode},
+    availableForSale: reference.availableForSale !== false,
+  };
+}
+
+/**
+ * Gem choices from the `custom.customization_gem_options` metaobject list:
+ * each entry's name becomes the choice and its image the preview photo.
+ * Entries without a name are skipped; duplicates keep the first.
+ */
+export function parseGemOptions(
+  nodes?: readonly GemOptionNode[] | null,
+): GemColorChoice[] {
+  const choices = new Map<string, GemColorChoice>();
+  for (const node of nodes ?? []) {
+    const label = node.name?.value?.trim() ?? '';
+    const slug = normalizeValue(label);
+    if (!slug || choices.has(slug)) continue;
+    const image = toPreviewImage(node.image?.reference?.image);
+    choices.set(slug, {value: slug, label, ...(image ? {image} : {})});
+  }
+  return [...choices.values()];
+}
 
 export function parseGemColorChoices(value?: string | null): GemColorChoice[] {
   if (!value) return [];
@@ -63,13 +143,73 @@ export function parseProductCustomization(
 ): ProductCustomization | null {
   if (product.customizable?.value !== 'true') return null;
 
-  const gemColors = parseGemColorChoices(product.customizationGemColors?.value);
+  // Gem options (with photos) replace the older plain-text gem colour list.
+  const gemOptions = parseGemOptions(
+    product.customizationGemOptions?.references?.nodes,
+  );
+  const gemColors = gemOptions.length
+    ? gemOptions
+    : parseGemColorChoices(product.customizationGemColors?.value);
   const engravingMaxLength = parseEngravingMaxLength(
     product.engravingMaxLength?.value,
   );
 
   if (gemColors.length === 0 && engravingMaxLength === null) return null;
-  return {gemColors, engravingMaxLength};
+
+  const previewImage = toPreviewImage(
+    product.personalizationImage?.reference?.image,
+  );
+  const engravingArea = parseEngravingArea(product.engravingArea?.value);
+  // Same `gem_option` entries (name + image); the name is a variant colour value.
+  const colorImages = parseGemOptions(
+    product.personalizationColorImages?.references?.nodes,
+  ).filter((choice) => choice.image);
+  const addon = parsePersonalizationAddon(
+    product.personalizationAddon?.reference,
+  );
+  return {
+    gemColors,
+    engravingMaxLength,
+    ...(previewImage ? {previewImage} : {}),
+    ...(colorImages.length ? {colorImages} : {}),
+    ...(engravingArea ? {engravingArea} : {}),
+    ...(addon ? {addon} : {}),
+  };
+}
+
+/**
+ * The photo for the personalize preview, most specific first: the chosen
+ * gem's image, the blank photo for the selected variant's colour, the
+ * product's blank-plate image, then the fallback (the variant photo).
+ */
+export function customizationPreviewImage(
+  customization: ProductCustomization,
+  gemColor: string,
+  fallback: PreviewImage | null,
+  variantColor?: string | null,
+): PreviewImage | null {
+  const gem = customization.gemColors.find((color) => color.value === gemColor);
+  const variantSlug = variantColor ? normalizeValue(variantColor) : '';
+  const colorImage = variantSlug
+    ? customization.colorImages?.find((color) => color.value === variantSlug)
+        ?.image
+    : null;
+  return gem?.image ?? colorImage ?? customization.previewImage ?? fallback;
+}
+
+/**
+ * The gem photo for a cart line, looked up by the stored gem colour label
+ * (the `Gem color` attribute). Null when the gem has no photo.
+ */
+export function gemColorImageForLabel(
+  customization: ProductCustomization | null,
+  label?: string | null,
+): PreviewImage | null {
+  if (!customization || !label) return null;
+  const slug = normalizeValue(label);
+  return (
+    customization.gemColors.find((color) => color.value === slug)?.image ?? null
+  );
 }
 
 export function isAllowedGemColor(
@@ -131,6 +271,45 @@ export const PRODUCT_CUSTOMIZATION_FRAGMENT = `#graphql
     customizable: metafield(namespace: "custom", key: "customizable") { value }
     customizationGemColors: metafield(namespace: "custom", key: "customization_gem_colors") { value }
     engravingMaxLength: metafield(namespace: "custom", key: "engraving_max_length") { value }
+    customizationGemOptions: metafield(namespace: "custom", key: "customization_gem_options") {
+      references(first: 20) {
+        nodes {
+          ... on Metaobject {
+            name: field(key: "name") { value }
+            image: field(key: "image") {
+              reference {
+                ... on MediaImage { image { url altText width height } }
+              }
+            }
+          }
+        }
+      }
+    }
+    personalizationImage: metafield(namespace: "custom", key: "personalization_image") {
+      reference {
+        ... on MediaImage { image { url altText width height } }
+      }
+    }
+    engravingArea: metafield(namespace: "custom", key: "engraving_area") { value }
+    personalizationAddon: metafield(namespace: "custom", key: "personalization_add_on") {
+      reference {
+        ... on ProductVariant { id availableForSale price { amount currencyCode } }
+      }
+    }
+    personalizationColorImages: metafield(namespace: "custom", key: "personalization_color_images") {
+      references(first: 20) {
+        nodes {
+          ... on Metaobject {
+            name: field(key: "name") { value }
+            image: field(key: "image") {
+              reference {
+                ... on MediaImage { image { url altText width height } }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 ` as const;
 
@@ -196,7 +375,7 @@ export function customizationAttributes(
 
 /** True when any attribute is one of the customization keys. */
 export function hasCustomizationAttributes(
-  attributes?: readonly CartAttribute[] | null,
+  attributes?: ReadonlyArray<{key: string; value?: string | null}> | null,
 ): boolean {
   return (attributes ?? []).some((attribute) =>
     CUSTOMIZATION_KEYS.has(attribute.key),
@@ -246,6 +425,22 @@ export function validateCustomizationAttributes(
   }
 
   return {ok: true, attributes: result};
+}
+
+/**
+ * The chosen gem's photo for a cart line, or null when the line has no gem
+ * colour, the product has no photo for it, or the product data is not loaded
+ * yet (an optimistic line).
+ */
+export function customizationLineImage(
+  product: CustomizationMetafields | null | undefined,
+  attributes?: ReadonlyArray<{key: string; value?: string | null}> | null,
+): PreviewImage | null {
+  if (!product) return null;
+  const label = attributes?.find(
+    (attribute) => attribute.key === CUSTOMIZATION_ATTRIBUTE.gemColor,
+  )?.value;
+  return gemColorImageForLabel(parseProductCustomization(product), label);
 }
 
 /** The customization details of a cart line, as field codes the UI labels itself. */

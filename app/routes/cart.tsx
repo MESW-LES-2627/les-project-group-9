@@ -9,6 +9,7 @@ import {
   type CustomizationError,
 } from '~/lib/customization';
 import {validateCartLinesCustomization} from '~/lib/customization.server';
+import {syncPersonalizationAddons} from '~/lib/personalization-addon.server';
 import {toSafeRedirectPath} from '~/lib/redirect';
 
 /** 400 for a customization the product does not allow; the cart is left unchanged. */
@@ -43,7 +44,10 @@ export async function action({request, context}: Route.ActionArgs) {
     case CartForm.ACTIONS.LinesAdd: {
       const check = await validateCartLinesCustomization(context, inputs.lines);
       if (!check.ok) return rejectCustomization(check.error);
-      result = await cart.addLines(check.lines);
+      result = await syncPersonalizationAddons(
+        cart,
+        await cart.addLines(check.lines),
+      );
       break;
     }
     case CartForm.ACTIONS.LinesUpdate:
@@ -53,10 +57,18 @@ export async function action({request, context}: Route.ActionArgs) {
       ) {
         return rejectCustomization('not-customizable');
       }
-      result = await cart.updateLines(inputs.lines);
+      // A personalized piece's quantity change must reach its charge line.
+      result = await syncPersonalizationAddons(
+        cart,
+        await cart.updateLines(inputs.lines),
+      );
       break;
     case CartForm.ACTIONS.LinesRemove:
-      result = await cart.removeLines(inputs.lineIds);
+      // Removing only the charge line is undone: the piece is still personalized.
+      result = await syncPersonalizationAddons(
+        cart,
+        await cart.removeLines(inputs.lineIds),
+      );
       break;
     case CartForm.ACTIONS.DiscountCodesUpdate: {
       const formDiscountCode = inputs.discountCode;

@@ -3,6 +3,11 @@ import {
   ENGRAVING_LENGTH_CAP,
   customizationAttributes,
   customizationLineDetails,
+  customizationLineImage,
+  customizationPreviewImage,
+  gemColorImageForLabel,
+  parseGemOptions,
+  parsePersonalizationAddon,
   engravingLength,
   hasCustomizationAttributes,
   initialCustomizationChoice,
@@ -333,5 +338,294 @@ describe('customization helpers for cart lines', () => {
       {field: 'engraving', value: 'Ana'},
     ]);
     expect(customizationLineDetails([{key: 'Engraving', value: null}])).toEqual([]);
+  });
+});
+
+const photo = (name: string) => ({
+  url: `https://cdn.example.com/${name}.jpg`,
+  altText: null,
+  width: 1000,
+  height: 1000,
+});
+
+/** A `gem_option` metaobject node as the Storefront API returns it. */
+const gemOption = (name: string | null, imageName?: string) => ({
+  name: name === null ? null : {value: name},
+  image: imageName ? {reference: {image: photo(imageName)}} : null,
+});
+
+describe('gem options with photos', () => {
+  it('reads the name and photo of each gem option, skipping blanks and duplicates', () => {
+    expect(
+      parseGemOptions([
+        gemOption(' Ruby ', 'ruby'),
+        gemOption('Sapphire'),
+        gemOption('ruby', 'other'),
+        gemOption(null),
+        gemOption('  '),
+      ]),
+    ).toEqual([
+      {value: 'ruby', label: 'Ruby', image: photo('ruby')},
+      {value: 'sapphire', label: 'Sapphire'},
+    ]);
+  });
+
+  it('ignores reference nodes that are not gem options', () => {
+    expect(parseGemOptions([{}])).toEqual([]);
+    expect(parseGemOptions(null)).toEqual([]);
+  });
+
+  it('prefers gem options over the plain-text gem colour list', () => {
+    const customization = parseProductCustomization({
+      customizable: mf('true'),
+      customizationGemColors: mf('["Emerald"]'),
+      customizationGemOptions: {
+        references: {nodes: [gemOption('Ruby', 'ruby')]},
+      },
+    });
+
+    expect(customization?.gemColors).toEqual([
+      {value: 'ruby', label: 'Ruby', image: photo('ruby')},
+    ]);
+  });
+
+  it('falls back to the plain-text list when there are no gem options', () => {
+    const customization = parseProductCustomization({
+      customizable: mf('true'),
+      customizationGemColors: mf('["Emerald"]'),
+      customizationGemOptions: {references: {nodes: []}},
+    });
+
+    expect(customization?.gemColors).toEqual([
+      {value: 'emerald', label: 'Emerald'},
+    ]);
+  });
+
+  it('reads the blank-plate image and the engraving area', () => {
+    const customization = parseProductCustomization({
+      customizable: mf('true'),
+      engravingMaxLength: mf('20'),
+      personalizationImage: {reference: {image: photo('blank')}},
+      engravingArea: mf('{"x":0.6,"y":0.65,"width":0.4,"height":0.1,"rotate":-8}'),
+    });
+
+    expect(customization).toEqual({
+      gemColors: [],
+      engravingMaxLength: 20,
+      previewImage: photo('blank'),
+      engravingArea: {x: 0.6, y: 0.65, width: 0.4, height: 0.1, rotate: -8},
+    });
+  });
+
+  it('leaves out a malformed engraving area', () => {
+    const customization = parseProductCustomization({
+      customizable: mf('true'),
+      engravingMaxLength: mf('20'),
+      engravingArea: mf('{"x":2}'),
+    });
+
+    expect(customization).not.toHaveProperty('engravingArea');
+  });
+
+  it('accepts a gem option label at the cart check like any gem colour', () => {
+    const customization = parseProductCustomization({
+      customizable: mf('true'),
+      customizationGemOptions: {references: {nodes: [gemOption('Ruby', 'ruby')]}},
+    });
+
+    expect(
+      validateCustomizationAttributes(customization, [
+        {key: 'Gem color', value: 'Ruby'},
+      ]),
+    ).toEqual({ok: true, attributes: [{key: 'Gem color', value: 'Ruby'}]});
+    expect(
+      validateCustomizationAttributes(customization, [
+        {key: 'Gem color', value: 'Emerald'},
+      ]),
+    ).toEqual({ok: false, error: 'gem-color-not-allowed'});
+  });
+});
+
+describe('preview photo choice', () => {
+  const customization: ProductCustomization = {
+    gemColors: [
+      {value: 'ruby', label: 'Ruby', image: photo('ruby')},
+      {value: 'sapphire', label: 'Sapphire'},
+    ],
+    engravingMaxLength: 20,
+    previewImage: photo('blank'),
+  };
+
+  it('uses the chosen gem photo', () => {
+    expect(customizationPreviewImage(customization, 'ruby', photo('variant'))).toEqual(
+      photo('ruby'),
+    );
+  });
+
+  it('falls back to the blank-plate image for a gem without a photo', () => {
+    expect(
+      customizationPreviewImage(customization, 'sapphire', photo('variant')),
+    ).toEqual(photo('blank'));
+  });
+
+  it('falls back to the variant photo without a blank-plate image', () => {
+    expect(
+      customizationPreviewImage(
+        {gemColors: [], engravingMaxLength: 20},
+        '',
+        photo('variant'),
+      ),
+    ).toEqual(photo('variant'));
+    expect(
+      customizationPreviewImage({gemColors: [], engravingMaxLength: 20}, '', null),
+    ).toBeNull();
+  });
+
+  it('finds the gem photo by its stored label', () => {
+    expect(gemColorImageForLabel(customization, 'Ruby')).toEqual(photo('ruby'));
+    expect(gemColorImageForLabel(customization, 'Sapphire')).toBeNull();
+    expect(gemColorImageForLabel(customization, 'Emerald')).toBeNull();
+    expect(gemColorImageForLabel(null, 'Ruby')).toBeNull();
+    expect(gemColorImageForLabel(customization, null)).toBeNull();
+  });
+});
+
+describe('customizationLineImage', () => {
+  const product = {
+    customizable: mf('true'),
+    customizationGemOptions: {
+      references: {nodes: [gemOption('Ruby', 'ruby'), gemOption('Sapphire')]},
+    },
+  };
+
+  it('returns the photo of the gem on the cart line', () => {
+    expect(
+      customizationLineImage(product, [
+        {key: 'Gem color', value: 'Ruby'},
+        {key: 'Engraving', value: 'Ana'},
+      ]),
+    ).toEqual(photo('ruby'));
+  });
+
+  it('returns null without a gem, a gem photo or product data', () => {
+    expect(customizationLineImage(product, [{key: 'Engraving', value: 'Ana'}])).toBeNull();
+    expect(
+      customizationLineImage(product, [{key: 'Gem color', value: 'Sapphire'}]),
+    ).toBeNull();
+    expect(customizationLineImage(undefined, [{key: 'Gem color', value: 'Ruby'}])).toBeNull();
+    expect(customizationLineImage({}, [{key: 'Gem color', value: 'Ruby'}])).toBeNull();
+  });
+});
+
+describe('colour photos for variant colours', () => {
+  const ring = {
+    customizable: mf('true'),
+    engravingMaxLength: mf('1'),
+    personalizationColorImages: {
+      references: {
+        nodes: [
+          gemOption('Gold', 'gold-blank'),
+          gemOption('Silver', 'silver-blank'),
+          gemOption('Rose'),
+        ],
+      },
+    },
+  };
+
+  it('reads the colour photos and skips entries without an image', () => {
+    expect(parseProductCustomization(ring)?.colorImages).toEqual([
+      {value: 'gold', label: 'Gold', image: photo('gold-blank')},
+      {value: 'silver', label: 'Silver', image: photo('silver-blank')},
+    ]);
+  });
+
+  it('leaves colour photos out when there are none', () => {
+    expect(
+      parseProductCustomization({...ring, personalizationColorImages: null}),
+    ).not.toHaveProperty('colorImages');
+  });
+
+  it('picks the photo of the selected variant colour, ignoring case', () => {
+    const customization = parseProductCustomization(ring);
+    if (!customization) throw new Error('expected a customization');
+
+    expect(
+      customizationPreviewImage(customization, '', photo('variant'), 'Silver'),
+    ).toEqual(photo('silver-blank'));
+    expect(
+      customizationPreviewImage(customization, '', photo('variant'), 'GOLD'),
+    ).toEqual(photo('gold-blank'));
+  });
+
+  it('falls back to the variant photo for a colour without a photo', () => {
+    const customization = parseProductCustomization(ring);
+    if (!customization) throw new Error('expected a customization');
+
+    expect(
+      customizationPreviewImage(customization, '', photo('variant'), 'Rose'),
+    ).toEqual(photo('variant'));
+    expect(
+      customizationPreviewImage(customization, '', photo('variant'), null),
+    ).toEqual(photo('variant'));
+  });
+
+  it('prefers the chosen gem photo over the colour photo', () => {
+    const customization: ProductCustomization = {
+      gemColors: [{value: 'ruby', label: 'Ruby', image: photo('ruby')}],
+      engravingMaxLength: 1,
+      colorImages: [{value: 'gold', label: 'Gold', image: photo('gold-blank')}],
+      previewImage: photo('blank'),
+    };
+
+    expect(
+      customizationPreviewImage(customization, 'ruby', null, 'Gold'),
+    ).toEqual(photo('ruby'));
+    expect(customizationPreviewImage(customization, '', null, 'Gold')).toEqual(
+      photo('gold-blank'),
+    );
+  });
+});
+
+describe('personalization charge', () => {
+  const reference = {
+    id: 'gid://shopify/ProductVariant/addon',
+    availableForSale: true,
+    price: {amount: '10.0', currencyCode: 'EUR'},
+  };
+
+  it('reads the charge variant and its price', () => {
+    expect(parsePersonalizationAddon(reference)).toEqual({
+      variantId: reference.id,
+      price: {amount: '10.0', currencyCode: 'EUR'},
+      availableForSale: true,
+    });
+  });
+
+  it('marks a charge that cannot be sold', () => {
+    expect(
+      parsePersonalizationAddon({...reference, availableForSale: false})
+        ?.availableForSale,
+    ).toBe(false);
+  });
+
+  it('treats a missing or unpriced reference as free', () => {
+    expect(parsePersonalizationAddon(null)).toBeNull();
+    expect(parsePersonalizationAddon({id: reference.id})).toBeNull();
+  });
+
+  it('adds the charge to the customization only when configured', () => {
+    expect(
+      parseProductCustomization({
+        customizable: mf('true'),
+        engravingMaxLength: mf('10'),
+        personalizationAddon: {reference},
+      })?.addon?.variantId,
+    ).toBe(reference.id);
+    expect(
+      parseProductCustomization({
+        customizable: mf('true'),
+        engravingMaxLength: mf('10'),
+      }),
+    ).not.toHaveProperty('addon');
   });
 });

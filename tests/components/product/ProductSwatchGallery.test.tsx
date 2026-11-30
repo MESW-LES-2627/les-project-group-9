@@ -14,6 +14,7 @@ vi.mock('react-router', () => ({
     navigate(to, options);
     applyNavigation(to);
   },
+  useFetcher: () => ({state: 'idle'}),
   Link: ({
     children,
     ...props
