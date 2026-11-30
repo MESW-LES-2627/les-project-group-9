@@ -1,16 +1,27 @@
+import {forwardRef, type ImgHTMLAttributes} from 'react';
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
-import {describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ProductGallery} from '~/components/product/ProductGallery';
 import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
 
 vi.mock('@shopify/hydrogen', () => ({
-  Image: ({data, alt}: {data: {url: string}; alt: string}) => (
-    <img src={data.url} alt={alt} />
-  ),
+  Image: forwardRef<
+    HTMLImageElement,
+    {data: {url: string}; alt?: string} & Omit<
+      ImgHTMLAttributes<HTMLImageElement>,
+      'src' | 'alt'
+    >
+  >(({data, alt, ...props}, ref) => (
+    <img ref={ref} src={data.url} alt={alt} {...props} />
+  )),
   CartForm: () => null,
 }));
 
 vi.mock('@google/model-viewer', () => ({}));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const images = [
   {id: 'image-1', url: '/image-1.jpg', altText: 'Gold ring'},
@@ -28,6 +39,61 @@ describe('ProductGallery', () => {
       'src',
       '/image-2.jpg',
     );
+  });
+
+  it('prioritizes the main image and signals when it is ready', () => {
+    const onMainImageReady = vi.fn();
+    render(
+      <ProductGallery
+        images={images}
+        variantImage={images[0]}
+        title="Ring"
+        onMainImageReady={onMainImageReady}
+      />,
+    );
+
+    const main = screen.getByRole('img', {name: 'Gold ring'});
+    expect(main).toHaveAttribute('loading', 'eager');
+    expect(main).toHaveAttribute('fetchpriority', 'high');
+
+    fireEvent.load(main);
+
+    expect(onMainImageReady).toHaveBeenCalled();
+  });
+
+  it('signals readiness when the main image fails', () => {
+    const onMainImageReady = vi.fn();
+    render(
+      <ProductGallery
+        images={images}
+        variantImage={images[0]}
+        title="Ring"
+        onMainImageReady={onMainImageReady}
+      />,
+    );
+
+    fireEvent.error(screen.getByRole('img', {name: 'Gold ring'}));
+
+    expect(onMainImageReady).toHaveBeenCalled();
+  });
+
+  it('signals readiness for a cached image before hydration events fire', () => {
+    const complete = vi
+      .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+      .mockReturnValue(true);
+    const onMainImageReady = vi.fn();
+
+    render(
+      <ProductGallery
+        images={images}
+        variantImage={images[0]}
+        title="Ring"
+        onMainImageReady={onMainImageReady}
+      />,
+    );
+
+    expect(onMainImageReady).toHaveBeenCalled();
+    complete.mockRestore();
   });
 
   it('jumps back to the variant image after the shopper browses the gallery', () => {
