@@ -268,6 +268,21 @@ describe('FittingRoomView', () => {
     expect(screen.queryByTestId('camera-dialog')).not.toBeInTheDocument();
   });
 
+  it('opens the look with only the selected pieces that have a model', async () => {
+    const user = userEvent.setup();
+
+    renderView({isMobile: true, selectedIds: [VARIANT_A, VARIANT_B]});
+
+    expect(screen.getByText('1 piece ready to try')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', {name: 'Try on the look'}));
+
+    expect(screen.getByTestId('camera-dialog')).toHaveAttribute(
+      'data-pieces',
+      VARIANT_B,
+    );
+  });
+
   it('opens the camera with every selected piece on a phone', async () => {
     const user = userEvent.setup();
 

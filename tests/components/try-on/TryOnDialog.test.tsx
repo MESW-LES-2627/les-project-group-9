@@ -332,6 +332,26 @@ describe('TryOnDialog', () => {
     expect(mocks.requestCamera).not.toHaveBeenCalled();
   });
 
+  it('keeps the usable pieces when one overlay fails', async () => {
+    mocks.loadTryOnOverlays.mockResolvedValue({
+      ready: [{piece: PIECE, image: OVERLAY}],
+      opaque: 0,
+      failed: 1,
+    });
+
+    renderDialog('camera', {pieces: PIECES, look: true});
+
+    await waitFor(() =>
+      expect(screen.getByTestId('camera-stage')).toHaveAttribute(
+        'data-overlay',
+        'ready',
+      ),
+    );
+    expect(
+      screen.queryByText('Something went wrong. Please try again.'),
+    ).not.toBeInTheDocument();
+  });
+
   it('shows a single failure message when no overlay can load', async () => {
     mocks.loadTryOnOverlays.mockResolvedValue({
       ready: [],
