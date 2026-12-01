@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {waitForProductPage} from './support/product';
 
 /**
  * Depends on store data: CI runs against mock.shop, which has no customization
@@ -17,6 +18,7 @@ async function firstEngravableProduct(page: Page) {
 
   for (const href of hrefs.slice(0, 15)) {
     await page.goto(href);
+    await waitForProductPage(page);
     if (!(await personalizeButton(page).count())) continue;
 
     // Personalize also opens for gem-colour-only products; look for the engraving field.

@@ -1,4 +1,4 @@
-import {Suspense} from 'react';
+import {Suspense, useCallback, useState} from 'react';
 import {Await, Link, redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {translatorFromMatches, useTranslation} from '~/lib/i18n';
@@ -13,6 +13,11 @@ import {
 import {ProductPrice} from '~/components/product/ProductPrice';
 import {ProductForm} from '~/components/product/ProductForm';
 import {ProductGallery} from '~/components/product/ProductGallery';
+import {ProductMediaGate} from '~/components/product/ProductMediaGate';
+import {
+  PRODUCT_PAGE_CONTAINER,
+  PRODUCT_PAGE_GRID,
+} from '~/components/product/product-page-layout';
 import {ProductItem} from '~/components/product/ProductItem';
 import {AllergenBadge} from '~/components/product/AllergenBadge';
 import {FavoriteButton} from '~/components/product/FavoriteButton';
@@ -102,6 +107,13 @@ export default function Product() {
   const {product, customization, recommendations, reviews, isMobile} =
     useLoaderData<typeof loader>();
   const t = useTranslation();
+  const [readyProductId, setReadyProductId] = useState<string | null>(null);
+  const markMainImageReady = useCallback(
+    () => setReadyProductId(product.id),
+    [product.id],
+  );
+  const mediaReady =
+    product.images.nodes.length === 0 || readyProductId === product.id;
 
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
@@ -148,7 +160,11 @@ export default function Product() {
   const hasDescription = hasHtmlContent(product.descriptionHtml);
 
   return (
-    <div className="mx-auto max-w-[1280px] px-[4vw] pb-20 pt-6">
+    <ProductMediaGate
+      ready={mediaReady}
+      onTimeout={markMainImageReady}
+      className={`${PRODUCT_PAGE_CONTAINER} pb-20 pt-6`}
+    >
       <nav
         aria-label={t('product.breadcrumb')}
         className="mb-6 flex flex-wrap gap-2 text-[11px] uppercase tracking-widest text-primary"
@@ -173,7 +189,7 @@ export default function Product() {
         </span>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
+      <div className={PRODUCT_PAGE_GRID}>
         {/* Keyed by product so media state (manual pick, model failure)
             resets when navigating between products. */}
         <ProductGallery
@@ -182,6 +198,7 @@ export default function Product() {
           variantImage={selectedVariant?.image}
           title={product.title}
           model={model}
+          onMainImageReady={markMainImageReady}
         />
 
         <div
@@ -353,7 +370,7 @@ export default function Product() {
           ],
         }}
       />
-    </div>
+    </ProductMediaGate>
   );
 }
 

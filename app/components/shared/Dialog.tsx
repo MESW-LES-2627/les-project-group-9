@@ -1,6 +1,7 @@
 import {createPortal} from 'react-dom';
 import {useEffect, useId, useRef, type ReactNode} from 'react';
 import {useTranslation} from '~/lib/i18n';
+import {useScrollLock} from '~/lib/use-scroll-lock';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -38,6 +39,8 @@ export function Dialog({
 
   onCloseRef.current = onClose;
 
+  useScrollLock(open);
+
   useEffect(() => {
     if (!open) return;
 
@@ -46,9 +49,7 @@ export function Dialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    const previousOverflow = document.documentElement.style.overflow;
 
-    document.documentElement.style.overflow = 'hidden';
     dialog?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
@@ -87,7 +88,6 @@ export function Dialog({
 
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.documentElement.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
       previouslyFocused?.focus();
     };

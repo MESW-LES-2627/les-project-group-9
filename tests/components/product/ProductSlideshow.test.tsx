@@ -56,7 +56,7 @@ const products = [
 ];
 
 function segmentFill(button: HTMLElement): HTMLElement {
-  const fill = button.querySelector('span > span');
+  const fill = button.querySelector('[data-progress-fill]');
   if (!(fill instanceof HTMLElement)) {
     throw new Error('Progress segment fill not found');
   }
@@ -146,6 +146,39 @@ describe('ProductSlideshow', () => {
     expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
   });
 
+  it('preserves progress while focus pauses the autoplay', async () => {
+    vi.useFakeTimers();
+    render(<ProductSlideshow products={products} />);
+
+    const fill = () =>
+      segmentFill(
+        screen.getByRole('button', {name: 'Show slide 1: Piece A'}),
+      );
+
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(parseFloat(fill().style.width)).toBeCloseTo(50, 3);
+
+    const next = screen.getByRole('button', {name: 'Next slide'});
+    await act(async () => {
+      next.focus();
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(parseFloat(fill().style.width)).toBeCloseTo(50, 3);
+
+    await act(async () => {
+      next.blur();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
+  });
+
   it('does not autoplay when reduced motion is requested', async () => {
     vi.useFakeTimers();
     vi.stubGlobal(
@@ -186,19 +219,28 @@ describe('ProductSlideshow', () => {
   });
 
   it('keeps the last slide progress inside its segment', async () => {
-    const user = userEvent.setup();
+    vi.useFakeTimers();
     render(<ProductSlideshow products={products} />);
 
-    await user.click(
+    fireEvent.click(
       screen.getByRole('button', {name: 'Show slide 4: Piece D'}),
     );
 
-    const last = screen.getByRole('button', {
-      name: 'Show slide 4: Piece D',
+    const last = () =>
+      segmentFill(
+        screen.getByRole('button', {name: 'Show slide 4: Piece D'}),
+      );
+
+    expect(last().style.width).toBe('0%');
+    expect(last().parentElement).toHaveClass('overflow-hidden');
+
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
     });
 
-    expect(segmentFill(last).style.width).toBe('0%');
-    expect(segmentFill(last).parentElement).toHaveClass('overflow-hidden');
+    const width = parseFloat(last().style.width);
+    expect(width).toBeGreaterThan(0);
+    expect(width).toBeLessThanOrEqual(100);
   });
 
   it('renders nothing without products', () => {

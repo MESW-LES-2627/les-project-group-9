@@ -23,8 +23,8 @@ export function ProductSlideshow({products, className = ''}: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
+  const activeFillRef = useRef<HTMLSpanElement>(null);
 
   const count = products.length;
 
@@ -39,10 +39,21 @@ export function ProductSlideshow({products, className = ''}: Props) {
     return () => query.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
+  const resetProgress = () => {
     progressRef.current = 0;
-    setProgress(0);
+    if (activeFillRef.current) {
+      activeFillRef.current.style.width = '0%';
+    }
+  };
+
+  useEffect(() => {
+    resetProgress();
   }, [activeIndex]);
+
+  useEffect(() => {
+    if (!reducedMotion) return;
+    resetProgress();
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (focused || reducedMotion || count < 1) return;
@@ -53,14 +64,15 @@ export function ProductSlideshow({products, className = ''}: Props) {
 
       const next = progressRef.current + step;
       if (next >= 1) {
-        progressRef.current = 0;
-        setProgress(0);
+        resetProgress();
         setActiveIndex((current) => (current + 1) % count);
         return;
       }
 
       progressRef.current = next;
-      setProgress(next);
+      if (activeFillRef.current) {
+        activeFillRef.current.style.width = `${next * 100}%`;
+      }
     }, PROGRESS_TICK_MS);
 
     return () => window.clearInterval(interval);
@@ -76,14 +88,12 @@ export function ProductSlideshow({products, className = ''}: Props) {
   const image = active.featuredImage ?? active.images?.nodes[0] ?? null;
 
   const move = (direction: number) => {
-    progressRef.current = 0;
-    setProgress(0);
+    resetProgress();
     setActiveIndex((current) => (current + direction + count) % count);
   };
 
   const goTo = (index: number) => {
-    progressRef.current = 0;
-    setProgress(0);
+    resetProgress();
     setActiveIndex(index);
   };
 
@@ -112,6 +122,7 @@ export function ProductSlideshow({products, className = ''}: Props) {
             data={image}
             alt={image.altText || active.title}
             loading="eager"
+            fetchPriority="high"
             sizes="(min-width: 800px) 57vw, 100vw"
             className="animate-hero-reveal absolute inset-0 h-full w-full object-cover object-[center_30%] transition-transform duration-[1400ms] group-hover:scale-[1.025]"
           />
@@ -182,12 +193,7 @@ export function ProductSlideshow({products, className = ''}: Props) {
             className="flex h-[24px] items-center gap-[7px] bg-ink/[0.28] px-[8px] backdrop-blur-[6px]"
           >
             {products.map((product, index) => {
-              const filled =
-                index < activeIndex
-                  ? 1
-                  : index === activeIndex
-                    ? progress
-                    : 0;
+              const isActive = index === activeIndex;
 
               return (
                 <button
@@ -205,9 +211,15 @@ export function ProductSlideshow({products, className = ''}: Props) {
                 >
                   <span className="relative block h-0.5 w-[20px] overflow-hidden bg-white/30">
                     <span
+                      ref={isActive ? activeFillRef : undefined}
                       aria-hidden="true"
+                      data-progress-fill=""
                       className="absolute inset-y-0 left-0 block bg-white transition-[width] duration-75 ease-linear"
-                      style={{width: `${filled * 100}%`}}
+                      style={
+                        isActive
+                          ? undefined
+                          : {width: index < activeIndex ? '100%' : '0%'}
+                      }
                     />
                   </span>
                 </button>
