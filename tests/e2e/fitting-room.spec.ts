@@ -124,6 +124,46 @@ test('the fitting room opens the selected pieces as one look', async ({
   await expect(dialog).toBeHidden();
 });
 
+test('a look leaves out the room pieces without a model', async ({page}) => {
+  const withModel = await openProduct(page, {tryOn: true});
+  const withoutModel = await openProduct(page, {tryOn: false});
+
+  test.skip(
+    !withModel || !withoutModel,
+    'The active store needs both a try-on piece and a plain piece',
+  );
+  test.skip(
+    !(await canLoadFittingRoom(page, withModel!.variantId)) ||
+      !(await canLoadFittingRoom(page, withoutModel!.variantId)),
+    'The active store cannot resolve fitting-room variants by id (mock.shop demo catalog)',
+  );
+
+  await mockProfile(page, [withModel!.variantId, withoutModel!.variantId]);
+  await gotoFittingRoom(page);
+
+  await expect(
+    page.getByRole('checkbox', {
+      name: new RegExp(`^Select ${escapeRegExp(withoutModel!.title)}`),
+    }),
+  ).toBeDisabled({timeout: 15_000});
+  await expect(page.getByText('No 3D')).toBeVisible();
+
+  await page
+    .getByRole('checkbox', {
+      name: new RegExp(`^Select ${escapeRegExp(withModel!.title)}`),
+    })
+    .check();
+
+  await page.getByRole('button', {name: 'Try on the look'}).click();
+
+  const dialog = page.getByRole('dialog', {name: 'Try it on your phone'});
+  const href = await dialog
+    .getByRole('link', {name: 'Open the try-on link'})
+    .getAttribute('href');
+
+  expect(new URL(href!).searchParams.get('ids')).toBe(withModel!.variantId);
+});
+
 test.describe('phone', () => {
   test.use({
     userAgent: IPHONE,
