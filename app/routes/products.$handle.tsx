@@ -45,6 +45,7 @@ import {
 } from '~/lib/customization';
 import {resolveTryOn} from '~/lib/try-on/catalog';
 import {isMobileRequest} from '~/lib/try-on/device';
+import {withoutPersonalizationAddon} from '~/lib/personalization-addon';
 
 export const meta: Route.MetaFunction = ({data, matches}) => [
   {
@@ -64,7 +65,9 @@ export async function loader(args: Route.LoaderArgs) {
     .query(RECOMMENDATIONS_QUERY, {
       variables: {productId: product.id},
     })
-    .then((result) => result.productRecommendations ?? [])
+    .then((result) =>
+      withoutPersonalizationAddon(result.productRecommendations ?? []),
+    )
     .catch(() => []);
 
   // Not awaited: the page renders while public reviews load (US-060).

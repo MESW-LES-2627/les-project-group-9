@@ -80,4 +80,38 @@ describe('ProductCustomization', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(2);
     expect(screen.queryByLabelText('Engraving')).not.toBeInTheDocument();
   });
+
+  it('shows a gem with a swatch as its picture, keeping the name accessible', async () => {
+    const {container} = render(
+      <Harness
+        customization={{
+          gemColors: [
+            {
+              value: 'emerald',
+              label: 'Emerald',
+              swatch: {url: 'https://cdn.example.com/emerald.png'},
+            },
+            {value: 'ruby', label: 'Ruby'},
+          ],
+          engravingMaxLength: null,
+        }}
+      />,
+    );
+
+    const emerald = screen.getByRole('radio', {name: 'Emerald'});
+    expect(emerald).toBeChecked();
+    expect(emerald.closest('label')?.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/emerald.png',
+    );
+    // The gem without a swatch falls back to its visible name.
+    const ruby = screen.getByRole('radio', {name: 'Ruby'});
+    expect(ruby.closest('label')?.querySelector('img')).toBeNull();
+    expect(container.querySelector('legend')).toHaveTextContent('Emerald');
+
+    await userEvent.click(ruby);
+
+    expect(ruby).toBeChecked();
+    expect(container.querySelector('legend')).toHaveTextContent('Ruby');
+  });
 });

@@ -8,6 +8,7 @@ import {type RegularSearchReturn, type PredictiveSearchReturn, getEmptyPredictiv
 import type {RegularSearchQuery, PredictiveSearchQuery,} from 'storefrontapi.generated';
 import {JEWELIETTE_PRODUCT_CARD_FRAGMENT,} from '~/lib/jeweliette-catalog';
 import {CatalogFilters} from '~/components/collections/CatalogFilters';
+import {withoutPersonalizationAddon} from '~/lib/personalization-addon';
 
 export const meta: Route.MetaFunction = ({matches}) => {
   return [{title: `${translatorFromMatches(matches)('nav.search')} | Jeweliette`}];
@@ -304,6 +305,7 @@ export const SEARCH_QUERY = `#graphql
           label
           count
           input
+          swatch { color image { previewImage { url } } }
         }
       }
 
@@ -345,7 +347,7 @@ async function regularSearch({request, context}: Pick<
 
   const {
     errors,
-    ...items
+    ...searchItems
   }: RegularSearchQuery & {
     errors?: Array<{message: string}>;
   } = await storefront.query(SEARCH_QUERY, {
@@ -357,6 +359,15 @@ async function regularSearch({request, context}: Pick<
       country: storefront.i18n.country,
     },
   });
+
+  // Search queries cannot filter by tag, so the charge product is dropped here.
+  const items = {
+    ...searchItems,
+    products: {
+      ...searchItems.products,
+      nodes: withoutPersonalizationAddon(searchItems.products.nodes),
+    },
+  };
 
   const total =
     items.products.nodes.length +
@@ -433,6 +444,7 @@ const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
     id
     title
     handle
+    tags
     trackingParameters
     selectedOrFirstAvailableVariant(
       selectedOptions: []
@@ -523,7 +535,7 @@ async function predictiveSearch({
 
   // Predictively search articles, collections, pages, products, and queries (suggestions)
   const {
-    predictiveSearch: items,
+    predictiveSearch,
     errors,
   }: PredictiveSearchQuery & {errors?: Array<{message: string}>} =
     await storefront.query(PREDICTIVE_SEARCH_QUERY, {
@@ -541,9 +553,14 @@ async function predictiveSearch({
     );
   }
 
-  if (!items) {
+  if (!predictiveSearch) {
     throw new Error('No predictive search data returned from Shopify API');
   }
+
+  const items = {
+    ...predictiveSearch,
+    products: withoutPersonalizationAddon(predictiveSearch.products),
+  };
 
   const total = Object.values(items).reduce(
     (acc: number, item: Array<unknown>) => acc + item.length,

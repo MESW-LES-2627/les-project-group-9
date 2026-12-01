@@ -119,3 +119,34 @@ export function toAddonSyncLines(
       : null,
   }));
 }
+
+/**
+ * Tag on the personalization charge product in Shopify. That product must stay
+ * published (the cart adds its variant), so storefront product lists hide it by
+ * this tag instead. A convention, documented in docs/architecture.md.
+ */
+export const PERSONALIZATION_ADDON_TAG = 'personalization-addon';
+
+/** `products(query:)` filter that leaves out the personalization charge product. */
+export const HIDE_PERSONALIZATION_ADDON_QUERY = `tag_not:${PERSONALIZATION_ADDON_TAG}`;
+
+/** True when the product is the personalization charge, not a piece to sell. */
+export function isPersonalizationAddonProduct(product: {
+  tags?: readonly string[] | null;
+}): boolean {
+  return (
+    product.tags?.some(
+      (tag) => tag.trim().toLowerCase() === PERSONALIZATION_ADDON_TAG,
+    ) ?? false
+  );
+}
+
+/**
+ * Drops the personalization charge product from results whose query cannot
+ * filter by tag (search, predictive search, recommendations).
+ */
+export function withoutPersonalizationAddon<
+  T extends {tags?: readonly string[] | null},
+>(products: readonly T[]): T[] {
+  return products.filter((product) => !isPersonalizationAddonProduct(product));
+}

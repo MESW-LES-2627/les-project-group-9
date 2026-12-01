@@ -6,6 +6,7 @@ import {PaginatedResourceSection} from '~/components/shared/PaginatedResourceSec
 import {ProductItem} from '~/components/product/ProductItem';
 import {JEWELIETTE_PRODUCT_CARD_FRAGMENT} from '~/lib/jeweliette-catalog';
 import type {JewelietteProductCardFragment} from 'storefrontapi.generated';
+import {HIDE_PERSONALIZATION_ADDON_QUERY} from '~/lib/personalization-addon';
 
 export const meta: Route.MetaFunction = ({matches}) => [
   {title: `${translatorFromMatches(matches)('common.allPieces')} | Jeweliette`},
@@ -33,7 +34,10 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
 
   const [{products}] = await Promise.all([
     storefront.query(CATALOG_QUERY, {
-      variables: {...paginationVariables},
+      variables: {
+        ...paginationVariables,
+        productQuery: HIDE_PERSONALIZATION_ADDON_QUERY,
+      },
     }),
     // Add other queries here, so that they are loaded in parallel
   ]);
@@ -96,8 +100,10 @@ const CATALOG_QUERY = `#graphql
     $last: Int
     $startCursor: String
     $endCursor: String
+    $productQuery: String
   ) @inContext(country: $country, language: $language) {
     products(
+      query: $productQuery
       first: $first
       last: $last
       before: $startCursor

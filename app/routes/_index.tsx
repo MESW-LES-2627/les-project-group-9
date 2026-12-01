@@ -8,6 +8,7 @@ import {RecommendedProducts} from '~/components/product/RecommendedProducts';
 import {
   JEWELIETTE_PRODUCT_CARD_FRAGMENT,
 } from '~/lib/jeweliette-catalog';
+import {HIDE_PERSONALIZATION_ADDON_QUERY} from '~/lib/personalization-addon';
 
 export const meta: Route.MetaFunction = ({matches}) => {
   const t = translatorFromMatches(matches);
@@ -18,7 +19,9 @@ export const meta: Route.MetaFunction = ({matches}) => {
 };
 
 export async function loader({context}: Route.LoaderArgs) {
-  const result = await context.storefront.query(HOME_QUERY);
+  const result = await context.storefront.query(HOME_QUERY, {
+    variables: {productQuery: HIDE_PERSONALIZATION_ADDON_QUERY},
+  });
 
   function findCollection(name: string) {
     const resource = result.contentMenu?.items.find(
@@ -378,6 +381,7 @@ const HOME_QUERY = `#graphql
   query JewelietteHome(
     $country: CountryCode
     $language: LanguageCode
+    $productQuery: String
   ) @inContext(country: $country, language: $language) {
     contentMenu: menu(handle: "home-content") {
       items {
@@ -399,7 +403,11 @@ const HOME_QUERY = `#graphql
       }
     }
 
-    topSellingProducts: products(first: 4, sortKey: BEST_SELLING) {
+    topSellingProducts: products(
+      first: 4
+      sortKey: BEST_SELLING
+      query: $productQuery
+    ) {
       nodes {
         ...JewelietteProductCard
       }

@@ -356,6 +356,7 @@ const COLLECTION_QUERY = `#graphql
             label
             count
             input
+            swatch { color image { previewImage { url } } }
           }
         }
 

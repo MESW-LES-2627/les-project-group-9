@@ -161,6 +161,23 @@ describe('search loader', () => {
     expect(query.mock.calls[0][1].variables).toEqual({limit: 5, limitScope: 'EACH', term: 'ring'});
   });
 
+  it('leaves the personalization charge product out of search results', async () => {
+    const charge = {id: 'charge', tags: ['personalization-addon']};
+    const ring = {id: 'ring', tags: []};
+
+    const base = searchResult();
+    const regular = await callLoader('http://localhost/search?q=ring', {
+      ...base,
+      products: {...base.products, nodes: [ring, charge]},
+    }).result;
+    expect(regular).toMatchObject({result: {total: 1, items: {products: {nodes: [ring]}}}});
+
+    const predictive = await callLoader('http://localhost/search?predictive=true&q=ring', {
+      predictiveSearch: {articles: [], collections: [], pages: [], queries: [], products: [ring, charge]},
+    }).result;
+    expect(predictive).toMatchObject({result: {total: 1, items: {products: [ring]}}});
+  });
+
   it('fails on predictive API errors or missing data', async () => {
     await expect(
       callLoader('http://localhost/search?predictive=true&q=ring', {errors: [{message: 'down'}]}).result,

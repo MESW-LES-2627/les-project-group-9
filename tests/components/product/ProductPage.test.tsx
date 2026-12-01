@@ -157,6 +157,22 @@ describe('product loader', () => {
     expect(mocks.loadProductReviews).toHaveBeenCalledWith(expect.objectContaining({productId: item.id}));
   });
 
+  it('leaves the personalization charge product out of the recommendations', async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({product: product()})
+      .mockResolvedValueOnce({
+        productRecommendations: [
+          {id: 'r', tags: []},
+          {id: 'charge', tags: ['personalization-addon']},
+        ],
+      });
+
+    const result = await loader(args('http://localhost/products/halo-hoops', query));
+
+    await expect(result.recommendations).resolves.toEqual([{id: 'r', tags: []}]);
+  });
+
   it('resolves recommendations to an empty list when missing or failing', async () => {
     const missing = vi.fn().mockResolvedValueOnce({product: product()}).mockResolvedValueOnce({});
     await expect((await loader(args('http://localhost/products/halo-hoops', missing))).recommendations).resolves.toEqual([]);

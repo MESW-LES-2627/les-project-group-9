@@ -164,9 +164,11 @@ chosen gem and shows the engraving on the plate as it is typed.
 | `engraving_area` | JSON | Where the engraving is drawn on the dialog photos, as fractions of the image: `{"x":0.61,"y":0.65,"width":0.36,"height":0.08,"rotate":-8}`. `x`/`y` are the plate centre, `width`/`height` its size, `rotate` its angle in degrees (negative tilts up to the right, at most ±90). Empty or malformed means no text overlay. |
 | `personalization_add_on` | **Product variant** reference (one) | The **personalization charge** (US-028): the variant of a service product (e.g. "Personalização", €10) added once per personalized piece. Empty means personalization is free. Every personalizable product points to the same variant. |
 
-The **`Gem option`** metaobject (type `gem_option`, Storefronts access on) has two fields:
-`name` (single line text, required; shown on the button and stored on the order as
-`Gem color`) and `image` (file, images only: the piece with that gem and a blank plate).
+The **`Gem option`** metaobject (type `gem_option`, Storefronts access on) has three fields:
+`name` (single line text, required; the button's accessible name and the order's
+`Gem color`), `image` (file, images only: the piece with that gem and a blank plate) and
+`swatch` (file, images only, optional: a square picture of the gem, shown as the round
+choice button; a gem without one shows its name instead).
 Each product has its own entries, because the photo shows that product. All photos of a
 product should share the same framing, so one `engraving_area` fits them all.
 
@@ -209,9 +211,12 @@ product should share the same framing, so one `engraving_area` fits them all.
   for screen readers and photos without an area. When the product has a colour variant
   option with two or more values (`personalizationColorOption()`), the dialog first shows
   it with `ProductOptionPicker` (`app/components/product/ProductOptionPicker.tsx`, the same
-  swatches the page renders for every option): picking a value navigates to that variant in
+  swatches the page renders for every option; colour options, and any option value with a
+  Shopify swatch such as a gem option, are round swatches, the rest text buttons): picking a value navigates to that variant in
   place (`?Color=Silver&…`, other options kept), so the dialog stays open and its photo,
-  price and cart line follow. It then holds the gem colour fieldset (`ProductCustomization.tsx`, first colour preselected)
+  price and cart line follow. It then holds the gem colour fieldset (`ProductCustomization.tsx`, first colour preselected;
+  gems with a `swatch` are 44px round pictures with the name visually hidden and shown next
+  to the legend once picked)
   above the engraving row, then an `Add personalized piece · {price}` button (the selected
   variant's price until US-028 adds surcharges). The button needs a choice to add (a gem
   colour or a non-empty engraving, i.e. `customizationAttributes()` is not empty) and is
@@ -305,6 +310,14 @@ product should share the same framing, so one `engraving_area` fits them all.
   channel and kept out of collections; create the product metafield definition
   `custom.personalization_add_on` (Product variant, one, Storefronts access) and set it on
   each personalizable product to that product's variant.
+- **Hidden from product lists:** the charge product must stay published (the cart adds its
+  variant), so give it the tag **`personalization-addon`** in Shopify
+  (`PERSONALIZATION_ADDON_TAG`, `app/lib/personalization-addon.ts`). `products(query:)`
+  lists (home best-sellers, `/collections/all`, recommendation candidates) pass
+  `tag_not:personalization-addon`; search, predictive search and product recommendations
+  cannot filter by tag, so their loaders drop it with `withoutPersonalizationAddon()`
+  (`tags` is in `JewelietteProductCard` and `PredictiveProduct`). Its product URL still
+  opens; nothing links to it.
 - **Not done yet:** metal/stone/artwork groups and the 3D preview (US-027).
 
 ## Session and cart
@@ -1079,7 +1092,8 @@ See [testing.md](testing.md). In short:
 | Add a JSON endpoint | `app/routes/api.<name>.tsx` with `loader`/`action` returning `data(...)`. Put the logic in `app/lib/`. Add a unit test in `tests/unit/`. |
 | Add a product attribute to cards | Add the field to `JEWELIETTE_PRODUCT_CARD_FRAGMENT` and `CatalogProduct` (`app/lib/jeweliette-catalog.ts`), then run codegen. Product page-only fields go in `PRODUCT_FRAGMENT` in `products.$handle.tsx`. |
 | Add a product trait for recommendations | `JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT`, `recommendation/types.ts`, `traits.ts`, `weights.ts`, `signals.ts`, plus tests. |
-| Add a catalog filter | Shopify admin (Search & Discovery filters). If it needs a new filter key, extend `allowedKeys` in `readCatalogFilters()` (`app/lib/search.ts`). UI changes go in `CatalogFilters.tsx`. |
+| Add a catalog filter | Shopify admin (Search & Discovery filters). If it needs a new filter key, extend `allowedKeys` in `readCatalogFilters()` (`app/lib/search.ts`). UI changes go in `CatalogFilters.tsx`. Values backed by metaobjects with a colour or image (e.g. the Color category metafield) show Shopify's `swatch` beside the label. |
+| Gem / colour swatch pictures | Shopify only: the `swatch` field of each `Gem option` entry (Personalize dialog) and the image of the option value's `shopify--color-pattern` entry (variant swatches and filters). |
 | Add a sort option | `SORT_OPTIONS` in `app/routes/collections.$handle.tsx`. |
 | Change the home hero slideshow | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)`; UI and autoplay are in `components/product/ProductSlideshow.tsx`. |
 | Change the product image reveal gate | Readiness starts at the main image in `components/product/ProductGallery.tsx`; the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
