@@ -111,6 +111,37 @@ test('a product with a 3D model opens on the photos and the 3D entry shows the v
   }
 });
 
+test('a model that fails to load falls back to the gallery', async ({page}) => {
+  const href = await findProduct(page, true);
+
+  test.skip(!href, 'The active catalog has no product with a 3D model');
+  if (!href) return;
+
+  // Hold the model request until the viewer is on the page, so its error
+  // listener is attached before the failure is dispatched.
+  let releaseModel: () => void = () => {};
+  const modelRequested = new Promise<void>((resolve) => {
+    releaseModel = resolve;
+  });
+  await page.route(/\.(glb|gltf)(\?|$)/, async (route) => {
+    await modelRequested;
+    await route.abort();
+  });
+
+  await page.goto(href);
+  await page.getByRole('button', {name: SHOW_3D}).click();
+  await expect(page.locator('model-viewer')).toBeAttached({timeout: 20_000});
+  releaseModel();
+
+  // US-013: the gallery comes back and no error is visible to the shopper.
+  await expect(page.locator('model-viewer')).toHaveCount(0);
+  await expect(page.getByRole('button', {name: SHOW_3D})).toHaveCount(0);
+  await expect(
+    page.getByRole('main').getByRole('img').first(),
+  ).toBeVisible();
+  await expect(page.getByRole('main').getByText(/error/i)).toHaveCount(0);
+});
+
 test('a product without a model keeps the image gallery', async ({page}) => {
   const href = await findProduct(page, false);
 

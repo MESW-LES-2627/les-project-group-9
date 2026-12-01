@@ -173,6 +173,14 @@ describe('ProductGallery', () => {
     expect(
       screen.queryByRole('button', {name: 'Show the 3D view'}),
     ).not.toBeInTheDocument();
+    // The image gallery is the fallback, with no 3D/AR control in the media area.
+    expect(screen.getByRole('img', {name: 'Gold ring'})).toHaveAttribute(
+      'src',
+      '/image-1.jpg',
+    );
+    expect(
+      screen.queryByRole('button', {name: /view in your space|try on/i}),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -292,6 +300,10 @@ describe('ProductGallery with a 3D model', () => {
       screen.queryByRole('button', {name: 'Show the 3D view'}),
     ).not.toBeInTheDocument();
     expect(container.querySelector('model-viewer')).toBeNull();
+    expect(screen.queryByText(/error/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: /view in your space|try on/i}),
+    ).not.toBeInTheDocument();
   });
 
   it('marks only the picked entry as current', async () => {

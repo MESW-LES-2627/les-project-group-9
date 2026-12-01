@@ -41,7 +41,11 @@ export function Product3dViewer({model, title, onError}: Props) {
       .then(() => {
         if (!cancelled) setScriptReady(true);
       })
-      .catch(() => onError?.());
+      .catch(() => {
+        // A failure after leaving the 3D view must not hide the entry the
+        // shopper never saw fail.
+        if (!cancelled) onError?.();
+      });
     return () => {
       cancelled = true;
     };
