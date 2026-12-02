@@ -18,6 +18,7 @@ export const TAXONOMY_CATEGORY = {
   earrings: 'gid://shopify/TaxonomyCategory/aa-6-6',
   necklaces: 'gid://shopify/TaxonomyCategory/aa-6-8',
   rings: 'gid://shopify/TaxonomyCategory/aa-6-9',
+  watches: 'gid://shopify/TaxonomyCategory/aa-6-11',
 } as const;
 
 export type TaxonomyCategory = keyof typeof TAXONOMY_CATEGORY;
@@ -27,6 +28,7 @@ const ENGLISH_NAMES: Record<TaxonomyCategory, readonly string[]> = {
   earrings: ['earring', 'earrings'],
   necklaces: ['necklace', 'necklaces'],
   rings: ['rings'],
+  watches: ['watch', 'watches'],
 };
 
 /** True when the product belongs to the given taxonomy category. */

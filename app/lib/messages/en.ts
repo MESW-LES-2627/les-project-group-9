@@ -209,6 +209,18 @@ export const en = {
   'product.shippingText':
     'Shipping options and taxes are calculated at checkout.',
   'product.materials': 'Materials',
+  'product.care.title': 'Care instructions',
+  'product.care.appliesTo': 'Written for the complete piece: {materials}.',
+  'product.care.section.usagePrecautions': 'Usage precautions',
+  'product.care.section.cleaning': 'Cleaning',
+  'product.care.section.drying': 'Drying',
+  'product.care.section.storage': 'Storage',
+  'product.care.section.longTermMaintenance': 'Long-term maintenance',
+  'product.care.waterGuidance': 'Water exposure and watch care',
+  'product.care.fallbackIntro':
+    'General care guidance. For advice specific to this piece, please contact us.',
+  'product.care.contact':
+    'Approved care instructions for this piece are not available yet. Please contact us for advice before cleaning it or exposing it to water.',
   'product.related': 'You may also like',
   'product.detail.type': 'Type',
   'product.detail.metal': 'Metal',

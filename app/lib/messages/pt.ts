@@ -199,6 +199,18 @@ export const pt: Messages = {
   'product.shippingText':
     'As opções de envio e os impostos são calculados na finalização da compra.',
   'product.materials': 'Materiais',
+  'product.care.title': 'Instruções de cuidado',
+  'product.care.appliesTo': 'Escritas para a peça completa: {materials}.',
+  'product.care.section.usagePrecautions': 'Precauções de utilização',
+  'product.care.section.cleaning': 'Limpeza',
+  'product.care.section.drying': 'Secagem',
+  'product.care.section.storage': 'Arrumação',
+  'product.care.section.longTermMaintenance': 'Manutenção a longo prazo',
+  'product.care.waterGuidance': 'Exposição à água e cuidados com o relógio',
+  'product.care.fallbackIntro':
+    'Cuidados gerais. Para conselhos específicos para esta peça, contacte-nos.',
+  'product.care.contact':
+    'Ainda não existem instruções de cuidado aprovadas para esta peça. Contacte-nos para obter conselhos antes de a limpar ou de a expor à água.',
   'product.related': 'Também pode gostar',
   'product.detail.type': 'Tipo',
   'product.detail.metal': 'Metal',

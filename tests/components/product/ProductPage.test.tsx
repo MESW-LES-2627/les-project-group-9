@@ -181,6 +181,26 @@ describe('product loader', () => {
     await expect((await loader(args('http://localhost/products/halo-hoops', failing))).recommendations).resolves.toEqual([]);
   });
 
+  it('returns only approved care content, looking up the fallback after the deferred queries (US-077)', async () => {
+    const draft = {
+      type: 'jeweliette_care_profile',
+      handle: 'draft-profile',
+      cleaning: {value: 'Unapproved cleaning advice.'},
+      approved: {value: 'false'},
+    };
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({product: product({careProfile: {reference: draft}})})
+      .mockResolvedValueOnce({productRecommendations: []})
+      .mockResolvedValueOnce({metaobjects: {nodes: [draft]}});
+
+    const result = await loader(args('http://localhost/products/halo-hoops', query));
+
+    expect(result.care).toEqual({status: 'contact'});
+    expect(JSON.stringify(result.care)).not.toContain('Unapproved');
+    expect(query.mock.calls[2][1].variables).toEqual({type: 'jeweliette_care_profile', first: 25});
+  });
+
   it('fails without a handle and answers 404 for an unknown product', async () => {
     const query = vi.fn().mockResolvedValue({product: null});
     await expect(loader(args('http://localhost/products/', query, null))).rejects.toThrow(
@@ -221,6 +241,7 @@ describe('product page', () => {
       recommendations: [],
       reviews: 'no reviews',
       isMobile: false,
+      care: {status: 'contact'},
       ...extra,
     };
     render(<Product />);
@@ -290,5 +311,27 @@ describe('product page', () => {
     expect(screen.queryByText(t('product.materials'))).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', {name: t('product.related')})).not.toBeInTheDocument();
     expect(mocks.productForm).toHaveBeenCalledWith(expect.objectContaining({isRing: true}));
+    // The care section is always there: without approved content it asks to contact the store.
+    expect(screen.getByText(t('product.care.title'))).toBeInTheDocument();
+    expect(screen.getByText(t('product.care.contact'))).toBeInTheDocument();
+  });
+
+  it('shows the approved care profile from the loader after the other sections (US-077)', () => {
+    renderProduct(product(), {
+      care: {
+        status: 'profile',
+        profile: {
+          handle: 'plated-steel',
+          materials: ['Stainless steel'],
+          sections: [{key: 'cleaning', paragraphs: ['Wipe with a soft, dry cloth.']}],
+          waterGuidance: null,
+        },
+      },
+    });
+
+    const care = screen.getByText(t('product.care.title')).closest('details') as HTMLElement;
+    expect(within(care).getByText('Wipe with a soft, dry cloth.')).toBeInTheDocument();
+    const materials = screen.getByText(t('product.materials')).closest('details') as HTMLElement;
+    expect(materials.compareDocumentPosition(care) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

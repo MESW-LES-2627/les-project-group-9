@@ -1,0 +1,25 @@
+{
+  "handle": "plated-stainless-steel",
+  "title": "Gold- or silver-plated stainless steel (no stones)",
+  "materials": ["Stainless steel", "Gold-plated or silver-plated finish"],
+  "usage_precautions": "Put the piece on after perfume, lotions, cosmetics and hairspray have dried; these products can dull the plated finish over time.\nRemove it before swimming (chlorine or sea water), bathing, showering, exercising, sleeping, cleaning or handling household chemicals.",
+  "cleaning": "Wipe the piece gently with a soft, dry, lint-free cloth after wearing it.\nIf needed, use a soft cloth lightly dampened with lukewarm water, then dry the piece straight away. Do not soak it.\nDo not use chemical cleaners, jewelry dips, polishing cloths, abrasives or ultrasonic cleaners, which can remove the plating.",
+  "drying": "Pat the piece dry with a soft cloth straight after any contact with water, and let it air dry completely before storing it.\nDo not use a hair dryer or any other heat source.",
+  "storage": "Store the piece on its own in a dry pouch or box, away from humidity, heat and direct sunlight, so that it does not rub against other pieces and scratch the plating.",
+  "long_term_maintenance": "Plating wears gradually with use and friction; following these steps helps it last longer.\nCheck clasps and fastenings from time to time. If the finish changes or a fastening is damaged, stop wearing the piece and contact us.",
+  "watch_water_guidance": null,
+  "general_fallback": false,
+  "review_notes": {
+    "source_data": [
+      "marea-earrings: shopify.jewelry-material = gold-plated, stainless-steel; color Gold; no gemstone metafield; no description.",
+      "turtle-hoop-charm: shopify.jewelry-material = stainless-steel, gold-plated; color Gold; no gemstone metafield; the description names no other material.",
+      "customizable-round-signet-ring: shopify.jewelry-material = gold-plated, silver-plated, stainless-steel; colors Gold/Silver; no gemstone metafield; engraving only.",
+      "Authored with AI assistance; not manufacturer-verified."
+    ],
+    "reviewer_checks": [
+      "Confirm with the manufacturer that these three products are stainless steel with a gold or silver plating and no other component (for example no stones, enamel or glued parts).",
+      "Confirm that a cloth lightly dampened with lukewarm water is safe for the plating.",
+      "Confirm the plating type (for example PVD or electroplating) does not need different advice."
+    ]
+  }
+}

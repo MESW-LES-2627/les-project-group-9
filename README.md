@@ -59,6 +59,7 @@ npm run dev             # http://localhost:3000
 | `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_URL`, `SHOP_ID` | Customer Account API (login, `/account`) |
 | `PRIVATE_ADMIN_API_CLIENT_ID`, `PRIVATE_ADMIN_API_CLIENT_SECRET` or `PRIVATE_ADMIN_API_TOKEN` | Server-only Admin API access (`read_metaobjects`, `write_metaobjects`) for order ratings, rating comments and product reviews (US-058 to US-060): a Dev Dashboard app's client credentials, or a legacy custom app's token. Optional: without them ratings and reviews show as unavailable. See [docs/architecture.md → Order ratings](docs/architecture.md#order-ratings-us-058) |
 | `BLOG_PUBLISHER_CLIENT_ID`, `BLOG_PUBLISHER_CLIENT_SECRET` | Local only, for `npm run blog:sync` and `npm run blog:images` (US-044): a Dev Dashboard app with `write_content` (and `write_files` for images), in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/blog.md](docs/blog.md) |
+| `CARE_CONTENT_CLIENT_ID`, `CARE_CONTENT_CLIENT_SECRET` | Local only, for `npm run care:sync` (US-077): a Dev Dashboard app with `read/write_metaobject_definitions`, `read/write_metaobjects` and `read/write_products`, in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/care.md](docs/care.md) |
 | `PUBLIC_CHECKOUT_DOMAIN` | Checkout domain for analytics consent and the CSP. Read in `root.tsx` and `entry.server.tsx`, but missing from `.env.example` |
 
 With the Shopify CLI linked to the storefront, `npx shopify hydrogen env pull` fills `.env`.
@@ -90,6 +91,7 @@ same-origin `return_to`. See
 | `npm run test:e2e` | End-to-end tests (Playwright) |
 | `npm run blog:sync` | Syncs the local Journal articles to Shopify: creates missing ones unpublished, updates managed fields; dry run unless `-- --write` (see [docs/blog.md](docs/blog.md)) |
 | `npm run blog:images` | Uploads the Journal images in `content/blog/journal/images/` and places them in their articles; dry run unless `-- --write` |
+| `npm run care:sync` | Creates the US-077 care model, the reviewed care profiles (always unapproved) and the listed product assignments in Shopify; create-only, dry run unless `-- --write` (see [docs/care.md](docs/care.md)) |
 | `npm run blog:checklist` | Regenerates the Journal image checklist (`content/blog/journal/images/README.md`) |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store; never in CI (see [docs/testing.md](docs/testing.md)) |
 | `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of the Google option on the staging storefront (desktop and phone); needs `STAGING_URL`; never in CI |

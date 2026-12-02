@@ -204,6 +204,18 @@ export const fr: Messages = {
   'product.shippingText':
     'Les options de livraison et les taxes sont calculées lors du paiement.',
   'product.materials': 'Matières',
+  'product.care.title': 'Conseils d’entretien',
+  'product.care.appliesTo': 'Rédigés pour la pièce complète : {materials}.',
+  'product.care.section.usagePrecautions': 'Précautions d’utilisation',
+  'product.care.section.cleaning': 'Nettoyage',
+  'product.care.section.drying': 'Séchage',
+  'product.care.section.storage': 'Rangement',
+  'product.care.section.longTermMaintenance': 'Entretien à long terme',
+  'product.care.waterGuidance': 'Exposition à l’eau et entretien de la montre',
+  'product.care.fallbackIntro':
+    'Conseils d’entretien généraux. Pour un conseil propre à cette pièce, contactez-nous.',
+  'product.care.contact':
+    'Aucun conseil d’entretien approuvé n’est encore disponible pour cette pièce. Contactez-nous pour obtenir un conseil avant de la nettoyer ou de l’exposer à l’eau.',
   'product.related': 'Vous aimerez aussi',
   'product.detail.type': 'Type',
   'product.detail.metal': 'Métal',
