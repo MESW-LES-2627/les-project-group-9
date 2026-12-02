@@ -202,6 +202,13 @@ describe('Trending page', () => {
     expect(
       screen.queryByRole('link', {name: t('trending.retry')}),
     ).not.toBeInTheDocument();
+    expect(
+      within(state).getByRole('link', {name: t('trending.browseCollections')}),
+    ).toHaveAttribute('href', '/collections');
+    // The empty state replaces the whole listing, toolbar included.
+    expect(
+      screen.queryByRole('radio', {name: t('catalog.sort.featured')}),
+    ).not.toBeInTheDocument();
   });
 
   it('explains when the store has no Trending collection', () => {
@@ -220,6 +227,10 @@ describe('Trending page', () => {
       screen.getByRole('link', {name: t('trending.browseCollections')}),
     ).toHaveAttribute('href', '/collections');
     expect(screen.queryAllByRole('article')).toHaveLength(0);
+    // Retrying cannot create a collection, so only the error state offers it.
+    expect(
+      screen.queryByRole('link', {name: t('trending.retry')}),
+    ).not.toBeInTheDocument();
   });
 
   it('shows an error state with a retry link when Shopify is unavailable', () => {

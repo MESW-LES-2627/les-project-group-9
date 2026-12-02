@@ -13,6 +13,7 @@ const TEXT = {
     heading: 'Trending',
     eyebrow: 'Highlighted now',
     states: /^(Trending is not available yet\.|No trending pieces right now\.)$/,
+    missing: 'Trending is not available yet.',
   },
   pt: {
     heading: 'Tendências',
@@ -41,9 +42,16 @@ async function productPaths(page: Page) {
   return page
     .locator('main article a[href^="/products/"]')
     .evaluateAll((links) => [
-      ...new Set(links.map((link) => link.getAttribute('href')!.split('?')[0])),
+      ...new Set(
+        links.map((link) => (link.getAttribute('href') ?? '').split('?')[0]),
+      ),
     ]);
 }
+
+/** The store menu may link to the page or to the collection (which redirects). */
+const TRENDING_HREF = /^\/(trending|collections\/trending)(\?|$)/;
+const MENU_HREF_HINT =
+  'The store main-menu Trending item must link to /trending or the Trending collection';
 
 async function hasSelection(page: Page) {
   return (await page.locator('main article').count()) > 0;
@@ -67,9 +75,13 @@ test('Trending in the main navigation opens the dedicated page', async ({
   await page.goto('/');
 
   const link = await trendingNavLink(page, 'banner');
-  test.skip(!link, 'The store main-menu has no Trending item (e.g. mock.shop).');
+  if (!link) {
+    test.skip(true, 'The store main-menu has no Trending item (e.g. mock.shop).');
+    return;
+  }
 
-  await link!.click();
+  await expect(link, MENU_HREF_HINT).toHaveAttribute('href', TRENDING_HREF);
+  await link.click();
 
   await expect(page).toHaveURL((url) => url.pathname === '/trending');
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();
@@ -83,10 +95,14 @@ test('Trending is reachable from the phone menu', async ({page}) => {
   await page.getByRole('banner').getByRole('button', {name: 'Open menu'}).click();
   await expect(page.getByRole('dialog', {name: 'Menu'})).toBeVisible();
   const link = await trendingNavLink(page, 'dialog');
-  test.skip(!link, 'The store main-menu has no Trending item (e.g. mock.shop).');
+  if (!link) {
+    test.skip(true, 'The store main-menu has no Trending item (e.g. mock.shop).');
+    return;
+  }
 
-  await expectTouchTarget(link!);
-  await link!.click();
+  await expect(link, MENU_HREF_HINT).toHaveAttribute('href', TRENDING_HREF);
+  await expectTouchTarget(link);
+  await link.click();
 
   await expect(page).toHaveURL((url) => url.pathname === '/trending');
   await expect(page.getByText(TEXT.en.eyebrow)).toBeVisible();
@@ -114,6 +130,9 @@ test('the Trending page shows the selection or a clear state, never another cata
     await expect(
       page.getByRole('heading', {level: 2, name: TEXT.en.states}),
     ).toBeVisible();
+    // A missing collection answers 404; an empty selection is still a page.
+    const missing = page.getByRole('heading', {level: 2, name: TEXT.en.missing});
+    expect(response?.status()).toBe((await missing.count()) > 0 ? 404 : 200);
     await expect(page.locator('main a[href^="/products/"]')).toHaveCount(0);
     await expect(
       page.getByRole('link', {name: 'Browse collections'}),
@@ -130,7 +149,11 @@ test('product links on the Trending page work with the keyboard', async ({
   const [path] = await productPaths(page);
   const link = page.locator(`main article a[href="${path}"]`).first();
 
-  // Tab until the first product link has focus, then follow it with Enter.
+  // Skip the header with the skip link, as a keyboard user would, then Tab
+  // through the toolbar until the first product link has focus.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', {name: 'Skip to content'})).toBeFocused();
+  await page.keyboard.press('Enter');
   for (let presses = 0; presses < 60; presses += 1) {
     if (await link.evaluate((node) => node === document.activeElement)) break;
     await page.keyboard.press('Tab');

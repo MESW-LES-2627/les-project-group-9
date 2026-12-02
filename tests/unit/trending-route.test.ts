@@ -152,12 +152,53 @@ describe('/trending loader', () => {
     expect(result.data.status).toBe('ready');
   });
 
+  it('passes the selected filters and price range to the Trending query', async () => {
+    const {query, context} = storefrontReturning({collection: collection(['a'])});
+    const filter = '{"productType":"Rings"}';
+
+    const result = await callLoader(
+      context,
+      `?filter=${encodeURIComponent(filter)}&priceMin=10&priceMax=50`,
+    );
+
+    expect(query.mock.calls[0][1].variables).toMatchObject({
+      handle: 'trending',
+      filters: [{productType: 'Rings'}, {price: {min: 10, max: 50}}],
+    });
+    expect(result.data).toMatchObject({
+      selectedFilters: [filter],
+      priceMin: '10',
+      priceMax: '50',
+    });
+  });
+
+  it.each([
+    ['a minimum price', '?priceMin=10'],
+    ['a maximum price', '?priceMax=50'],
+  ])('keeps the listing when %s matches no products', async (_label, search) => {
+    const {context} = storefrontReturning({collection: collection([])});
+
+    const result = await callLoader(context, search);
+
+    expect(result.data.status).toBe('ready');
+    expect(result.init?.status).toBe(200);
+  });
+
+  it('keeps the listing when a later page has no products', async () => {
+    const {context} = storefrontReturning({collection: collection([])});
+
+    const result = await callLoader(context, '?direction=next&cursor=end-1');
+
+    expect(result.data.status).toBe('ready');
+  });
+
   it('answers 404 without loading another catalogue when the collection is missing', async () => {
     const {query, context} = storefrontReturning({collection: null});
 
     const result = await callLoader(context);
 
     expect(query).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0][1].variables).toMatchObject({handle: 'trending'});
     expect(result.data).toMatchObject({status: 'missing', collection: null});
     expect(result.init?.status).toBe(404);
   });
@@ -169,6 +210,7 @@ describe('/trending loader', () => {
     const result = await callLoader(context);
 
     expect(query).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0][1].variables).toMatchObject({handle: 'trending'});
     expect(result.data).toMatchObject({status: 'unavailable', collection: null});
     expect(result.init?.status).toBe(503);
     expect(result.init?.headers).toEqual({'Cache-Control': 'no-store'});
