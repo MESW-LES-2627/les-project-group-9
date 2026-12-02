@@ -17,6 +17,7 @@ import {
   CATALOG_SORT_OPTIONS,
   resolveCatalogSort,
 } from '~/lib/catalog-sort';
+import {isTrendingHandle, trendingRedirectPath} from '~/lib/trending';
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const t = translatorFromMatches(matches);
@@ -34,6 +35,10 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
 export async function loader({context, params, request}: Route.LoaderArgs) {
   if (!params.handle) {throw redirect('/collections');}
   const url = new URL(request.url);
+  // The Trending collection has its own page (US-076).
+  if (isTrendingHandle(params.handle)) {
+    throw redirect(trendingRedirectPath(url.search));
+  }
   const validSort = resolveCatalogSort(
     url.searchParams.get('sort'),
     ALL_CATALOG_SORTS,

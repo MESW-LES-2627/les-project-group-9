@@ -197,6 +197,11 @@ describe('PageLayout', () => {
     renderLayout({menu: null, footerMenu: null});
 
     const main = await screen.findByRole('navigation', {name: t('nav.main')});
+    // US-076 / BUG-001: Trending opens its own page, not the home page.
+    expect(within(main).getByRole('link', {name: t('menu.trending')})).toHaveAttribute(
+      'href',
+      '/trending',
+    );
     expect(within(main).getByRole('link', {name: t('menu.jewelry')})).toHaveAttribute(
       'href',
       '/collections/jewelry',
