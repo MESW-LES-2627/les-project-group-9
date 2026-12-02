@@ -49,7 +49,8 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 server.ts                  Oxygen worker entry: builds the Hydrogen context, handles the request
 app/root.tsx               Root loader (header, footer, cart, login state), <html> layout, error boundary
 app/routes/                File-based routes (@react-router/fs-routes); api.* are JSON endpoints
-app/components/<group>/    UI grouped by area: account, blog, cart, collections, fitting-room,
+app/components/<group>/    UI grouped by area: account, blog, cart, collections (incl. the shared
+                           CollectionProducts listing), fitting-room,
                            layout, product, search, shared, try-on (+ RichText.tsx)
 app/lib/                   Domain logic and utilities (pure where possible)
   context.ts, session.ts, i18n.ts     Hydrogen context, cookie session, locale + translator
@@ -60,6 +61,8 @@ app/lib/                   Domain logic and utilities (pure where possible)
   recommendation/                     Recommendation engine (pure) + candidate loader
   try-on/                             Front-camera try-on: catalog gate, geometry, device detection
   search.ts                           Filter parsing shared by collections and search
+  catalog-sort.ts                     Collection sort options shared by collections and Trending
+  trending.ts                         Trending collection handle, sorts and page states (US-076)
   ratings/                            Order ratings, comments and product reviews
                                       (US-058 to US-060): delivery rule, validation,
                                       eligibility loader, shared Admin API client,

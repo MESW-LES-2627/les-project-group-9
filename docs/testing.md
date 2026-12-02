@@ -102,6 +102,7 @@ npx playwright test --ui                     # step through tests in a browser
 | --- | --- |
 | `home.spec.ts` | Home loads; the hero collection call to action opens a collection; the hero slideshow moves through top sellers and opens a product; every featured product opens; the header logo goes back home |
 | `collection.spec.ts` | `/collections` opens a collection; a collection opens a product; home → collection → product |
+| `trending.spec.ts` | US-076: Trending in the main navigation (desktop and 375px menu) opens `/trending`; keyboard focus reaches the page links; the page shows either the selection (product links to product pages, Load more without duplicates) or the missing/empty state, never another catalogue; `/collections/trending` redirects; EN/PT/FR text |
 | `product-media.spec.ts` | Opening a product from the home page keeps the product page hidden behind its skeleton until the delayed primary image is ready |
 | `swatch.spec.ts` | Selecting a product option updates the selected variant |
 | `3d-viewer.spec.ts` | US-011: a product with a 3D model opens on the photos; the 3D entry is marked current and shows `<model-viewer>` with a GLB/glTF source, the model loads, dragging changes the camera orbit and the wheel narrows the field of view (polled, no fixed waits); picking a photo again removes the viewer. A product without a model has no 3D entry and keeps its gallery. **Skips in CI**: mock.shop has no Model3d media, so the viewer test only runs locally against a store that has one |

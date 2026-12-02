@@ -14,6 +14,7 @@ import {useFittingRoom} from '~/lib/fitting-room';
 import {cartItemCount} from '~/lib/cart-lines';
 import {useTranslation, type Translate} from '~/lib/i18n';
 import {toMenuPath} from '~/lib/menu';
+import {TRENDING_PATH} from '~/lib/trending';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -272,7 +273,7 @@ function fallbackHeaderMenu(t: Translate) {
         tags: [],
         title: t('menu.trending'),
         type: 'HTTP',
-        url: '/',
+        url: TRENDING_PATH,
         items: [],
       },
       {

@@ -107,6 +107,22 @@ export const JEWELIETTE_PRODUCT_CARD_FRAGMENT = `#graphql
   }
 ` as const;
 
+/** A catalog filter and its values, as `CatalogFilters` shows them. */
+export const JEWELIETTE_CATALOG_FILTER_FRAGMENT = `#graphql
+  fragment JewelietteCatalogFilter on Filter {
+    id
+    label
+    type
+    values {
+      id
+      label
+      count
+      input
+      swatch { color image { previewImage { url } } }
+    }
+  }
+` as const;
+
 export const JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT = `#graphql
   fragment JewelietteRecommendationProduct on Product {
     ...JewelietteProductCard

@@ -16,6 +16,7 @@ the code; anything that was not is marked **unverified**.
 - [Front-camera try-on](#front-camera-try-on)
 - [Recommendation engine](#recommendation-engine)
 - [Search and filters](#search-and-filters)
+- [Trending page (US-076)](#trending-page-us-076)
 - [Internationalisation](#internationalisation)
 - [Styling](#styling)
 - [Testing](#testing)
@@ -89,7 +90,7 @@ Request
 | Area | Routes |
 | --- | --- |
 | Home | `_index` |
-| Catalog | `collections._index`, `collections.$handle`, `collections.all`, `products.$handle` |
+| Catalog | `collections._index`, `collections.$handle`, `collections.all`, `trending` (US-076), `products.$handle` |
 | Search | `search` (regular + predictive via `?predictive`) |
 | Cart | `cart` (CartForm actions), `cart.$lines` (permalinks), `discount.$code` |
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
@@ -133,6 +134,8 @@ Request
     recommendation engine (`shopify.jewelry-material`, `shopify.watch-material`, category,
     `custom.metal`, `custom.gemstone`, `custom.gem_color`, collections).
   - `JEWELIETTE_MATERIAL_METAFIELD_FRAGMENT`: metaobject references for materials.
+  - `JEWELIETTE_CATALOG_FILTER_FRAGMENT`: a filter and its values (labels, counts, swatches)
+    as `CatalogFilters` shows them. Used by the collection and Trending queries.
   - Matching TypeScript shapes: `CatalogProduct`, `CatalogProductWithTraits`.
   - Embed a fragment by interpolating it into the document (`${JEWELIETTE_PRODUCT_CARD_FRAGMENT}`).
 - **Metafield parsing**: `app/lib/metafields.ts` (normalise text/list metafields),
@@ -599,12 +602,45 @@ surface placement: the piece is drawn on a live selfie face.
 - `/search` loader: `?predictive` → `predictiveSearch` (header search drawer, via
   `SearchFormPredictive`/`SearchResultsPredictive`, which share the fetcher key `search`).
   Otherwise it runs the regular search with product filters and pagination.
-- `readCatalogFilters()` (`app/lib/search.ts`) is shared by `/search` and
-  `/collections/$handle`. It parses repeated `filter` params (JSON `ProductFilter`, at most 20,
+- `readCatalogFilters()` (`app/lib/search.ts`) is shared by `/search`,
+  `/collections/$handle` and `/trending`. It parses repeated `filter` params (JSON `ProductFilter`, at most 20,
   whitelisted keys only) and `priceMin`/`priceMax`. Invalid input throws a 400.
 - UI: `components/collections/CatalogFilters.tsx` (facets + sort) and `PriceRange.tsx`
-  (dual-handle price range). Collection sort options are `SORT_OPTIONS` in
-  `collections.$handle.tsx`.
+  (dual-handle price range). `components/collections/CollectionProducts.tsx` is the whole
+  collection listing (toolbar, piece count, product card grid, "no pieces" message and
+  Hydrogen `<Pagination>` with Load previous / Load more), shared by `/collections/$handle`
+  and `/trending`. Collection sort options are `CATALOG_SORT_OPTIONS` in
+  `app/lib/catalog-sort.ts`; `resolveCatalogSort()` falls back to `featured` (the
+  collection's default order in the admin) for unknown or disallowed values.
+
+## Trending page (US-076)
+
+`/trending` (`app/routes/trending.tsx`) shows the store's **editorial** Trending selection:
+the Shopify collection with handle **`trending`** (`TRENDING_COLLECTION_HANDLE` in
+`app/lib/trending.ts`). The store admin chooses its products and their order in the Shopify
+admin (Products → Collections → *Trending*: a manual collection, sort "Manually", or any
+sort the admin picks); the app neither picks nor ranks products (no tracking, popularity
+scoring or personalisation).
+
+- **Data:** one Storefront query (`TrendingCollection`, `JEWELIETTE_PRODUCT_CARD_FRAGMENT`),
+  12 products per page, cursor pagination with `getPaginationVariables()` like collection
+  pages, so "Load more" continues after the last loaded product without gaps or repeats.
+  The default sort is `featured` (`COLLECTION_DEFAULT`, the admin's order). The toolbar offers
+  the collection filters and the collection sorts except "For you" (`TRENDING_SORTS`).
+  Queries use Hydrogen's default sub-request cache, as collection pages do, so a change in
+  the admin shows once that cache and Shopify's own propagation have refreshed.
+- **States** (`trendingStatus()`): `ready` (listing; filters that match nothing show the
+  usual "no pieces" message), `empty` (the collection has no products: 200 with an empty
+  state), `missing` (no published `trending` collection: 404 with a "not available yet"
+  state), `unavailable` (the Storefront query failed: 503, `Cache-Control: no-store`, an
+  error state with a Try again link). None of them shows another collection or the full
+  catalogue.
+- **Navigation:** the fallback header menu links Trending to `/trending`;
+  `/collections/trending` redirects (302) to `/trending` with the same query string, so a
+  Shopify `main-menu` item that links to the collection also opens the dedicated page.
+- **Text:** the heading and description are the collection's title and description
+  (Shopify content, translated in the admin, English fallback); the eyebrow, states and
+  meta fallbacks are `trending.*`, `menu.trending` and `meta.trendingDescription`.
 
 ## Internationalisation
 
@@ -1094,7 +1130,8 @@ See [testing.md](testing.md). In short:
 | Add a product trait for recommendations | `JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT`, `recommendation/types.ts`, `traits.ts`, `weights.ts`, `signals.ts`, plus tests. |
 | Add a catalog filter | Shopify admin (Search & Discovery filters). If it needs a new filter key, extend `allowedKeys` in `readCatalogFilters()` (`app/lib/search.ts`). UI changes go in `CatalogFilters.tsx`. Values backed by metaobjects with a colour or image (e.g. the Color category metafield) show Shopify's `swatch` beside the label. |
 | Gem / colour swatch pictures | Shopify only: the `swatch` field of each `Gem option` entry (Personalize dialog) and the image of the option value's `shopify--color-pattern` entry (variant swatches and filters). |
-| Add a sort option | `SORT_OPTIONS` in `app/routes/collections.$handle.tsx`. |
+| Add a sort option | `CATALOG_SORT_OPTIONS` in `app/lib/catalog-sort.ts` (collection and Trending toolbars; Trending excludes options outside `TRENDING_SORTS` in `app/lib/trending.ts`). |
+| Change the Trending selection | Shopify admin only: the `trending` collection's products and sort order. Page and states: `app/routes/trending.tsx`, rules in `app/lib/trending.ts`. See [Trending page](#trending-page-us-076). |
 | Change the home hero slideshow | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)`; UI and autoplay are in `components/product/ProductSlideshow.tsx`. |
 | Change the product image reveal gate | Readiness starts at the main image in `components/product/ProductGallery.tsx`; the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
 | Change the try-on gate or overlay | `app/lib/try-on/catalog.ts` (supported categories, the variant's `custom.try_on_overlay` PNG, `custom.try_on_size_cm`); variant/product loading in `app/lib/variants.server.ts`; geometry in `app/lib/try-on/anchors.ts`; MediaPipe assets in `app/lib/try-on/assets.ts` (the model lives in `app/assets/models/`). |
@@ -1136,7 +1173,7 @@ has been decided.
 | 14 | ~~`PUBLIC_CHECKOUT_DOMAIN` is read by `root.tsx` and `entry.server.tsx` but is not listed in `.env.example`.~~ Resolved: `.env.example` lists it. | `.env.example` | — |
 | 15 | The home loader finds the `home-content` menu items by title ("Hero", "Featured", "Story"). Menu titles are translatable content, so translating them in Shopify would hide those home sections in other languages. | `app/routes/_index.tsx` (`findCollection`) | Proposed follow-up (match by tags); documented in i18n.md |
 | 16 | ~~`FooterMenu` calls `open('search')` but does not get `open` from `useAside()`, so it resolves to the browser's `window.open`. The fallback footer menu was also never shown (the footer rendered no menu at all without a Shopify `footer` menu).~~ Resolved: `FooterMenu` takes `open` from `useAside()` and the fallback menu shows when Shopify returns no footer menu or the query fails; covered by `PageLayout.test.tsx`. | `components/layout/Footer.tsx` | Fixed |
-| 17 | The fallback header menu maps **Trending** to `/` (the home page). Open as BUG-001 (#99); a dedicated Trending page is US-076 (#173), not implemented. | `FALLBACK_HEADER_MENU` in `components/layout/Header.tsx` | BUG-001 / US-076 |
+| 17 | ~~The fallback header menu maps **Trending** to `/` (the home page).~~ Resolved in US-076: it links to `/trending`, and `/collections/trending` redirects there. A Shopify `main-menu` item must still link to `/trending` or the `trending` collection (admin setting). | `fallbackHeaderMenu` in `components/layout/Header.tsx` | BUG-001 / US-076 |
 | 18 | In CI the try-on gate test in `try-on.spec.ts` is skipped (it reads `PUBLIC_STORE_DOMAIN` from the Playwright process, but CI only writes it to `.env`), and the uploaded `playwright-report` artifact is probably empty (CI reporter is `github`). | `.github/workflows/test.yml`, `playwright.config.ts`, `tests/e2e/try-on.spec.ts` | Proposed fix (workflow change) |
 | 19 | `PUBLIC_CUSTOMER_ACCOUNT_API_URL` is listed in `.env.example` but neither the app nor Hydrogen 2026.4.7's runtime reads it (only Hydrogen's `Env` type declares it; the client uses `SHOP_ID`). | grep in `app/` and `node_modules/@shopify/hydrogen/dist` | Information |
 | 20 | Shopify pages (`pages.$handle.tsx`) inject their body HTML through `RichText`'s `html` prop without an allow list; blog articles use `SafeHtml` (US-044). | `app/routes/pages.$handle.tsx`, `components/RichText.tsx` | Proposed follow-up |
