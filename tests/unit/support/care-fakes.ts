@@ -47,6 +47,8 @@ export type FakeCareShop = {
   metafieldDefinition?: boolean;
   profiles?: string[];
   products?: Product[];
+  /** Products per CareProducts page; all on one page when unset. */
+  productPageSize?: number;
   createErrors?: Partial<Record<'definition' | 'metafieldDefinition' | 'profile' | 'assign', boolean>>;
 };
 
@@ -113,10 +115,14 @@ export function fakeCareShop(shop: FakeCareShop = {}) {
           const id = profiles.get(handle);
           return {metaobjectByHandle: id ? {id, handle, type: 'jeweliette_care_profile'} : null};
         }
-        case 'CareProducts':
+        case 'CareProducts': {
+          const all = shop.products ?? [];
+          // The cursor is the index of the page's first product.
+          const start = typeof variables.after === 'string' ? Number(variables.after) : 0;
+          const end = shop.productPageSize ? start + shop.productPageSize : all.length;
           return {
             products: {
-              nodes: (shop.products ?? []).map((product) => ({
+              nodes: all.slice(start, end).map((product) => ({
                 id: product.id,
                 handle: product.handle,
                 title: product.title,
@@ -124,9 +130,10 @@ export function fakeCareShop(shop: FakeCareShop = {}) {
                   ? {value: product.care.value, reference: product.care.handle ? {handle: product.care.handle, type: product.care.type ?? 'jeweliette_care_profile'} : null}
                   : null,
               })),
-              pageInfo: {hasNextPage: false, endCursor: null},
+              pageInfo: end < all.length ? {hasNextPage: true, endCursor: String(end)} : {hasNextPage: false, endCursor: null},
             },
           };
+        }
         case 'CareDefinitionCreate':
           return {
             metaobjectDefinitionCreate: shop.createErrors?.definition
@@ -159,5 +166,6 @@ export function fakeCareShop(shop: FakeCareShop = {}) {
     return data ? Response.json({data}) : Response.json({errors: [{message: `unknown operation ${operation}`}]});
   }) as typeof fetch;
 
-  return {fetchImpl, calls, mutations, definitionId: DEFINITION_ID};
+  /** Profile ids by handle, including the ones created during the run. */
+  return {fetchImpl, calls, mutations, definitionId: DEFINITION_ID, profileIds: profiles};
 }

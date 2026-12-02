@@ -51,4 +51,43 @@ describe('loadProductCare', () => {
     });
     expect(care).toMatchObject({profile: {waterGuidance: ['Keep it dry.']}});
   });
+
+  it('recognises a watch by its English category name when Shopify gives no id', async () => {
+    const care = await loadProductCare(storefront({}) as never, {
+      category: {id: null, name: ' Watches '},
+      careProfile: {reference: careProfileNode({waterGuidance: {value: 'Keep it dry.'}})},
+    });
+    expect(care).toMatchObject({profile: {waterGuidance: ['Keep it dry.']}});
+  });
+
+  it.each([
+    ['a ring', RINGS],
+    ['a product named like a watch in another category', {...RINGS, name: 'Watches'}],
+    ['a product without a category', null],
+  ])('hides water guidance for %s', async (_label, category) => {
+    const care = await loadProductCare(storefront({}) as never, {
+      category,
+      careProfile: {reference: careProfileNode({waterGuidance: {value: 'Keep it dry.'}})},
+    });
+    expect(care).toMatchObject({status: 'profile', profile: {waterGuidance: null}});
+  });
+
+  it('shows an assigned general profile as general guidance without another query', async () => {
+    const shop = storefront({});
+    const care = await loadProductCare(shop as never, {
+      category: WATCHES,
+      careProfile: {reference: {...fallback, waterGuidance: {value: 'Keep it dry.'}}},
+    });
+    expect(care).toMatchObject({
+      status: 'fallback',
+      profile: {handle: 'general-care', waterGuidance: null},
+    });
+    expect(shop.query).not.toHaveBeenCalled();
+  });
+
+  it('reads fallbacks oldest first, so the first approved fallback is stable', async () => {
+    const shop = storefront({metaobjects: {nodes: [fallback]}});
+    await loadProductCare(shop as never, {careProfile: null});
+    expect(shop.query.mock.calls[0][0]).toMatch(/metaobjects\(type: \$type, first: \$first, sortKey: "id"\)/);
+  });
 });

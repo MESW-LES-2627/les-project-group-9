@@ -148,7 +148,71 @@ describe('syncCareProfiles', () => {
       {ownerId: 'gid://shopify/Product/1', namespace: 'jeweliette', key: 'care_profile', type: 'metaobject_reference'},
       {ownerId: 'gid://shopify/Product/2', namespace: 'jeweliette', key: 'care_profile', type: 'metaobject_reference'},
     ]);
+    // Each product points at the profile created for it, not just any profile.
+    const values = (shop.mutations[5].variables.metafields as Array<{value: string}>).map((m) => m.value);
+    expect(values).toEqual([shop.profileIds.get('plated-steel'), shop.profileIds.get('watch-steel-faux-leather')]);
+    expect(values).not.toContain(shop.profileIds.get('general-care'));
     expect(output()).toContain('New profiles are unapproved');
+  });
+
+  it('sends the access token only in the Admin API header', async () => {
+    const shop = fakeCareShop({products: PRODUCTS});
+    expect(await run(['--write'], shop.fetchImpl)).toBe(0);
+
+    const graphql = shop.calls.filter((call) => call.operation !== 'token');
+    expect(graphql.length).toBeGreaterThan(0);
+    for (const call of graphql) {
+      expect(call.headers['X-Shopify-Access-Token']).toBe(CARE_TOKEN);
+      expect(call.url).not.toContain(CARE_TOKEN);
+      expect(JSON.stringify(call.variables)).not.toContain(CARE_TOKEN);
+    }
+    expect(shop.calls.find((call) => call.operation === 'token')?.headers).not.toHaveProperty(
+      'X-Shopify-Access-Token',
+    );
+  });
+
+  it('assigns a product to a profile that already exists in the store', async () => {
+    const shop = fakeCareShop({
+      definition: true,
+      metafieldDefinition: true,
+      profiles: ['plated-steel', 'general-care', 'watch-steel-faux-leather'],
+      products: PRODUCTS,
+    });
+    expect(await run(['--write'], shop.fetchImpl)).toBe(0);
+
+    expect(shop.mutations.map((m) => m.operation)).toEqual(['CareAssign']);
+    const values = (shop.mutations[0].variables.metafields as Array<{value: string}>).map((m) => m.value);
+    expect(values).toEqual(['gid://shopify/Metaobject/1', 'gid://shopify/Metaobject/3']);
+  });
+
+  it('reads every page of products before planning', async () => {
+    const shop = fakeCareShop({products: PRODUCTS, productPageSize: 2});
+    expect(await run([], shop.fetchImpl)).toBe(0);
+
+    const pages = shop.calls.filter((call) => call.operation === 'CareProducts');
+    expect(pages.map((call) => call.variables.after)).toEqual([null, '2']);
+    // necklace and bangle are only on the second page.
+    expect(output()).toContain('unassigned necklace: materials unclear');
+    expect(output()).toContain('not listed bangle (untouched)');
+  });
+
+  it('assigns at most 25 products per metafieldsSet call', async () => {
+    const many = Array.from({length: 26}, (_, index) => ({
+      id: `gid://shopify/Product/${index + 1}`,
+      handle: `ring-${index + 1}`,
+      title: `Ring ${index + 1}`,
+    }));
+    writeContent([careDraft(), FALLBACK], {
+      assignments: many.map(({handle}) => ({product: handle, profile: 'plated-steel', reason: 'materials'})),
+      unassigned: [],
+    });
+    const shop = fakeCareShop({products: many});
+    expect(await run(['--write'], shop.fetchImpl)).toBe(0);
+
+    const batches = shop.mutations
+      .filter((m) => m.operation === 'CareAssign')
+      .map((m) => (m.variables.metafields as unknown[]).length);
+    expect(batches).toEqual([25, 1]);
   });
 
   it('is idempotent: an existing model, profiles and assignments are kept untouched', async () => {

@@ -10,6 +10,8 @@ import {expectTouchTarget} from './support/layout';
 
 const TITLE = 'Care instructions';
 const CONTACT = 'Approved care instructions for this piece are not available yet.';
+const FALLBACK_INTRO = 'General care guidance.';
+const APPLIES_TO = /Written for the complete piece:/;
 const MAX_PRODUCTS = 20;
 
 function careSection(page: Page) {
@@ -36,8 +38,16 @@ test('the care section opens from the keyboard and shows approved care or the co
     await expect(section.getByText(CONTACT)).toBeVisible();
     await expect(section.locator('dt')).toHaveCount(0);
   } else {
+    expect(['profile', 'fallback']).toContain(status);
     await expect(section.locator('dt').first()).toBeVisible();
     await expect(section.getByText(CONTACT)).toHaveCount(0);
+    // A general fallback says so and names no materials; a product's own profile names them.
+    if (status === 'fallback') {
+      await expect(section.getByText(FALLBACK_INTRO)).toBeVisible();
+      await expect(section.getByText(APPLIES_TO)).toHaveCount(0);
+    } else {
+      await expect(section.getByText(FALLBACK_INTRO)).toHaveCount(0);
+    }
   }
 
   await page.keyboard.press('Enter');
@@ -74,5 +84,7 @@ test('a product with an approved care profile shows the care topics', async ({pa
   const section = careSection(page);
   await section.locator('summary').click();
   await expect(section.getByText('Cleaning', {exact: true})).toBeVisible();
-  await expect(section.getByText(/Written for the complete piece:/)).toBeVisible();
+  await expect(section.getByText(APPLIES_TO)).toBeVisible();
+  await expect(section.getByText(FALLBACK_INTRO)).toHaveCount(0);
+  await expect(section.getByText(CONTACT)).toHaveCount(0);
 });

@@ -102,6 +102,42 @@ describe('CareInstructions', () => {
     expect(screen.queryAllByRole('term')).toHaveLength(0);
   });
 
+  it('renders Shopify text as plain text, never as markup', () => {
+    const {container} = render(
+      <LocaleContext.Provider value={toAppLocale({language: 'EN', country: 'US'})}>
+        <CareInstructions
+          care={{
+            status: 'profile',
+            profile: {
+              ...profile,
+              materials: ['<em>Steel</em>'],
+              sections: [{key: 'cleaning', paragraphs: ['<img src=x onerror=alert(1)>Rinse.']}],
+            },
+          }}
+        />
+      </LocaleContext.Provider>,
+    );
+    expect(container.querySelector('img, em')).toBeNull();
+    expect(screen.getByRole('definition')).toHaveTextContent('<img src=x onerror=alert(1)>Rinse.');
+    expect(screen.getByText(/<em>Steel<\/em>/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['pt', 'Stainless steel, Gold-plated finish e Mother-of-pearl'],
+    ['fr', 'Stainless steel, Gold-plated finish et Mother-of-pearl'],
+  ] as const)('lists the materials the way %s writes lists', (code, materials) => {
+    const t = renderCare({status: 'profile', profile}, code);
+    // Testing Library collapses the French non-breaking space before ":" in the DOM text.
+    const sentence = t('product.care.appliesTo', {materials}).replace(/\s+/g, ' ');
+    expect(screen.getByText(sentence)).toBeInTheDocument();
+  });
+
+  it.each(['pt', 'fr'] as const)('asks the shopper to contact the store in %s', (code) => {
+    const t = renderCare({status: 'contact'}, code);
+    expect(screen.getByText(t('product.care.contact'))).toBeInTheDocument();
+    expect(t('product.care.contact')).not.toBe(createTranslator('en')('product.care.contact'));
+  });
+
   it.each(['pt', 'fr'] as const)('translates the labels in %s and leaves Shopify text as is', (code) => {
     const t = renderCare({status: 'profile', profile}, code);
     const english = createTranslator('en');
