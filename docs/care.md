@@ -4,16 +4,18 @@ A shopper reads care instructions for a product's materials and components on it
 page. The content lives in Shopify as reusable **care profiles** that the store admin
 approves; the storefront only displays approved content and never writes advice of its own.
 
-> **Status (2026-12-02):** storefront code, script and tests done. The Shopify definitions,
-> the six proposed profiles and the eight product assignments are created by
-> `npm run care:sync -- --write` only after the project owner approves the dry run. Every
-> profile is created **unapproved**, so until a reviewer approves profiles in the Shopify
-> admin every product page shows the contact-for-advice message.
+> **Status (2026-12-02):** storefront code, script and tests done. On
+> `xujg7b-as.myshopify.com`, one approved `npm run care:sync -- --write` run created the two
+> definitions, the six profiles (all unapproved) and the eight product assignments;
+> crystal-necklace and customization were left unassigned. The store admin then reviewed
+> and **approved all six profiles** in the Shopify admin, with **only `general-care`** as the
+> general fallback, so unassigned products show `general-care`.
 
 > **AI assistance.** The profile texts in `content/care/profiles/` were written with AI
-> assistance from the store's product data. They are **not manufacturer-verified** and must
-> not be approved before the merchant or manufacturer has checked them (see
-> [Approval workflow](#approval-workflow)).
+> assistance from the store's product data. They are **not manufacturer-certified**: the
+> store admin's approval is a merchant review, not a manufacturer check. Re-check them with
+> the manufacturer when possible, and follow the [Approval workflow](#approval-workflow) for
+> any new or changed profile.
 
 - [What the shopper sees](#what-the-shopper-sees)
 - [Data model in Shopify](#data-model-in-shopify)
