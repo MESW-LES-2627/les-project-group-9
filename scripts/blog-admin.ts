@@ -1,8 +1,8 @@
 /**
  * Shared pieces of the US-044 Journal scripts (`blog:sync`, `blog:images`):
- * loading the local drafts and image manifest, the client credentials token,
- * Admin GraphQL calls, and the article create/update steps. The token stays in
- * memory and is never printed. See docs/blog.md.
+ * loading the local drafts and image manifest, and the article create/update
+ * steps. The token exchange, Admin GraphQL calls and safe failures live in
+ * `admin-script.ts` (re-exported here). See docs/blog.md.
  *
  * Imports carry `.ts` extensions because Node runs these files with type stripping.
  */
@@ -10,13 +10,11 @@ import {readdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {
-  ADMIN_APP_SCOPES_QUERY,
   ADMIN_ARTICLE_CREATE_MUTATION,
   ADMIN_ARTICLE_UPDATE_MUTATION,
   ADMIN_BLOG_ARTICLES_QUERY,
   ADMIN_BLOG_BY_HANDLE_QUERY,
 } from '../app/graphql/admin/BlogArticles.ts';
-import {ADMIN_API_VERSION} from '../app/lib/admin-api-version.ts';
 import {EMPTY_MANIFEST, validateManifest, type ImageManifest} from '../app/lib/blog/article-body.ts';
 import {
   desiredArticle,
@@ -25,17 +23,27 @@ import {
   type ManagedField,
   type ShopifyArticle,
 } from '../app/lib/blog/article-sync.ts';
-import {
-  duplicateHandles,
-  isShopDomain,
-  parseCliArgs,
-  validateDraft,
-  type ArticleDraft,
-} from '../app/lib/blog/drafts.ts';
+import {duplicateHandles, validateDraft, type ArticleDraft} from '../app/lib/blog/drafts.ts';
 import {JOURNAL_BLOG_HANDLE} from '../app/lib/blog/journal.ts';
-import {AdminTokenError, createAccessTokenProvider} from '../app/lib/ratings/admin-token.server.ts';
+import {
+  logUserErrors,
+  readAdminEnvironment,
+  StopError,
+  type AdminGraphql,
+  type UserError,
+} from './admin-script.ts';
 
-const REQUEST_TIMEOUT_MS = 30_000;
+export {
+  checkScopes,
+  connect,
+  logUserErrors,
+  parseMode,
+  runScript,
+  StopError,
+  type AdminGraphql,
+  type AdminSession,
+} from './admin-script.ts';
+
 const MAX_ARTICLE_PAGES = 40;
 
 export const DEFAULT_DRAFTS_DIR = fileURLToPath(new URL('../content/blog/journal/', import.meta.url));
@@ -52,44 +60,9 @@ export type ScriptDeps = {
   log: (line: string) => void;
 };
 
-/** A failure that ends the run with a message that is safe to print. */
-export class StopError extends Error {}
-
-/** Runs a script body and turns failures into an exit code and a safe message. */
-export async function runScript(log: (line: string) => void, body: () => Promise<number>): Promise<number> {
-  try {
-    return await body();
-  } catch (error) {
-    if (error instanceof StopError) {
-      log(`Stopped: ${error.message}`);
-      return 1;
-    }
-    // Unexpected errors: print the type only, in case a message holds request data.
-    log(`Stopped: unexpected ${error instanceof Error ? error.name : 'error'}.`);
-    return 1;
-  }
-}
-
-/** `--write` or the default dry run. */
-export function parseMode(argv: string[]): boolean {
-  const args = parseCliArgs(argv);
-  if (!args.ok) throw new StopError(`${args.error}. Use --write to make changes; the default is a dry run.`);
-  return args.options.write;
-}
-
-/** The store domain and publisher credentials, or a stop before any request. */
+/** The store domain and the publisher credentials (BLOG_PUBLISHER_* only), or a stop before any request. */
 export function readEnvironment(env: Record<string, string | undefined>) {
-  const domain = env.PUBLIC_STORE_DOMAIN?.trim().toLowerCase();
-  if (!isShopDomain(domain)) {
-    throw new StopError('PUBLIC_STORE_DOMAIN must be a bare *.myshopify.com domain (mock.shop and custom domains are rejected).');
-  }
-  const clientId = env.BLOG_PUBLISHER_CLIENT_ID?.trim();
-  const clientSecret = env.BLOG_PUBLISHER_CLIENT_SECRET?.trim();
-  if (!clientId || !clientSecret) {
-    const missing = [clientId ? null : 'BLOG_PUBLISHER_CLIENT_ID', clientSecret ? null : 'BLOG_PUBLISHER_CLIENT_SECRET'];
-    throw new StopError(`Missing environment variables: ${missing.filter(Boolean).join(', ')}.`);
-  }
-  return {domain, clientId, clientSecret};
+  return readAdminEnvironment(env, {clientId: 'BLOG_PUBLISHER_CLIENT_ID', clientSecret: 'BLOG_PUBLISHER_CLIENT_SECRET'});
 }
 
 /** Reads and validates every `*.json` draft in the folder. */
@@ -153,85 +126,6 @@ export async function loadManifest(imagesDir: string): Promise<ImageManifest> {
 export async function saveManifest(imagesDir: string, manifest: ImageManifest): Promise<void> {
   const files = Object.fromEntries(Object.entries(manifest.files).sort(([a], [b]) => a.localeCompare(b)));
   await writeFile(join(imagesDir, MANIFEST_FILE), `${JSON.stringify({version: 1, files}, null, 2)}\n`, 'utf8');
-}
-
-type GraphqlResult<T> = {data?: T; errors?: Array<{message?: unknown}>};
-export type AdminGraphql = <T>(query: string, variables: Record<string, unknown>) => Promise<T>;
-
-/** A connected session: the GraphQL caller and the granted scopes. */
-export type AdminSession = {adminGraphql: AdminGraphql; scopes: string[]};
-
-/**
- * Exchanges the publisher credentials for a token (client credentials grant),
- * then reads the granted scopes. Only BLOG_PUBLISHER_* credentials are used.
- */
-export async function connect(
-  {domain, clientId, clientSecret}: ReturnType<typeof readEnvironment>,
-  fetchImpl: typeof fetch,
-  log: (line: string) => void,
-): Promise<AdminSession> {
-  log(`Store: ${domain}`);
-  log(`Admin API version: ${ADMIN_API_VERSION}`);
-  // A private cache: this run's token is never shared or persisted.
-  const tokens = createAccessTokenProvider({
-    domain,
-    credentials: {kind: 'client_credentials', clientId, clientSecret},
-    fetchImpl,
-    cache: new Map(),
-  });
-  try {
-    await tokens.get();
-  } catch (error) {
-    const code = error instanceof AdminTokenError ? error.code : 'unknown';
-    throw new StopError(
-      `Token exchange failed (${code}). Check BLOG_PUBLISHER_CLIENT_ID/SECRET, that the app is installed on this store, and that app and store belong to the same organization. No other credentials are tried.`,
-    );
-  }
-  log('Token exchange: OK');
-
-  const endpoint = `https://${domain}/admin/api/${ADMIN_API_VERSION}/graphql.json`;
-  const adminGraphql: AdminGraphql = async <T,>(query: string, variables: Record<string, unknown>) => {
-    const token = await tokens.get();
-    let response: Response;
-    try {
-      response = await fetchImpl(endpoint, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', Accept: 'application/json', 'X-Shopify-Access-Token': token},
-        body: JSON.stringify({query, variables}),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
-    } catch {
-      throw new StopError('Admin API request failed (network error or timeout).');
-    }
-    if (!response.ok) throw new StopError(`Admin API request failed with HTTP ${response.status}.`);
-    const body = (await response.json().catch(() => null)) as GraphqlResult<T> | null;
-    if (body?.errors?.length) {
-      const messages = body.errors.map((error) => (typeof error.message === 'string' ? error.message : 'unknown error'));
-      throw new StopError(['Admin API returned errors:', ...messages.map((m) => `  - ${m}`)].join('\n'));
-    }
-    if (!body?.data) throw new StopError('Admin API returned no data.');
-    return body.data;
-  };
-
-  const data = await adminGraphql<{currentAppInstallation?: {accessScopes?: Array<{handle?: unknown}>} | null}>(
-    ADMIN_APP_SCOPES_QUERY,
-    {},
-  );
-  const scopes = (data.currentAppInstallation?.accessScopes ?? [])
-    .map((scope) => scope.handle)
-    .filter((handle): handle is string => typeof handle === 'string')
-    .sort();
-  log(`Granted scopes: ${scopes.length > 0 ? scopes.join(', ') : '(none reported)'}`);
-  return {adminGraphql, scopes};
-}
-
-/** Missing scopes stop a write run; a dry run only warns. Returns whether all are granted. */
-export function checkScopes(scopes: string[], required: string[], write: boolean, log: (line: string) => void): boolean {
-  const missing = required.filter((scope) => !scopes.includes(scope));
-  if (missing.length === 0) return true;
-  if (write) throw new StopError(`The app lacks the ${missing.join(', ')} scope(s); nothing was changed.`);
-  log(`Warning: the app lacks the ${missing.join(', ')} scope(s), so --write would stop.`);
-  return false;
 }
 
 export type Blog = {id: string; title: string; handle: string};
@@ -307,16 +201,7 @@ export async function listArticles(adminGraphql: AdminGraphql, blogId: string): 
   throw new StopError('The blog has too many articles to check; nothing was changed.');
 }
 
-type UserError = {field?: string[] | null; message?: string; code?: string | null};
 type MutationArticle = {id?: string; handle?: string; isPublished?: boolean; publishedAt?: string | null} | null;
-
-/** Prints Shopify userErrors without request data. */
-export function logUserErrors(errors: UserError[], log: (line: string) => void): void {
-  for (const error of errors) {
-    const field = error.field?.length ? error.field.join('.') : '-';
-    log(`          ${field}: ${error.message ?? 'unknown error'}${error.code ? ` (${error.code})` : ''}`);
-  }
-}
 
 /** Creates one unpublished article. Returns false on any error. */
 export async function createArticle(
