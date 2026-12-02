@@ -16,8 +16,8 @@ Previous tag: `iter-2`
 | | |
 | This tag (`iter-3`) | <https://github.com/MESW-LES-2627/les-project-group-9/tree/iter-3> |
 | | |
-| Production | todo |
-| Staging | todo |
+| Production | <https://01m8v9s4mr1hxxb3qjxmfedgcn-a09dc7c5b255caddc4c9.myshopify.dev> |
+| Staging | <https://accounts.shopify.com/select?rid=208e47fe-a07a-4117-9f6e-a099b4c4039b> |
 | | |
 | CI/CD Pipeline | <https://github.com/MESW-LES-2627/les-project-group-9/actions> |
 | | |
