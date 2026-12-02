@@ -1,61 +1,22 @@
 import {data, redirect, useLoaderData} from 'react-router';
-import {Analytics, getPaginationVariables, Pagination} from '@shopify/hydrogen';
-import type {ProductCollectionSortKeys} from '@shopify/hydrogen/storefront-api-types';
+import {Analytics, getPaginationVariables} from '@shopify/hydrogen';
 import type {Route} from './+types/collections.$handle';
-import {type MessageKey, translatorFromMatches, useTranslation} from '~/lib/i18n';
-import {ProductItem} from '~/components/product/ProductItem';
+import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT} from '~/lib/jeweliette-catalog';
+import {
+  JEWELIETTE_CATALOG_FILTER_FRAGMENT,
+  JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT,
+} from '~/lib/jeweliette-catalog';
 import {readCustomerProfile} from '~/lib/profile/customer.server';
 import {rankProductIds} from '~/lib/recommendation/rank';
 import {toProductTraits} from '~/lib/recommendation/traits';
-import {CatalogFilters} from '~/components/collections/CatalogFilters';
+import {CollectionProducts} from '~/components/collections/CollectionProducts';
 import {readCatalogFilters} from '~/lib/search';
-
-const SORT_OPTIONS: Record<
-  string,
-  {
-    labelKey: MessageKey;
-    sortKey: ProductCollectionSortKeys;
-    reverse: boolean;
-  }
-> = {
-  featured: {
-    labelKey: 'catalog.sort.featured',
-    sortKey: 'COLLECTION_DEFAULT',
-    reverse: false,
-  },
-
-  bestselling: {
-    labelKey: 'catalog.sort.bestselling',
-    sortKey: 'BEST_SELLING',
-    reverse: false,
-  },
-
-  newest: {
-    labelKey: 'catalog.sort.newest',
-    sortKey: 'CREATED',
-    reverse: true,
-  },
-
-  'price-asc': {
-    labelKey: 'catalog.sort.priceAsc',
-    sortKey: 'PRICE',
-    reverse: false,
-  },
-
-  'price-desc': {
-    labelKey: 'catalog.sort.priceDesc',
-    sortKey: 'PRICE',
-    reverse: true,
-  },
-
-  'for-you': {
-    labelKey: 'catalog.sort.forYou',
-    sortKey: 'COLLECTION_DEFAULT',
-    reverse: false,
-  },
-};
+import {
+  ALL_CATALOG_SORTS,
+  CATALOG_SORT_OPTIONS,
+  resolveCatalogSort,
+} from '~/lib/catalog-sort';
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const t = translatorFromMatches(matches);
@@ -73,8 +34,10 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
 export async function loader({context, params, request}: Route.LoaderArgs) {
   if (!params.handle) {throw redirect('/collections');}
   const url = new URL(request.url);
-  const requestedSort = url.searchParams.get('sort') || 'featured';
-  const validSort = Object.prototype.hasOwnProperty.call(SORT_OPTIONS, requestedSort,) ? requestedSort : 'featured';
+  const validSort = resolveCatalogSort(
+    url.searchParams.get('sort'),
+    ALL_CATALOG_SORTS,
+  );
   const {selectedFilters, filters, priceMin, priceMax} = readCatalogFilters(url.searchParams);
   const loggedIn = await context.customerAccount.isLoggedIn().catch(() => false);
   const sort = validSort === 'for-you' && !loggedIn ? 'featured' : validSort;
@@ -92,8 +55,8 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
       variables: {
         handle: params.handle,
         filters,
-        sortKey: SORT_OPTIONS[sort].sortKey,
-        reverse: SORT_OPTIONS[sort].reverse,
+        sortKey: CATALOG_SORT_OPTIONS[sort].sortKey,
+        reverse: CATALOG_SORT_OPTIONS[sort].reverse,
         ...paginationVariables,
       },
     },
@@ -196,75 +159,21 @@ export default function CollectionPage() {
         ) : null}
       </header>
 
-      <Pagination
-        key={paginationKey}
-        connection={products}
-      >
-        {({
-            nodes,
-            PreviousLink,
-            NextLink,
-            isLoading,
-          }) => (
-          <>
-            <CatalogFilters
-              filters={products.filters}
-              selectedFilters={selectedFilters}
-              priceMin={priceMin}
-              priceMax={priceMax}
-              clearHref={`/collections/${collection.handle}`}
-              currencyCode={
-                nodes[0]?.priceRange.minVariantPrice.currencyCode
-              }
-              sort={sort}
-              sortOptions={Object.entries(SORT_OPTIONS)
-                .filter(([value]) => value !== 'for-you' || canPersonalize)
-                .map(([value, option]) => ({
-                  value,
-                  label: t(option.labelKey),
-                }))}
-            />
-
-            <p className="mt-4 text-xs uppercase tracking-widest text-primary">
-              {t('catalog.piecesLoaded', {count: nodes.length})}
-            </p>
-
-            <div className="mt-6 flex justify-center">
-              <PreviousLink className="inline-flex min-h-10 items-center border-b border-primary text-[11px] uppercase tracking-widest text-primary">
-                {isLoading ? t('common.loading') : t('common.loadPrevious')}
-              </PreviousLink>
-            </div>
-
-            {nodes.length > 0 ? (
-              <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
-                {nodes.map((product, index) => (
-                  <ProductItem
-                    key={product.id}
-                    product={product}
-                    loading={index < 8 ? 'eager' : 'lazy'}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-8 border-y border-line py-16 text-center">
-                <h2 className="font-display text-2xl">
-                  {t('catalog.noPieces')}
-                </h2>
-
-                <p className="mt-3 text-sm text-primary">
-                  {t('catalog.noPiecesHint')}
-                </p>
-              </div>
-            )}
-
-            <div className="mt-12 flex justify-center">
-              <NextLink className="inline-flex min-h-11 items-center border border-primary px-6 text-[11px] uppercase tracking-widest text-primary transition-colors hover:bg-bark hover:text-white">
-                {isLoading ? t('common.loading') : t('common.loadMore')}
-              </NextLink>
-            </div>
-          </>
-        )}
-      </Pagination>
+      <CollectionProducts
+        products={products}
+        paginationKey={paginationKey}
+        selectedFilters={selectedFilters}
+        priceMin={priceMin}
+        priceMax={priceMax}
+        clearHref={`/collections/${collection.handle}`}
+        sort={sort}
+        sortOptions={ALL_CATALOG_SORTS.filter(
+          (value) => value !== 'for-you' || canPersonalize,
+        ).map((value) => ({
+          value,
+          label: t(CATALOG_SORT_OPTIONS[value].labelKey),
+        }))}
+      />
 
       <Analytics.CollectionView
         data={{
@@ -315,6 +224,7 @@ const LEGACY_PRODUCT_ITEM_FRAGMENT = `#graphql
 
 const COLLECTION_QUERY = `#graphql
   ${JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT}
+  ${JEWELIETTE_CATALOG_FILTER_FRAGMENT}
 
   query Collection(
     $handle: String!
@@ -348,16 +258,7 @@ const COLLECTION_QUERY = `#graphql
         }
 
         filters {
-          id
-          label
-          type
-          values {
-            id
-            label
-            count
-            input
-            swatch { color image { previewImage { url } } }
-          }
+          ...JewelietteCatalogFilter
         }
 
         pageInfo {
