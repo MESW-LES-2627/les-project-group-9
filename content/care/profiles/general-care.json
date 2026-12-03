@@ -1,0 +1,23 @@
+{
+  "handle": "general-care",
+  "title": "General jewelry care (fallback)",
+  "materials": [],
+  "usage_precautions": "Put your jewelry on after perfume, lotions, cosmetics and hairspray have dried.\nRemove it before swimming, bathing, showering, exercising, sleeping, cleaning or handling household chemicals.",
+  "cleaning": "Wipe the piece gently with a soft, dry, lint-free cloth after wearing it.\nDo not use chemical cleaners, jewelry dips, polishing cloths, abrasives or ultrasonic cleaners. If the piece needs more than a dry wipe, contact us for advice first.",
+  "drying": "If the piece gets wet, pat it dry straight away with a soft cloth and let it air dry completely before storing it.\nDo not use a hair dryer or any other heat source.",
+  "storage": "Store each piece separately in a dry pouch or box, away from humidity, heat and direct sunlight, so that pieces do not scratch or tangle.",
+  "long_term_maintenance": "Check clasps, settings and fastenings from time to time.\nIf you notice a loose stone, a damaged clasp or a change in the finish, stop wearing the piece and contact us.",
+  "watch_water_guidance": null,
+  "general_fallback": true,
+  "review_notes": {
+    "source_data": [
+      "No product data: this text is deliberately not material-specific. It is shown only on products without an approved profile of their own, once this fallback is approved.",
+      "Authored with AI assistance; not manufacturer-verified."
+    ],
+    "reviewer_checks": [
+      "Confirm every instruction is safe for every piece the store sells or may sell, including watches, plated finishes, pearls, mother-of-pearl, stones and leather or faux leather straps.",
+      "Confirm that a dry, lint-free cloth is an acceptable default for all pieces, and that contacting the store is how shoppers should ask for advice.",
+      "Approve only after the text is checked with the merchant or manufacturer."
+    ]
+  }
+}

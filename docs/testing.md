@@ -124,6 +124,7 @@ npx playwright test --ui                     # step through tests in a browser
 | `order-ratings.spec.ts` | US-058 rating endpoint on the preview server: GET is 405; POST without a same-site `Origin` is 403; an anonymous POST with forged identity fields is 401; responses are `no-store`. Nothing reaches Shopify |
 | `rating-comments.spec.ts` | US-059 comment endpoint, same checks as the rating endpoint (405, 403, 401 with forged identity and status fields, `no-store`). Nothing reaches Shopify |
 | `product-reviews.spec.ts` | US-060: a product page has a "Reviews" region that finishes loading and shows a known state (on mock.shop: not available) or a summary; when the invitation shows, its link goes to `/account/orders`. No product names or prices |
+| `care.spec.ts` | US-077: the product page's Care instructions accordion is a 44px target, opens and closes with Enter, shows care topics or the contact-for-advice message, and fits a 375px screen; a product with an approved care profile shows its topics. That last test **skips** when no product has an approved profile (mock.shop in CI, or before the profiles are approved). No product names or prices |
 | `localized-flows.spec.ts` | In fresh `pt-PT` and `fr-FR` browsers: home (title, announcement, hero link), collection (sort and "pieces loaded" label), product page (add to bag or sold out, description accordion), empty bag, search, logged-out favorites, 404 page. Interface text only; catalog content is not asserted |
 
 Customer account routes (`/account/*`) are not covered, because they need Shopify Customer Account OAuth. Only the storefront's own `return_to` check on `/account/login` runs here (`login-redirect.spec.ts`).
@@ -168,6 +169,16 @@ STAGING_URL=https://<staging-storefront> npm run test:staging:google-sign-in
 | Components | `RatingComment.test.tsx`, `ProductReviews.test.tsx` | All UI states, keyboard and focus, EN/PT/FR |
 | E2E (preview) | `rating-comments.spec.ts`, `product-reviews.spec.ts` | Endpoint rejections; the reviews region renders on a real product page |
 | **Not automated** | — | A real signed-in comment, publishing it in the Shopify admin and seeing it on the product page, and the real `fields.product_id` filter. Follow [architecture.md → Staging verification for comments and reviews](architecture.md#staging-verification-for-comments-and-reviews-manual). |
+
+### Product care (US-077): what each layer proves
+
+Unit tests (`care.test.ts`, `care-loader.test.ts`, `care-profile-content.test.ts`,
+`sync-care-profiles.test.ts` with the fake Shopify in `tests/unit/support/care-fakes.ts`)
+cover the approval and fallback rules, watch water guidance, the language-neutral queries,
+the content files and the create-only script. Component tests cover the accordion states and
+labels in EN, PT and FR. The E2E spec runs on any store; real Shopify translations of profile
+text and the cache delay after an admin edit are checked by hand. See
+[care.md → Tests](care.md#tests).
 
 ### Writing E2E tests
 

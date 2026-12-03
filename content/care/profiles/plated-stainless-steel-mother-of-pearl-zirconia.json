@@ -1,0 +1,25 @@
+{
+  "handle": "plated-stainless-steel-mother-of-pearl-zirconia",
+  "title": "Gold-plated stainless steel with mother-of-pearl and cubic zirconia",
+  "materials": ["Stainless steel", "Gold-plated finish", "Mother-of-pearl", "Cubic zirconia stones"],
+  "usage_precautions": "Mother-of-pearl is soft and sensitive to acids, chemicals, heat and prolonged moisture, so the whole piece is cared for as gently as the mother-of-pearl needs.\nPut the piece on after perfume, lotions, cosmetics and hairspray have dried. Remove it before swimming, bathing, showering, exercising, sleeping, cleaning or handling household chemicals, and avoid knocks.",
+  "cleaning": "Wipe the piece gently with a soft, dry, lint-free cloth after wearing it, without pressing on the mother-of-pearl or pulling on the stone settings.\nDo not wet, rinse or soak the piece, and do not use soap, chemical cleaners, jewelry dips, polishing cloths, brushes, abrasives, steam or ultrasonic cleaners.",
+  "drying": "If the piece gets wet, pat it dry at once with a soft, dry cloth and let it air dry completely at room temperature before storing it.\nDo not use a hair dryer or any other heat source.",
+  "storage": "Store the piece on its own in a soft, dry pouch or a lined box, away from humidity, heat and direct sunlight, and away from harder pieces that could scratch the mother-of-pearl.",
+  "long_term_maintenance": "Plating wears gradually with use and friction, and mother-of-pearl can lose its lustre if exposed to chemicals or heat; following these steps helps both last longer.\nCheck the mother-of-pearl, the stones and the bangle opening from time to time. If anything is loose, cracked or damaged, stop wearing the piece and contact us.",
+  "watch_water_guidance": null,
+  "general_fallback": false,
+  "review_notes": {
+    "source_data": [
+      "moonlight-eye-bangle: description: 'Gold-plated stainless steel ... Central mother-of-pearl stone, marquise shape; Surrounded by cubic zirconia in point setting'; custom.gemstone = mother-of-pearl; shopify.jewelry-material = gold-plated, stainless-steel, pearls.",
+      "The steel would tolerate a damp cloth, but mother-of-pearl should not be wetted, so the profile recommends a dry cloth only for the complete piece (no conflicting method).",
+      "Authored with AI assistance; not manufacturer-verified."
+    ],
+    "reviewer_checks": [
+      "The material metafield says 'pearls' while the description and gemstone say 'mother-of-pearl'. Confirm which is correct.",
+      "The description says the steel is 'water and oxidation resistant'. This profile deliberately does not repeat that claim; confirm it with the manufacturer before adding any water advice.",
+      "Confirm how the mother-of-pearl and the zirconia are set (glued or mechanical).",
+      "The product offers personalization gem colors (white, ruby). Confirm this profile is safe for those options."
+    ]
+  }
+}

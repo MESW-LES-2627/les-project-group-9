@@ -19,7 +19,8 @@
     "test:staging:google-sign-in": "playwright test --config playwright.staging.config.ts",
     "blog:sync": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sync-blog-articles.ts",
     "blog:images": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/upload-blog-images.ts",
-    "blog:checklist": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-blog-image-checklist.ts"
+    "blog:checklist": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-blog-image-checklist.ts",
+    "care:sync": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sync-care-profiles.ts"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {

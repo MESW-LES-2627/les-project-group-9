@@ -1,0 +1,25 @@
+{
+  "handle": "watch-stainless-steel-faux-leather",
+  "title": "Watch: stainless steel with faux leather strap",
+  "materials": ["Stainless steel", "Faux leather strap"],
+  "usage_precautions": "Keep the watch and its faux leather strap away from perfume, lotions, cosmetics, hairspray and household chemicals, which can stain or damage the strap.\nAvoid knocks, strong magnets and extreme heat or cold, and do not leave the watch in direct sunlight.",
+  "cleaning": "Wipe the case and the strap gently with a soft, dry, lint-free cloth.\nDo not wet or soak the watch or the strap, and do not use soap, chemical cleaners, polishing cloths, brushes, abrasives or ultrasonic cleaners.",
+  "drying": "If the watch or the strap gets wet, pat them dry at once with a soft, dry cloth and let the strap air dry flat at room temperature, away from direct heat.\nDo not use a hair dryer or any other heat source.",
+  "storage": "Store the watch in a dry box or pouch, away from humidity, heat and direct sunlight. Lay the strap flat or loosely fastened, without folding or bending it sharply.",
+  "long_term_maintenance": "Faux leather wears and can crack with time, moisture and bending; following these steps helps it last longer.\nCheck the strap and the buckle from time to time. If the strap cracks, or the watch stops or shows moisture under the glass, stop wearing it and contact us.",
+  "watch_water_guidance": "No water-resistance rating has been confirmed for this watch, so treat it as not water resistant.\nRemove it before washing your hands, showering, bathing, swimming or exercising, and do not wear it in heavy rain. If it gets wet, dry it at once and contact us.",
+  "general_fallback": false,
+  "review_notes": {
+    "source_data": [
+      "heart-watch-with-animal-engraving: category Watches; shopify.watch-material = faux-leather, stainless-steel; band color Burgundy; display analog.",
+      "The description is a generic text about the whole watch range (it mentions steel, leather, silicone and polyurethane bands across the range) and states nothing about this watch's water resistance.",
+      "The material metafield does not say which part is steel and which is faux leather; the profile assumes a stainless steel case and a faux leather strap.",
+      "Authored with AI assistance; not manufacturer-verified."
+    ],
+    "reviewer_checks": [
+      "Confirm the case is stainless steel and the strap faux leather, and whether the crystal, buckle or dial use other materials (for example crystals or pearls).",
+      "Obtain the manufacturer's water-resistance rating for this watch. If there is one, rewrite watch_water_guidance from it; if there is none, keep the 'treat it as not water resistant' text.",
+      "Confirm the movement type; battery replacement advice was deliberately left out."
+    ]
+  }
+}

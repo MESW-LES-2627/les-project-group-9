@@ -23,11 +23,14 @@ import {AllergenBadge} from '~/components/product/AllergenBadge';
 import {FavoriteButton} from '~/components/product/FavoriteButton';
 import {FittingRoomButton} from '~/components/product/FittingRoomButton';
 import {TryOnSection} from '~/components/product/TryOnSection';
+import {CareInstructions} from '~/components/product/CareInstructions';
 import {
   ProductReviews,
   ProductReviewsLoading,
 } from '~/components/product/ProductReviews';
 import {loadProductReviews} from '~/lib/ratings/product-reviews.server';
+import {loadProductCare} from '~/lib/care/care.server';
+import {JEWELIETTE_CARE_PROFILE_FRAGMENT} from '~/lib/care/care';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {
   JEWELIETTE_MATERIAL_METAFIELD_FRAGMENT,
@@ -77,8 +80,12 @@ export async function loader(args: Route.LoaderArgs) {
     withCache: args.context.withCache,
   });
 
+  // Awaited after the deferred queries start; only approved content is returned.
+  const care = await loadProductCare(args.context.storefront, product);
+
   return {
     product,
+    care,
     customization: parseProductCustomization(product),
     recommendations,
     reviews,
@@ -104,7 +111,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product, customization, recommendations, reviews, isMobile} =
+  const {product, care, customization, recommendations, reviews, isMobile} =
     useLoaderData<typeof loader>();
   const t = useTranslation();
   const [readyProductId, setReadyProductId] = useState<string | null>(null);
@@ -326,6 +333,8 @@ export default function Product() {
                 </ul>
               </details>
             ) : null}
+
+            <CareInstructions care={care} />
           </div>
         </div>
       </div>
@@ -417,6 +426,9 @@ const PRODUCT_FRAGMENT = `#graphql
     gemstone: metafield(namespace: "custom", key: "gemstone") { value }
     gemColor: metafield(namespace: "custom", key: "gem_color") { value }
     allergens: metafield(namespace: "custom", key: "allergens") { value }
+    careProfile: metafield(namespace: "jeweliette", key: "care_profile") {
+      reference { ... on Metaobject { ...JewelietteCareProfile } }
+    }
     ...ProductCustomizationFields
     images(first: 10) { nodes { id url altText width height } }
     media(first: 10) {
@@ -449,6 +461,7 @@ const PRODUCT_FRAGMENT = `#graphql
   ${PRODUCT_VARIANT_FRAGMENT}
   ${JEWELIETTE_MATERIAL_METAFIELD_FRAGMENT}
   ${PRODUCT_CUSTOMIZATION_FRAGMENT}
+  ${JEWELIETTE_CARE_PROFILE_FRAGMENT}
 ` as const;
 
 const PRODUCT_QUERY = `#graphql

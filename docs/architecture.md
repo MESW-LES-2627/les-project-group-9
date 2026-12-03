@@ -9,6 +9,7 @@ the code; anything that was not is marked **unverified**.
 - [Shopify APIs and GraphQL](#shopify-apis-and-graphql)
 - [Product customization](#product-customization)
 - [Blog (US-044)](#blog-us-044)
+- [Product care instructions (US-077)](#product-care-instructions-us-077)
 - [Order ratings (US-058)](#order-ratings-us-058)
 - [Session and cart](#session-and-cart)
 - [Customer authentication](#customer-authentication)
@@ -118,6 +119,12 @@ Request
   `app/graphql/admin/BlogArticles.ts`, the shared token exchange (`admin-token.server.ts`) and
   `ADMIN_API_VERSION` (`app/lib/admin-api-version.ts`), with their own credentials
   (`BLOG_PUBLISHER_CLIENT_ID`/`_SECRET`). See [blog.md](blog.md).
+  The local care script (`scripts/sync-care-profiles.ts`, US-077) uses
+  `app/graphql/admin/CareProfiles.ts` and its own credentials
+  (`CARE_CONTENT_CLIENT_ID`/`_SECRET`). The plumbing both kinds of script share (dry-run flag,
+  domain and credential checks, token, GraphQL caller, safe errors) is
+  `scripts/admin-script.ts`, which takes the credential variable names as a parameter and
+  never falls back to other credentials. See [care.md](care.md).
 - **Customer Account API**: documents live in `app/graphql/customer-account/`. They are
   a separate codegen project (see `.graphqlrc.ts`). Account routes call
   `customerAccount.handleAuthStatus()` (or use the `account` layout loader) before querying.
@@ -683,6 +690,20 @@ articles in `content/blog/journal/` are synced to Shopify by `npm run blog:sync`
 unpublished, updates managed fields) and their images uploaded by `npm run blog:images`; both
 are dry runs unless `--write`. Details, setup and manual steps: [blog.md](blog.md).
 
+## Product care instructions (US-077)
+
+The product page shows a **Care instructions** accordion (`components/product/CareInstructions.tsx`).
+Its content is a Shopify `jeweliette_care_profile` metaobject referenced by the product
+metafield `jeweliette.care_profile` (Storefront API, `@inContext`). Only profiles whose
+`approved` field is `true` are shown; without one, the loader looks up an approved general
+fallback (`care.server.ts`, one extra Storefront query only in that case), and otherwise the
+page shows a translated contact-for-advice message. Watch water guidance is shown only from
+the approved profile of a product in the Watches taxonomy category. Rules are in
+`app/lib/care/care.ts` and return codes and Shopify text only. The model is created and the
+reviewed profiles are loaded unapproved by the local `npm run care:sync` script
+(create-only, dry run unless `--write`). Details, approval workflow and limitations:
+[care.md](care.md).
+
 ## Order ratings (US-058)
 
 A signed-in shopper gives each distinct product of a **fully delivered** order a 1–5 star
@@ -1139,6 +1160,7 @@ See [testing.md](testing.md). In short:
 | Change product customization options | Metafield definitions in the Shopify admin (see [Product customization](#product-customization)); rules in `app/lib/customization.ts`; cart check in `app/lib/customization.server.ts`; UI in `components/product/ProductCustomization.tsx`, `ProductForm.tsx` and `cart/CartLineItem.tsx`. |
 | Change order ratings | Rules in `app/lib/ratings/` (`delivery.ts`, `rating.ts`), Shopify access in `order-eligibility.server.ts` and `rating-store.server.ts`, endpoint `routes/api.order-ratings.tsx`, UI `components/account/OrderRatings.tsx`. See [Order ratings](#order-ratings-us-058). |
 | Change rating comments or product reviews | Rules in `app/lib/ratings/comment.ts` (length, normalisation) and `reviews.ts` (average); storage in `comment-store.server.ts`; product page data in `product-reviews.server.ts`; endpoint `routes/api.rating-comments.tsx`; UI `components/account/RatingComment.tsx` and `components/product/ProductReviews.tsx`. See [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060). |
+| Change product care instructions | Content and approval: the Shopify admin (Care profile metaobjects, the product's Care profile metafield). Rules in `app/lib/care/care.ts`, fallback lookup in `care.server.ts`, UI `components/product/CareInstructions.tsx`, new profiles in `content/care/` + `npm run care:sync`. See [care.md](care.md). |
 | Add a customer preference | `PreferenceProfile` (`profile/types.ts`), `profile/preferences.ts` (normalise/parse), `PreferencesForm.tsx`, tests. |
 | Change the blog or article pages | Routes `blogs.*.tsx`; cards and byline in `components/blog/`; SEO tags in `contentMeta()` (`lib/blog/content.ts`); allowed article HTML in `lib/safe-html.ts`; layout and ratio classes in `components/shared/SafeHtml.tsx`. See [blog.md](blog.md). |
 | Add or edit a Journal article or its images | `content/blog/journal/<handle>.json` (rules in `lib/blog/drafts.ts`, checked by `blog-drafts.test.ts`), `npm run blog:checklist`, then `npm run blog:sync` / `npm run blog:images` (dry runs) and, with approval, `-- --write`. See [blog.md](blog.md#order-of-operations). |

@@ -12,6 +12,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 - [docs/testing.md](docs/testing.md): test layout and how to run the tests
 - [docs/dod.md](docs/dod.md): Definition of Done
 - [docs/blog.md](docs/blog.md): blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044)
+- [docs/care.md](docs/care.md): product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077)
 - [README.md](README.md): setup and contribution workflow
 
 ## Commands
@@ -30,6 +31,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 | `npm run blog:sync` | US-044 Journal sync: dry run by default; `-- --write` creates missing articles unpublished and updates managed fields, only with explicit approval |
 | `npm run blog:images` | US-044 Journal image upload: dry run by default; `-- --write` uploads images and places them, only with explicit approval |
 | `npm run blog:checklist` | Regenerates the Journal image checklist from the article slots |
+| `npm run care:sync` | US-077 care profiles: dry run by default; `-- --write` creates the care definitions, missing profiles (always unapproved) and empty product assignments, only with explicit approval |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store (never in CI; writes only with `RATINGS_STAGING_CONFIRM_WRITES`) |
 | `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of Google sign-in on the staging storefront (needs `STAGING_URL`; never in CI; enters no credentials) |
 
@@ -71,7 +73,9 @@ app/lib/                   Domain logic and utilities (pure where possible)
   safe-html.ts                        Allow-list HTML parser for article bodies (no dangerouslySetInnerHTML)
   blog/                               Blog paths and SEO meta, Journal handle, article source rules,
                                       body generation, sync plan, image files and checklist (US-044)
-  admin-api-version.ts                The one Admin API version (ratings and the blog scripts)
+  care/                               Product care (US-077): model constants, approval and fallback
+                                      rules, fallback loader, profile content validation and sync plan
+  admin-api-version.ts                The one Admin API version (ratings and the local scripts)
 app/graphql/customer-account/  Customer Account API documents
 app/graphql/admin/         Admin API documents (no codegen; server-only or scripts)
 app/assets/                logo.svg and models/face_landmarker.task (imported with `?url`)
@@ -81,7 +85,10 @@ tests/{unit,components,e2e}/
 tests/staging/             Opt-in checks against a real store (never in CI)
 content/blog/journal/      Versioned English articles (JSON) for the Journal (US-044); images/ holds
                            the generated image checklist and the upload manifest (images git-ignored)
-scripts/                   Local Node scripts (type stripping, `.ts` imports); never deployed
+content/care/              Care profiles (JSON, with repository-only review notes) and product
+                           assignments for `care:sync` (US-077)
+scripts/                   Local Node scripts (type stripping, `.ts` imports); never deployed.
+                           admin-script.ts holds the shared token/GraphQL/dry-run plumbing
 docs/                      Technical and process documentation
 ```
 

@@ -1,0 +1,16 @@
+{
+  "assignments": [
+    {"product": "marea-earrings", "profile": "plated-stainless-steel", "reason": "jewelry-material: gold-plated, stainless-steel; no stones."},
+    {"product": "turtle-hoop-charm", "profile": "plated-stainless-steel", "reason": "jewelry-material: stainless-steel, gold-plated; no stones."},
+    {"product": "customizable-round-signet-ring", "profile": "plated-stainless-steel", "reason": "jewelry-material: gold-plated, silver-plated, stainless-steel; no stones."},
+    {"product": "aura-bracelet", "profile": "plated-stainless-steel-zirconia", "reason": "jewelry-material: stainless-steel, gold-plated, zirconia."},
+    {"product": "gold-butterfly-earrings", "profile": "plated-stainless-steel-zirconia", "reason": "jewelry-material: gold-plated, stainless-steel, zirconia; the description confirms zirconia and gold plating."},
+    {"product": "moonlight-eye-bangle", "profile": "plated-stainless-steel-mother-of-pearl-zirconia", "reason": "Description: gold-plated stainless steel, mother-of-pearl stone, cubic zirconia; gemstone: mother-of-pearl."},
+    {"product": "teardrop-pave-necklace", "profile": "plated-zinc-crystal", "reason": "jewelry-material: zinc, gold-plated, silver-plated; gemstone: crystal."},
+    {"product": "heart-watch-with-animal-engraving", "profile": "watch-stainless-steel-faux-leather", "reason": "Watches category; watch-material: faux-leather, stainless-steel."}
+  ],
+  "unassigned": [
+    {"product": "crystal-necklace", "reason": "Materials unclear: only generic 'metal' and 'precious/semi-precious stones', no description; base metal, finish and stone type unknown."},
+    {"product": "customization", "reason": "Personalization add-on charge, not a physical piece."}
+  ]
+}

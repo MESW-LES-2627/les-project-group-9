@@ -1,0 +1,24 @@
+{
+  "handle": "plated-stainless-steel-zirconia",
+  "title": "Gold-plated stainless steel with cubic zirconia",
+  "materials": ["Stainless steel", "Gold-plated finish", "Cubic zirconia stones"],
+  "usage_precautions": "Put the piece on after perfume, lotions, cosmetics and hairspray have dried; these products can dull the plating and leave a film on the stones.\nRemove it before swimming (chlorine or sea water), bathing, showering, exercising, sleeping, cleaning or handling household chemicals, and avoid knocks that could loosen a stone.",
+  "cleaning": "Wipe the piece gently with a soft, dry, lint-free cloth after wearing it, without pulling on the stone settings.\nIf needed, use a soft cloth lightly dampened with lukewarm water, then dry the piece straight away. Do not soak it.\nDo not use chemical cleaners, jewelry dips, polishing cloths, brushes, abrasives or ultrasonic cleaners, which can remove the plating or loosen the stones.",
+  "drying": "Pat the piece dry with a soft cloth straight after any contact with water, paying attention to the stone settings, and let it air dry completely before storing it.\nDo not use a hair dryer or any other heat source.",
+  "storage": "Store the piece on its own in a dry pouch or box, away from humidity, heat and direct sunlight, so that the stones cannot scratch other pieces or the plating.",
+  "long_term_maintenance": "Plating wears gradually with use and friction; following these steps helps it last longer.\nCheck the stones and fastenings from time to time. If a stone moves or is missing, or the finish changes, stop wearing the piece and contact us.",
+  "watch_water_guidance": null,
+  "general_fallback": false,
+  "review_notes": {
+    "source_data": [
+      "aura-bracelet: shopify.jewelry-material = stainless-steel, gold-plated, zirconia; color Gold; custom.gem_color = Zirconia.",
+      "gold-butterfly-earrings: shopify.jewelry-material = gold-plated, stainless-steel, zirconia; custom.gemstone = zirconia; description: 'stud earring with zirconia diamond. Gold plated.'",
+      "Authored with AI assistance; not manufacturer-verified."
+    ],
+    "reviewer_checks": [
+      "Both products offer personalization gem options that include 'Ruby' (custom.customization_gem_options / customization_gem_colors). Confirm what that stone is and whether this profile is safe for it; if not, these products need a different profile.",
+      "Confirm how the stones are set (claw, bezel or glued); glued stones may need stricter advice about water.",
+      "Confirm that a cloth lightly dampened with lukewarm water is safe for the plating and the settings."
+    ]
+  }
+}
