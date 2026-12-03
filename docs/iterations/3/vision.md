@@ -10,11 +10,11 @@ Jeweliette brings some of the guidance of an in-store visit to online shopping. 
 
 ## 3. Product Pillars
 
-Each pillar separates what exists in the code on `main` (as merged on 2026-11-20) from what is roadmap. Story status is in [Section 6](#6-user-stories) and [mvp.md](./mvp.md); technical detail is in [docs/architecture.md](../../architecture.md).
+Each pillar separates what exists in the code on `main` (as of 2026-12-03) from what is roadmap. Story status is in [Section 6](#6-user-stories) and [mvp.md](./mvp.md); technical detail is in [docs/architecture.md](../../architecture.md).
 
 ### Personalisation within defined limits
 
-- **Restricted customization (E06):** on products the merchant marks as customizable, the shopper can pick a gem colour from a list set in the Shopify admin and add an engraving up to a set length (at most 40 characters). There is no free choice of metals, stones or settings. Price changes for customized pieces (US-028) are closed on GitHub, but the code on `main` does not yet implement them; the change is on an unmerged branch.
+- **Restricted customization (E06):** on products the merchant marks as customizable, the shopper can pick a gem colour from a list set in the Shopify admin and add an engraving up to a set length (at most 40 characters). There is no free choice of metals, stones or settings. Any personalization adds a charge, shown in the Personalize dialog and added to the cart (US-028).
 - **Custom design builder (E14, Post-MVP):** building a piece from a base, metal, chain, gems and charms (US-050 to US-057) is roadmap only.
 - **Multi-piece styling:** the fitting room keeps variants that support try-on and opens them together as one look. Today this covers earrings and necklaces only; rings, bracelets and watches cannot be tried on.
 - **Front-camera try-on (E04):** on a phone, earrings and necklaces with a transparent overlay image are drawn on the live camera image using face landmarks, with a photo fallback; computers show a QR code. It is not AR surface placement, and only variants the merchant has prepared are supported.
@@ -29,8 +29,8 @@ Each pillar separates what exists in the code on `main` (as merged on 2026-11-20
 ### A boutique-style service online
 
 - **Languages (E12):** English (US), European Portuguese and French for the interface; catalog content is translated in Shopify.
-- **Ratings (E15):** verified buyers can rate each product of a fully delivered order (US-058), stored privately. Comments (US-059) and showing ratings to other shoppers (US-060) are closed on GitHub, but the code on `main` does not yet implement them. Sorting and filtering (US-061) and moderation (US-062) are Post-MVP.
-- **Planned MVP additions:** a dedicated Trending page that shows an editorial selection managed in Shopify (US-076, open), merchant- or manufacturer-approved care instructions that account for mixed materials (US-077, open), and Sign in with Google through Shopify Customer Accounts (US-078, closed on GitHub on 2026-11-29).
+- **Ratings (E15):** verified buyers can rate each product of a fully delivered order (US-058), stored privately. They can add a comment, published after review in the Shopify admin (US-059), and the product page shows the average, the count and the published comments (US-060). Sorting and filtering (US-061) and moderation (US-062) are Post-MVP.
+- **Recent MVP additions:** a dedicated Trending page that shows an editorial selection managed in Shopify (US-076), approved care instructions that account for mixed materials (US-077), and Sign in with Google through Shopify Customer Accounts (US-078).
 - **Post-MVP:** an immersive, scroll-based product presentation (US-079) and an interactive homepage hero (US-080). Animation libraries such as Lenis or GSAP are options to evaluate, not committed dependencies.
 
 ## 4. Product Principles
@@ -47,13 +47,13 @@ The outcomes are intended, not measured.
 | :--- | :--- | :--- |
 | Worry about metal allergies and ring sizing | Allergy profile with warnings based on product data, saved ring sizes and a size guide | Better-informed purchases and fewer avoidable returns |
 | Hard to picture several pieces together | Fitting room and front-camera try-on for earrings and necklaces | More confidence when combining pieces |
-| Generic catalogue browsing | Suggestions from favorites and preferences; an editorial Trending selection (planned) | Faster discovery of suitable pieces |
+| Generic catalogue browsing | Suggestions from favorites and preferences; an editorial Trending selection | Faster discovery of suitable pieces |
 
 ## 6. User Stories
 
 All **80 user stories** (US-001 to US-080) are listed below, grouped by epic: **60 are in the MVP milestone and 20 in the Post-MVP milestone**. Milestones describe release scope only; they are not the iteration commitment or the implementation status (see [mvp.md](./mvp.md)).
 
-Source: GitHub issues and milestones of `MESW-LES-2627/les-project-group-9`, read on 2026-11-20 through the public REST API (all 128 issues, including closed ones). Milestone and open/closed state can change after that date; GitHub is the reference. US-076 to US-080 (#173 to #177) were added to the backlog on 2026-11-20.
+Source: GitHub issues and milestones of `MESW-LES-2627/les-project-group-9`, read on 2026-12-03 through the GitHub REST API (all 131 issues, including closed ones). Milestone and open/closed state can change after that date; GitHub is the reference. US-076 to US-080 (#173 to #177) were added to the backlog on 2026-11-20.
 
 The MVP scope only is in [mvp.md](./mvp.md).
 
