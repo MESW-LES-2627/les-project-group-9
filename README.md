@@ -21,8 +21,16 @@ code offers:
   allowed list and an engraving up to a set length, both chosen in a Personalize
   dialog, with a live engraving preview and character validation; personalization adds a
   charge (a Shopify variant, added as a child cart line)
-- **Order ratings** (US-058): 1–5 stars per product of a fully delivered order, stored
-  privately; they are not shown publicly yet
+- **Order ratings and reviews** (US-058 to US-060): 1–5 stars per product of a fully
+  delivered order, plus an optional comment published after review in the Shopify admin;
+  the product page shows the average, the count and the published comments
+- A **3D product viewer** for products with a 3D model in Shopify, falling back to the
+  image gallery (US-011, US-013)
+- A **Trending** page (`/trending`) showing the editorial `trending` collection managed in
+  Shopify (US-076)
+- The **Journal** blog (US-044), with articles kept in `content/blog/journal/` and synced
+  with `npm run blog:sync`
+- **Care instructions** on the product page, from care profiles approved in Shopify (US-077)
 - **English (US), Portuguese (Portugal) and French**: language selection and a fully
   translated interface; catalog content is translated in Shopify ([docs/i18n.md](docs/i18n.md))
 
@@ -60,7 +68,7 @@ npm run dev             # http://localhost:3000
 | `PRIVATE_ADMIN_API_CLIENT_ID`, `PRIVATE_ADMIN_API_CLIENT_SECRET` or `PRIVATE_ADMIN_API_TOKEN` | Server-only Admin API access (`read_metaobjects`, `write_metaobjects`) for order ratings, rating comments and product reviews (US-058 to US-060): a Dev Dashboard app's client credentials, or a legacy custom app's token. Optional: without them ratings and reviews show as unavailable. See [docs/architecture.md → Order ratings](docs/architecture.md#order-ratings-us-058) |
 | `BLOG_PUBLISHER_CLIENT_ID`, `BLOG_PUBLISHER_CLIENT_SECRET` | Local only, for `npm run blog:sync` and `npm run blog:images` (US-044): a Dev Dashboard app with `write_content` (and `write_files` for images), in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/blog.md](docs/blog.md) |
 | `CARE_CONTENT_CLIENT_ID`, `CARE_CONTENT_CLIENT_SECRET` | Local only, for `npm run care:sync` (US-077): a Dev Dashboard app with `read/write_metaobject_definitions`, `read/write_metaobjects` and `read/write_products`, in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/care.md](docs/care.md) |
-| `PUBLIC_CHECKOUT_DOMAIN` | Checkout domain for analytics consent and the CSP. Read in `root.tsx` and `entry.server.tsx`, but missing from `.env.example` |
+| `PUBLIC_CHECKOUT_DOMAIN` | Checkout domain for analytics consent and the CSP (read in `root.tsx` and `entry.server.tsx`) |
 
 With the Shopify CLI linked to the storefront, `npx shopify hydrogen env pull` fills `.env`.
 Never commit `.env` or real tokens.
@@ -108,14 +116,15 @@ app/
                           layout, product, search, shared, try-on
   lib/                    Domain logic: catalog fragments, customization, profile,
                           recommendation, ratings, try-on, search filters, i18n,
-                          blog, safe HTML, session, Hydrogen context
+                          blog, care, safe HTML, session, Hydrogen context
   graphql/customer-account/  Customer Account API documents
-  graphql/admin/          Admin API documents (ratings server-side; blog scripts)
+  graphql/admin/          Admin API documents (ratings and reviews server-side; blog and care scripts)
   styles/tailwind.css     Theme tokens
 tests/unit|components|e2e
 tests/staging             Opt-in checks against a real store (not in CI)
 content/blog/journal/     Journal articles (JSON, English); images/ holds the image checklist and upload manifest
-scripts/                  Local Node scripts (blog draft publisher)
+content/care/             Care profiles (JSON) and product assignments for care:sync (US-077)
+scripts/                  Local Node scripts (Journal sync, images and checklist; care profiles sync)
 docs/                     Documentation (see below)
 ```
 
@@ -128,7 +137,9 @@ npm run test:e2e     # builds, starts preview, runs Playwright
 ```
 
 CI runs lint, typecheck, unit/component tests with coverage thresholds and E2E (against
-mock.shop) on every pull request and on pushes to `main`. It does not run `npm run build`.
+mock.shop) on every pull request and on pushes to `main`. It has no separate `npm run build`
+step: the E2E job builds the app through `npm run preview` (`shopify hydrogen preview --build`,
+without `--codegen`).
 See [docs/testing.md](docs/testing.md).
 
 ## Contributing
@@ -156,6 +167,7 @@ See [docs/testing.md](docs/testing.md).
 | [docs/responsive.md](docs/responsive.md) | Breakpoints, touch targets, mobile testing |
 | [docs/testing.md](docs/testing.md) | Test layout and how to run tests |
 | [docs/blog.md](docs/blog.md) | Blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044) |
+| [docs/care.md](docs/care.md) | Product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077) |
 | [docs/design.md](docs/design.md) | Domain model and design decisions |
 | [docs/dod.md](docs/dod.md) | Definition of Done |
 | [docs/iterations/](docs/iterations/) | Per-iteration vision, MVP, retrospective |
