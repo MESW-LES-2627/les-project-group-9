@@ -11,6 +11,7 @@ the code; anything that was not is marked **unverified**.
 - [Blog (US-044)](#blog-us-044)
 - [Product care instructions (US-077)](#product-care-instructions-us-077)
 - [Order ratings (US-058)](#order-ratings-us-058)
+- [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
 - [Session and cart](#session-and-cart)
 - [Customer authentication](#customer-authentication)
 - [Customer profile: favorites, fitting room, preferences](#customer-profile-favorites-fitting-room-preferences)
@@ -58,7 +59,8 @@ Request
 2. **`app/lib/context.ts`** calls `createHydrogenContext` with the env, a `hydrogen` cache,
    the session, `i18n` and the cart fragment (`CART_QUERY_FRAGMENT` from
    `app/lib/fragments.ts`). It augments `HydrogenCustomCartFragment` so cart calls return the
-   codegen'd cart type. `additionalContext` is empty. `SESSION_SECRET` is required.
+   codegen'd cart type. `additionalContext` adds `withCache` (the worker cache for non-Storefront
+   data, used by the product reviews loader). `SESSION_SECRET` is required.
    The Admin API rating store is created per request from `context.env`
    (`createRatingStore()`), not added to the context.
 3. **`app/root.tsx`**
@@ -97,7 +99,7 @@ Request
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
 | Personal | `favorites`, `fitting-room` |
 | Language | `locale` (POST only: sets the language cookie and redirects back) |
-| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.order-ratings` (POST only, US-058) |
+| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
 | Content | `pages.$handle`, `policies._index`, `policies.$handle`, `blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle` |
 | SEO | `[robots.txt]`, `[sitemap.xml]`, `sitemap.$type.$page[.xml]` |
 | Fallback | `$` (404) |
@@ -227,8 +229,8 @@ product should share the same framing, so one `engraving_area` fits them all.
   price and cart line follow. It then holds the gem colour fieldset (`ProductCustomization.tsx`, first colour preselected;
   gems with a `swatch` are 44px round pictures with the name visually hidden and shown next
   to the legend once picked)
-  above the engraving row, then an `Add personalized piece · {price}` button (the selected
-  variant's price until US-028 adds surcharges). The button needs a choice to add (a gem
+  above the engraving row, then an `Add personalized piece · {price}` button (the piece's
+  price plus the personalization charge, see below). The button needs a choice to add (a gem
   colour or a non-empty engraving, i.e. `customizationAttributes()` is not empty) and is
   disabled while the engraving is invalid, the piece is sold out, the allergen profile is
   loading or the add is in flight. A product may have gem colours only or an engraving
@@ -397,7 +399,7 @@ metafields (namespace `custom`) through the Customer Account API.
 | --- | --- | --- |
 | `custom.favorites` | `profile/schema.ts`, max 500 GIDs | `POST /api/profile/favorites` `{add?, remove?}` |
 | `custom.fitting_room` | `profile/fitting-room.ts`, max 50 **variant** GIDs (one per colourway) | `POST /api/profile/fitting-room` `{add?, remove?}` |
-| `custom.preferences` | `profile/preferences.ts` (allergies, skin tone/undertone, ring sizes per finger, preferred materials/colours/gemstones) | `POST /api/profile/preferences` |
+| `custom.preferences` | `profile/preferences.ts` (allergies, skin tone/undertone, ring sizes per finger, preferred materials/colours/gemstones) | `POST /api/profile/preferences` (update); `DELETE` deletes all preferences (US-071) |
 
 - **Fields** (Template Method): each metafield is a `ProfileField` subclass
   (`profile/profile-field.ts`). The base class's `nextValue(profile, change)` is the shared
@@ -1154,6 +1156,7 @@ See [testing.md](testing.md). In short:
 | Add a sort option | `CATALOG_SORT_OPTIONS` in `app/lib/catalog-sort.ts` (collection and Trending toolbars; Trending excludes options outside `TRENDING_SORTS` in `app/lib/trending.ts`). |
 | Change the Trending selection | Shopify admin only: the `trending` collection's products and sort order. Page and states: `app/routes/trending.tsx`, rules in `app/lib/trending.ts`. See [Trending page](#trending-page-us-076). |
 | Change the home hero slideshow | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)`; UI and autoplay are in `components/product/ProductSlideshow.tsx`. |
+| Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand); 3D entry and fallback to the photos in `components/product/ProductGallery.tsx`. |
 | Change the product image reveal gate | Readiness starts at the main image in `components/product/ProductGallery.tsx`; the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
 | Change the try-on gate or overlay | `app/lib/try-on/catalog.ts` (supported categories, the variant's `custom.try_on_overlay` PNG, `custom.try_on_size_cm`); variant/product loading in `app/lib/variants.server.ts`; geometry in `app/lib/try-on/anchors.ts`; MediaPipe assets in `app/lib/try-on/assets.ts` (the model lives in `app/assets/models/`). |
 | Change which product options show on the product page | `isVisibleProductOption()` in `app/lib/options.ts`, used by `ProductForm.tsx` (each option is drawn by `ProductOptionPicker.tsx`, also used for the colour choice in the Personalize dialog): colour options (any name `isColorOption()` recognises) always show, even with one value such as Gold; other options show only with two or more values. |
@@ -1165,10 +1168,10 @@ See [testing.md](testing.md). In short:
 | Change the blog or article pages | Routes `blogs.*.tsx`; cards and byline in `components/blog/`; SEO tags in `contentMeta()` (`lib/blog/content.ts`); allowed article HTML in `lib/safe-html.ts`; layout and ratio classes in `components/shared/SafeHtml.tsx`. See [blog.md](blog.md). |
 | Add or edit a Journal article or its images | `content/blog/journal/<handle>.json` (rules in `lib/blog/drafts.ts`, checked by `blog-drafts.test.ts`), `npm run blog:checklist`, then `npm run blog:sync` / `npm run blog:images` (dry runs) and, with approval, `-- --write`. See [blog.md](blog.md#order-of-operations). |
 | Add a UI string / translation | Add the key to `app/lib/messages/en.ts`, `pt.ts` and `fr.ts` and use `useTranslation()` (or `translatorFor` / `translatorFromMatches`). See [i18n.md](i18n.md#adding-a-string). |
-| Add a language | Add an entry to `LOCALES` and a message object in `app/lib/i18n.ts`, then publish the language in the Shopify admin. |
+| Add a language | Add `app/lib/messages/<code>.ts`, register it in `MESSAGES` and add an entry to `LOCALES` (`app/lib/i18n.ts`), then publish the language in the Shopify admin. See [i18n.md](i18n.md#adding-a-language). |
 | Change the language selector | `app/components/layout/LanguageSelector.tsx` (dropdown + flags; one component for header and mobile menu). Language list, short codes and flag keys come from `LOCALES` in `app/lib/i18n.ts`. See [i18n.md](i18n.md#language-selector). |
 | Change a theme color/font/breakpoint | `@theme` in `app/styles/tailwind.css`. |
-| Change header/footer navigation | Shopify admin menus `main-menu` / `footer`. The code fallback is `FALLBACK_HEADER_MENU` in `Header.tsx`. Layout is in `components/layout/`. Menu URLs become app paths in `toMenuPath()` (`app/lib/menu.ts`). |
+| Change header/footer navigation | Shopify admin menus `main-menu` / `footer`. The code fallback is `fallbackHeaderMenu()` in `Header.tsx` (footer: `fallbackFooterMenu()` in `Footer.tsx`). Layout is in `components/layout/`. Menu URLs become app paths in `toMenuPath()` (`app/lib/menu.ts`). |
 | Add a test | Unit: `tests/unit/<module>.test.ts`. Component: `tests/components/<group>/<Component>.test.tsx`. E2E: `tests/e2e/<flow>.spec.ts`. See [testing.md](testing.md). |
 | Add an environment variable | `.env.example` (no real secrets), `env.d.ts` if it needs typing (`interface Env`, as for `PRIVATE_ADMIN_API_TOKEN`), and the Oxygen environment. |
 
@@ -1187,11 +1190,11 @@ has been decided.
 | 6 | ~~Dates use fixed locales; prices always formatted as en-US (Hydrogen `<Money>` without a `ShopifyProvider`).~~ Resolved in US-047: `formatDate()` and the shared `Money` use the active locale. | `blogs.*.tsx`, `account.orders.*`, `components/shared/Money.tsx` | US-047 |
 | 7 | The root font size is 14px, so inputs styled `text-base` render at 14px. iOS Safari zooms on focus for inputs below 16px; this zoom was not tested on a device (**unverified**). | `app/styles/tailwind.css` | US-048 (another team member) |
 | 8 | Touch targets below 44px. Header favorites and fitting-room links are `h-10 w-10`. Because spacing is `rem`-based and the root is 14px, the codebase-wide `size-11`/`min-h-11` targets compute to 38.5px, and `h-10` to 35px (calculated from the CSS, not measured in a browser). | `components/layout/Header.tsx`, `app/styles/tailwind.css` | US-048 (another team member). The new language selector uses explicit 44px targets (US-046). |
-| 9 | Playwright has only a desktop Chromium project. Phone-sized viewports are set per test in `footer.spec.ts` (375px), `header.spec.ts` and `language.spec.ts` (US-046), `language-layout.spec.ts` (US-047), and per `describe` block in `fitting-room.spec.ts` and `try-on.spec.ts`. Cart, account and other flows are not tested on a phone-sized screen. | `playwright.config.ts`, `tests/e2e/` | US-048 (another team member) |
+| 9 | Playwright has only a desktop Chromium project. Phone-sized viewports are set per test in `footer.spec.ts` (375px), `header.spec.ts` and `language.spec.ts` (US-046), `language-layout.spec.ts` (US-047), `blog.spec.ts`, `care.spec.ts` and `trending.spec.ts` (375px), and per `describe` block in `fitting-room.spec.ts` and `try-on.spec.ts`. Cart, account and other flows are not tested on a phone-sized screen. | `playwright.config.ts`, `tests/e2e/` | US-048 (another team member) |
 | 10 | ~~The fitting room's virtual try-on panel is still a placeholder.~~ Resolved in US-017/US-021: the panel is a look builder; the selected pieces open one camera/QR session, the desktop QR carries their variant ids, and pieces without a model are marked "No 3D" (`app/lib/try-on/`, `app/components/try-on/`, `components/fitting-room/`). | `app/lib/try-on/`, `components/fitting-room/` | US-021 |
-| 11 | `api.profile.tsx` and `api.profile.preferences.export.tsx` redefine `NO_STORE`, identical to the one exported by `lib/profile/operation.server.ts`. | source | Proposed cleanup |
+| 11 | `api.profile.tsx`, `api.profile.preferences.tsx` and `api.profile.preferences.export.tsx` redefine `NO_STORE`, identical to the one exported by `lib/profile/operation.server.ts`. | source | Proposed cleanup |
 | 12 | Comments in `app/lib/context.ts` and `react-router.config.ts` mention React Router 7.9.x; the installed version is 7.16.0. | source, `package.json` | Proposed cleanup |
-| 13 | CI (`test.yml`) does not run `npm run build`. The Oxygen workflow deploys on every push to any branch. | `.github/workflows/` | Information |
+| 13 | CI (`test.yml`) has no separate `npm run build` step; the E2E job builds the app through `npm run preview` (`shopify hydrogen preview --build`, without `--codegen`). The Oxygen workflow deploys on every push to any branch. | `.github/workflows/` | Information |
 | 14 | ~~`PUBLIC_CHECKOUT_DOMAIN` is read by `root.tsx` and `entry.server.tsx` but is not listed in `.env.example`.~~ Resolved: `.env.example` lists it. | `.env.example` | — |
 | 15 | The home loader finds the `home-content` menu items by title ("Hero", "Featured", "Story"). Menu titles are translatable content, so translating them in Shopify would hide those home sections in other languages. | `app/routes/_index.tsx` (`findCollection`) | Proposed follow-up (match by tags); documented in i18n.md |
 | 16 | ~~`FooterMenu` calls `open('search')` but does not get `open` from `useAside()`, so it resolves to the browser's `window.open`. The fallback footer menu was also never shown (the footer rendered no menu at all without a Shopify `footer` menu).~~ Resolved: `FooterMenu` takes `open` from `useAside()` and the fallback menu shows when Shopify returns no footer menu or the query fails; covered by `PageLayout.test.tsx`. | `components/layout/Footer.tsx` | Fixed |
