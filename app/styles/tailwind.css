@@ -21,6 +21,33 @@
     --animate-hero-reveal: hero-reveal 0.7s ease both;
 }
 
+/* US-079: the story layout pins the product panel only where it fits (wide and tall
+   enough); RAIL_PINNED_MEDIA in components/product/product-page-layout.ts must match. */
+@custom-variant rail-pinned (@media (min-width: 64rem) and (min-height: 45rem));
+
+/* US-079 story images fade in as they enter the viewport. Native scroll-driven
+   animation: no JavaScript and no scroll handling. Browsers without support, and
+   shoppers who ask for reduced motion, get the static image. Opacity starts above
+   zero so an image is never hidden while it waits for the animation. */
+@keyframes story-reveal {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .story-reveal {
+            animation: story-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 30%;
+        }
+    }
+}
+
 @keyframes hero-reveal {
     from {
         opacity: 0.35;

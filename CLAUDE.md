@@ -13,6 +13,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 - [docs/dod.md](docs/dod.md): Definition of Done
 - [docs/blog.md](docs/blog.md): blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044)
 - [docs/care.md](docs/care.md): product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077)
+- [docs/product-story.md](docs/product-story.md): product story layout, the Shopify story model, `story:sync`, budgets and staging checks (US-079)
 - [README.md](README.md): setup and contribution workflow
 
 ## Commands
@@ -32,6 +33,8 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 | `npm run blog:images` | US-044 Journal image upload: dry run by default; `-- --write` uploads images and places them, only with explicit approval |
 | `npm run blog:checklist` | Regenerates the Journal image checklist from the article slots |
 | `npm run care:sync` | US-077 care profiles: dry run by default; `-- --write` creates the care definitions, missing profiles (always unapproved) and empty product assignments, only with explicit approval |
+| `npm run story:sync` | US-079 story model: dry run by default; `-- --write` creates only the two missing definitions, only with explicit approval |
+| `npm run test:staging:story` | Opt-in US-079 Playwright checks of the story layout on the staging storefront (needs `STAGING_URL` and `STORY_STAGING_PRODUCT`; never in CI) |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store (never in CI; writes only with `RATINGS_STAGING_CONFIRM_WRITES`) |
 | `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of Google sign-in on the staging storefront (needs `STAGING_URL`; never in CI; enters no credentials) |
 
@@ -75,6 +78,9 @@ app/lib/                   Domain logic and utilities (pure where possible)
                                       body generation, sync plan, image files and checklist (US-044)
   care/                               Product care (US-077): model constants, approval and fallback
                                       rules, fallback loader, profile content validation and sync plan
+  product-story/                      Product story (US-079): model constants, section parsing and
+                                      variant visibility, Admin definition inputs for story:sync
+  use-purchase-bar.ts                 Phone purchase bar visibility and focus clearance (US-079)
   admin-api-version.ts                The one Admin API version (ratings and the local scripts)
 app/graphql/customer-account/  Customer Account API documents
 app/graphql/admin/         Admin API documents (no codegen; server-only or scripts)

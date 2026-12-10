@@ -9,6 +9,9 @@ import type {ProductFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/layout/Aside';
 import {useTranslation} from '~/lib/i18n';
 import {AddToBagGuard} from '~/components/product/AddToBagGuard';
+import {PurchaseBar} from '~/components/product/PurchaseBar';
+import {RAIL_PINNED_MEDIA} from '~/components/product/product-page-layout';
+import {usePurchaseBar} from '~/lib/use-purchase-bar';
 import {RingSizeHelp} from '~/components/product/RingSizeHelp';
 import {ProductOptionPicker} from '~/components/product/ProductOptionPicker';
 import {PersonalizeDialog} from '~/components/product/PersonalizeDialog';
@@ -48,6 +51,17 @@ function cartLines(
   ];
 }
 
+/** The bar's second line: the variant name (unless it is the default one) and sold out. */
+function variantDetail(
+  variant: SelectedVariant,
+  available: boolean,
+  soldOut: string,
+): string | null {
+  const name = variant?.title && variant.title !== 'Default Title' ? variant.title : null;
+  const parts = [name, available ? null : soldOut].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
 type Props = {
   productOptions: MappedProductOptions[];
   selectedVariant: SelectedVariant;
@@ -56,6 +70,11 @@ type Props = {
   isRing?: boolean;
   /** Options the admin allowed; `null` hides the customization panel. */
   customization?: Customization | null;
+  /**
+   * Story layout (US-079): adds the phone purchase bar, a second submit button
+   * of the same Add to bag form shown once the main button has scrolled away.
+   */
+  purchaseBar?: boolean;
 };
 
 export function ProductForm({
@@ -64,6 +83,7 @@ export function ProductForm({
   allergens,
   isRing = false,
   customization = null,
+  purchaseBar = false,
 }: Props) {
   const {open} = useAside();
   const t = useTranslation();
@@ -79,6 +99,14 @@ export function ProductForm({
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
   const personalizedSubmitRef = useRef<HTMLButtonElement>(null);
   const personalizedFetcher = useFetcher({key: PERSONALIZED_FETCHER_KEY});
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const barVisible = usePurchaseBar({
+    enabled: purchaseBar,
+    target: addButtonRef,
+    bar: barRef,
+    inactiveMedia: RAIL_PINNED_MEDIA,
+  });
 
   // "Add to bag" sends the plain piece; gem colour and engraving come from the dialog.
   const lines = cartLines(selectedVariant, []);
@@ -125,25 +153,51 @@ export function ProductForm({
                   allergens={allergens}
                   onProceed={() => open('cart')}
                 >
-                  {({onClick, loading}) => (
-                    <button
-                      type="submit"
-                      disabled={
-                        !selectedVariant ||
-                        !selectedVariant.availableForSale ||
-                        fetcher.state !== 'idle' ||
-                        loading
-                      }
-                      onClick={onClick}
-                      className="flex min-h-[48px] w-full items-center justify-center bg-primary px-3 text-center text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {!selectedVariant?.availableForSale
-                        ? t('product.soldOut')
-                        : fetcher.state !== 'idle'
-                          ? t('product.adding')
-                          : t('product.addToBag')}
-                    </button>
-                  )}
+                  {({onClick, loading}) => {
+                    const available = Boolean(selectedVariant?.availableForSale);
+                    const disabled =
+                      !selectedVariant ||
+                      !available ||
+                      fetcher.state !== 'idle' ||
+                      loading;
+                    const label = !available
+                      ? t('product.soldOut')
+                      : fetcher.state !== 'idle'
+                        ? t('product.adding')
+                        : t('product.addToBag');
+                    const buttonClass =
+                      'flex min-h-[48px] w-full items-center justify-center bg-primary px-3 text-center text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-50';
+                    return (
+                      <>
+                        <button
+                          ref={addButtonRef}
+                          type="submit"
+                          disabled={disabled}
+                          onClick={onClick}
+                          className={buttonClass}
+                        >
+                          {label}
+                        </button>
+                        {purchaseBar ? (
+                          <PurchaseBar
+                            visible={barVisible}
+                            barRef={barRef}
+                            price={selectedVariant?.price}
+                            detail={variantDetail(selectedVariant, available, t('product.soldOut'))}
+                          >
+                            <button
+                              type="submit"
+                              disabled={disabled}
+                              onClick={onClick}
+                              className={buttonClass}
+                            >
+                              {label}
+                            </button>
+                          </PurchaseBar>
+                        ) : null}
+                      </>
+                    );
+                  }}
                 </AddToBagGuard>
               </>
             )}

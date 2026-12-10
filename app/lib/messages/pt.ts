@@ -183,6 +183,7 @@ export const pt: Messages = {
   'product.adding': 'A adicionar…',
   'product.chooseOptions': 'Escolher opções',
   'product.soldOut': 'Esgotado',
+  'product.inStock': 'Em stock',
   'product.viewPiece': 'Ver peça',
   'product.from': 'Desde',
   'product.optionSoldOut': '{name} (esgotado)',
@@ -221,6 +222,11 @@ export const pt: Messages = {
   'product.care.contact':
     'Ainda não existem instruções de cuidado aprovadas para esta peça. Contacte-nos para obter conselhos antes de a limpar ou de a expor à água.',
   'product.related': 'Também pode gostar',
+  'product.detailsAndCare': 'Detalhes e cuidados',
+  'product.story.label': 'Sobre esta peça',
+  'product.story.finishNote':
+    'Imagem de styling. O acabamento apresentado pode ser diferente do que selecionou.',
+  'product.purchaseBar': 'Atalho de compra',
   'product.detail.type': 'Tipo',
   'product.detail.metal': 'Metal',
   'product.detail.gemstone': 'Pedra preciosa',

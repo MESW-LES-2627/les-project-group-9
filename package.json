@@ -16,7 +16,8 @@
     "codegen": "shopify hydrogen codegen && react-router typegen",
     "test:e2e": "playwright test",
     "test:staging:ratings": "vitest run --config vitest.staging.config.ts",
-    "test:staging:google-sign-in": "playwright test --config playwright.staging.config.ts",
+    "test:staging:google-sign-in": "playwright test --config playwright.staging.config.ts google-sign-in",
+    "test:staging:story": "playwright test --config playwright.staging.config.ts product-story",
     "blog:sync": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sync-blog-articles.ts",
     "blog:images": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/upload-blog-images.ts",
     "blog:checklist": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-blog-image-checklist.ts",
@@ -38,6 +39,7 @@
     "uqr": "^0.1.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
     "@eslint/compat": "^1.2.5",

@@ -10,6 +10,7 @@ the code; anything that was not is marked **unverified**.
 - [Product customization](#product-customization)
 - [Blog (US-044)](#blog-us-044)
 - [Product care instructions (US-077)](#product-care-instructions-us-077)
+- [Product story (US-079)](#product-story-us-079)
 - [Order ratings (US-058)](#order-ratings-us-058)
 - [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
 - [Session and cart](#session-and-cart)
@@ -677,6 +678,10 @@ with the active locale. Shopify content is translated in the Shopify admin (see
   smaller than Tailwind's defaults.
 - Reusable class strings for account forms live in `app/lib/account-ui.ts`.
 - `prefers-reduced-motion` disables animations globally. `:focus-visible` has a global outline.
+  Scroll-driven animations (US-079 `.story-reveal`) are also declared only inside
+  `@media (prefers-reduced-motion: no-preference)`; shorter durations are not relied on to
+  stop them.
+- Custom variant `rail-pinned` (US-079): `(min-width: 64rem) and (min-height: 45rem)`.
 - Icons: `components/shared/Icon.tsx` (inline SVG set). Prices: `components/shared/Money.tsx`
   (locale-aware; use it instead of Hydrogen's `<Money>`).
 
@@ -705,6 +710,36 @@ the approved profile of a product in the Watches taxonomy category. Rules are in
 reviewed profiles are loaded unapproved by the local `npm run care:sync` script
 (create-only, dry run unless `--write`). Details, approval workflow and limitations:
 [care.md](care.md).
+
+## Product story (US-079)
+
+A product with editorial sections gets the **story layout**:
+
+- merchant-written text and imagery in a scrolling column beside the pinned purchase
+  panel (on phones: gallery → purchase → story);
+- the accordions moved to a full-width *Details & care* band;
+- a phone purchase bar.
+
+Without sections, the standard page is unchanged. Every product page shows the new
+availability line under the price.
+
+- **Data:** `jeweliette_product_story_section` metaobjects listed in the product metafield
+  `jeweliette.story_sections` (Storefront API, `@inContext`), read in `PRODUCT_FRAGMENT`
+  and parsed by `parseProductStory()` (`app/lib/product-story/story.ts`) in the loader.
+  Sections that cannot be shown as approved (unknown layout, image without alt text…) are
+  dropped there.
+- **One variant state:** visible sections come from the same `useOptimisticVariant` value
+  as price and gallery (`visibleStorySections()`). The bar's button is a second submit
+  button of `ProductForm`'s one Add to bag `CartForm`, inside the same `AddToBagGuard`.
+- **Layout:** classes in `components/product/product-page-layout.ts`. The panel is pinned
+  only under the `rail-pinned` variant (≥ 1024px wide and ≥ 720px tall, defined in
+  `tailwind.css`); everywhere else the bar is used.
+- **Motion:** a CSS scroll-driven fade only (`.story-reveal`), behind `@supports` and
+  `prefers-reduced-motion: no-preference`. No scroll handlers, pinning or snapping.
+- **Model:** created by the local, create-only `npm run story:sync` (dry run unless
+  `--write`; its own `STORY_CONTENT_*` credentials).
+
+Details, budgets, tests, staging and manual checks: [product-story.md](product-story.md).
 
 ## Order ratings (US-058)
 
@@ -1164,6 +1199,7 @@ See [testing.md](testing.md). In short:
 | Change order ratings | Rules in `app/lib/ratings/` (`delivery.ts`, `rating.ts`), Shopify access in `order-eligibility.server.ts` and `rating-store.server.ts`, endpoint `routes/api.order-ratings.tsx`, UI `components/account/OrderRatings.tsx`. See [Order ratings](#order-ratings-us-058). |
 | Change rating comments or product reviews | Rules in `app/lib/ratings/comment.ts` (length, normalisation) and `reviews.ts` (average); storage in `comment-store.server.ts`; product page data in `product-reviews.server.ts`; endpoint `routes/api.rating-comments.tsx`; UI `components/account/RatingComment.tsx` and `components/product/ProductReviews.tsx`. See [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060). |
 | Change product care instructions | Content and approval: the Shopify admin (Care profile metaobjects, the product's Care profile metafield). Rules in `app/lib/care/care.ts`, fallback lookup in `care.server.ts`, UI `components/product/CareInstructions.tsx`, new profiles in `content/care/` + `npm run care:sync`. See [care.md](care.md). |
+| Change the product story (US-079) | Content: the Shopify admin (Product story section metaobjects, the product's Story sections metafield). Rules `app/lib/product-story/story.ts`; model `model.ts` + `definitions.ts` + `npm run story:sync`; UI `components/product/ProductStory.tsx`, `PurchaseBar.tsx` (+ `lib/use-purchase-bar.ts`), `ProductDetailsAccordions.tsx`; layout `product-page-layout.ts` and the route. See [product-story.md](product-story.md). |
 | Add a customer preference | `PreferenceProfile` (`profile/types.ts`), `profile/preferences.ts` (normalise/parse), `PreferencesForm.tsx`, tests. |
 | Change the blog or article pages | Routes `blogs.*.tsx`; cards and byline in `components/blog/`; SEO tags in `contentMeta()` (`lib/blog/content.ts`); allowed article HTML in `lib/safe-html.ts`; layout and ratio classes in `components/shared/SafeHtml.tsx`. See [blog.md](blog.md). |
 | Add or edit a Journal article or its images | `content/blog/journal/<handle>.json` (rules in `lib/blog/drafts.ts`, checked by `blog-drafts.test.ts`), `npm run blog:checklist`, then `npm run blog:sync` / `npm run blog:images` (dry runs) and, with approval, `-- --write`. See [blog.md](blog.md#order-of-operations). |

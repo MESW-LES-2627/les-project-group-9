@@ -188,6 +188,7 @@ export const fr: Messages = {
   'product.adding': 'Ajout en cours…',
   'product.chooseOptions': 'Choisir les options',
   'product.soldOut': 'Épuisé',
+  'product.inStock': 'En stock',
   'product.viewPiece': 'Voir la pièce',
   'product.from': 'À partir de',
   'product.optionSoldOut': '{name} (épuisé)',
@@ -226,6 +227,11 @@ export const fr: Messages = {
   'product.care.contact':
     'Aucun conseil d’entretien approuvé n’est encore disponible pour cette pièce. Contactez-nous pour obtenir un conseil avant de la nettoyer ou de l’exposer à l’eau.',
   'product.related': 'Vous aimerez aussi',
+  'product.detailsAndCare': 'Détails et entretien',
+  'product.story.label': 'À propos de cette pièce',
+  'product.story.finishNote':
+    'Image de mise en scène. La finition présentée peut différer de votre sélection.',
+  'product.purchaseBar': 'Raccourci d’achat',
   'product.detail.type': 'Type',
   'product.detail.metal': 'Métal',
   'product.detail.gemstone': 'Pierre',

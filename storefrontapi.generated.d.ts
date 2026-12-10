@@ -1243,6 +1243,29 @@ export type JewelietteRecommendationProductFragment = Pick<
   >;
 };
 
+export type JewelietteStorySectionFragment = Pick<
+  StorefrontAPI.Metaobject,
+  'id' | 'type'
+> & {
+  layout?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  heading?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  body?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  imageAlt?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  caption?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  image?: StorefrontAPI.Maybe<{
+    reference?: StorefrontAPI.Maybe<{
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'url' | 'width' | 'height'>
+      >;
+    }>;
+  }>;
+  variants?: StorefrontAPI.Maybe<{
+    references?: StorefrontAPI.Maybe<{
+      nodes: Array<Pick<StorefrontAPI.ProductVariant, 'id'>>;
+    }>;
+  }>;
+};
+
 export type JewelietteProductsByIdsQueryVariables = StorefrontAPI.Exact<{
   ids:
     | Array<StorefrontAPI.Scalars['ID']['input']>
@@ -2583,6 +2606,41 @@ export type ProductFragment = Pick<
       }
     >;
   }>;
+  storySections?: StorefrontAPI.Maybe<{
+    references?: StorefrontAPI.Maybe<{
+      nodes: Array<
+        Pick<StorefrontAPI.Metaobject, 'id' | 'type'> & {
+          layout?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+          heading?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+          body?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+          imageAlt?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+          caption?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+          image?: StorefrontAPI.Maybe<{
+            reference?: StorefrontAPI.Maybe<{
+              image?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Image, 'url' | 'width' | 'height'>
+              >;
+            }>;
+          }>;
+          variants?: StorefrontAPI.Maybe<{
+            references?: StorefrontAPI.Maybe<{
+              nodes: Array<Pick<StorefrontAPI.ProductVariant, 'id'>>;
+            }>;
+          }>;
+        }
+      >;
+    }>;
+  }>;
   images: {
     nodes: Array<
       Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
@@ -2871,6 +2929,41 @@ export type ProductQuery = {
             >;
           }
         >;
+      }>;
+      storySections?: StorefrontAPI.Maybe<{
+        references?: StorefrontAPI.Maybe<{
+          nodes: Array<
+            Pick<StorefrontAPI.Metaobject, 'id' | 'type'> & {
+              layout?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              heading?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              body?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              imageAlt?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              caption?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              image?: StorefrontAPI.Maybe<{
+                reference?: StorefrontAPI.Maybe<{
+                  image?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.Image, 'url' | 'width' | 'height'>
+                  >;
+                }>;
+              }>;
+              variants?: StorefrontAPI.Maybe<{
+                references?: StorefrontAPI.Maybe<{
+                  nodes: Array<Pick<StorefrontAPI.ProductVariant, 'id'>>;
+                }>;
+              }>;
+            }
+          >;
+        }>;
       }>;
       images: {
         nodes: Array<
@@ -3733,7 +3826,7 @@ interface GeneratedQueryTypes {
     return: PoliciesQuery;
     variables: PoliciesQueryVariables;
   };
-  '#graphql\n  query Product(\n    $country: CountryCode\n    $handle: String!\n    $language: LanguageCode\n    $selectedOptions: [SelectedOptionInput!]!\n  ) @inContext(country: $country, language: $language) {\n    product(handle: $handle) { ...Product }\n  }\n  #graphql\n  fragment Product on Product {\n    id\n    title\n    vendor\n    handle\n    descriptionHtml\n    description\n    encodedVariantExistence\n    encodedVariantAvailability\n    productType\n    jewelryMaterial: metafield(namespace: "shopify", key: "jewelry-material") {\n      ...JewelietteMaterialMetafield\n    }\n    watchMaterial: metafield(namespace: "shopify", key: "watch-material") {\n      ...JewelietteMaterialMetafield\n    }\n    metal: metafield(namespace: "custom", key: "metal") { value }\n    gemstone: metafield(namespace: "custom", key: "gemstone") { value }\n    gemColor: metafield(namespace: "custom", key: "gem_color") { value }\n    allergens: metafield(namespace: "custom", key: "allergens") { value }\n    careProfile: metafield(namespace: "jeweliette", key: "care_profile") {\n      reference { ... on Metaobject { ...JewelietteCareProfile } }\n    }\n    ...ProductCustomizationFields\n    images(first: 10) { nodes { id url altText width height } }\n    media(first: 10) {\n      nodes {\n        __typename\n        ... on Model3d {\n          id\n          alt\n          sources { url mimeType format filesize }\n          previewImage { url altText width height }\n        }\n      }\n    }\n    collections(first: 1) { nodes { title handle } }\n    category { id name }\n    options {\n      name\n      optionValues {\n        name\n        firstSelectableVariant { ...ProductVariant }\n        swatch { color image { previewImage { url } } }\n      }\n    }\n    selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {\n      ...ProductVariant\n    }\n    adjacentVariants(selectedOptions: $selectedOptions) { ...ProductVariant }\n    seo { description title }\n  }\n  #graphql\n  fragment ProductVariant on ProductVariant {\n    availableForSale\n    compareAtPrice { amount currencyCode }\n    id\n    image { __typename id url altText width height }\n    price { amount currencyCode }\n    product { title handle }\n    selectedOptions { name value }\n    sku\n    title\n    unitPrice { amount currencyCode }\n    tryOnOverlay: metafield(namespace: "custom", key: "try_on_overlay") {\n      reference {\n        ... on MediaImage { image { url } }\n        ... on GenericFile { url }\n      }\n    }\n    tryOnSize: metafield(namespace: "custom", key: "try_on_size_cm") { value }\n  }\n\n  #graphql\n  fragment JewelietteMaterialMetafield on Metafield {\n    references(first: 10) {\n      nodes {\n        ... on Metaobject {\n          handle\n          fields { key value }\n        }\n      }\n    }\n  }\n\n  #graphql\n  fragment ProductCustomizationFields on Product {\n    customizable: metafield(namespace: "custom", key: "customizable") { value }\n    customizationGemColors: metafield(namespace: "custom", key: "customization_gem_colors") { value }\n    engravingMaxLength: metafield(namespace: "custom", key: "engraving_max_length") { value }\n    customizationGemOptions: metafield(namespace: "custom", key: "customization_gem_options") {\n      references(first: 20) {\n        nodes {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            image: field(key: "image") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n            swatch: field(key: "swatch") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n          }\n        }\n      }\n    }\n    personalizationImage: metafield(namespace: "custom", key: "personalization_image") {\n      reference {\n        ... on MediaImage { image { url altText width height } }\n      }\n    }\n    engravingArea: metafield(namespace: "custom", key: "engraving_area") { value }\n    personalizationAddon: metafield(namespace: "custom", key: "personalization_add_on") {\n      reference {\n        ... on ProductVariant { id availableForSale price { amount currencyCode } }\n      }\n    }\n    personalizationColorImages: metafield(namespace: "custom", key: "personalization_color_images") {\n      references(first: 20) {\n        nodes {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            image: field(key: "image") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n\n  #graphql\n  fragment JewelietteCareProfile on Metaobject {\n    type\n    handle\n    materials: field(key: "materials") { value }\n    usagePrecautions: field(key: "usage_precautions") { value }\n    cleaning: field(key: "cleaning") { value }\n    drying: field(key: "drying") { value }\n    storage: field(key: "storage") { value }\n    longTermMaintenance: field(key: "long_term_maintenance") { value }\n    waterGuidance: field(key: "watch_water_guidance") { value }\n    approved: field(key: "approved") { value }\n    generalFallback: field(key: "general_fallback") { value }\n  }\n\n\n': {
+  '#graphql\n  query Product(\n    $country: CountryCode\n    $handle: String!\n    $language: LanguageCode\n    $selectedOptions: [SelectedOptionInput!]!\n  ) @inContext(country: $country, language: $language) {\n    product(handle: $handle) { ...Product }\n  }\n  #graphql\n  fragment Product on Product {\n    id\n    title\n    vendor\n    handle\n    descriptionHtml\n    description\n    encodedVariantExistence\n    encodedVariantAvailability\n    productType\n    jewelryMaterial: metafield(namespace: "shopify", key: "jewelry-material") {\n      ...JewelietteMaterialMetafield\n    }\n    watchMaterial: metafield(namespace: "shopify", key: "watch-material") {\n      ...JewelietteMaterialMetafield\n    }\n    metal: metafield(namespace: "custom", key: "metal") { value }\n    gemstone: metafield(namespace: "custom", key: "gemstone") { value }\n    gemColor: metafield(namespace: "custom", key: "gem_color") { value }\n    allergens: metafield(namespace: "custom", key: "allergens") { value }\n    careProfile: metafield(namespace: "jeweliette", key: "care_profile") {\n      reference { ... on Metaobject { ...JewelietteCareProfile } }\n    }\n    storySections: metafield(namespace: "jeweliette", key: "story_sections") {\n      references(first: 8) {\n        nodes { ... on Metaobject { ...JewelietteStorySection } }\n      }\n    }\n    ...ProductCustomizationFields\n    images(first: 10) { nodes { id url altText width height } }\n    media(first: 10) {\n      nodes {\n        __typename\n        ... on Model3d {\n          id\n          alt\n          sources { url mimeType format filesize }\n          previewImage { url altText width height }\n        }\n      }\n    }\n    collections(first: 1) { nodes { title handle } }\n    category { id name }\n    options {\n      name\n      optionValues {\n        name\n        firstSelectableVariant { ...ProductVariant }\n        swatch { color image { previewImage { url } } }\n      }\n    }\n    selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {\n      ...ProductVariant\n    }\n    adjacentVariants(selectedOptions: $selectedOptions) { ...ProductVariant }\n    seo { description title }\n  }\n  #graphql\n  fragment ProductVariant on ProductVariant {\n    availableForSale\n    compareAtPrice { amount currencyCode }\n    id\n    image { __typename id url altText width height }\n    price { amount currencyCode }\n    product { title handle }\n    selectedOptions { name value }\n    sku\n    title\n    unitPrice { amount currencyCode }\n    tryOnOverlay: metafield(namespace: "custom", key: "try_on_overlay") {\n      reference {\n        ... on MediaImage { image { url } }\n        ... on GenericFile { url }\n      }\n    }\n    tryOnSize: metafield(namespace: "custom", key: "try_on_size_cm") { value }\n  }\n\n  #graphql\n  fragment JewelietteMaterialMetafield on Metafield {\n    references(first: 10) {\n      nodes {\n        ... on Metaobject {\n          handle\n          fields { key value }\n        }\n      }\n    }\n  }\n\n  #graphql\n  fragment ProductCustomizationFields on Product {\n    customizable: metafield(namespace: "custom", key: "customizable") { value }\n    customizationGemColors: metafield(namespace: "custom", key: "customization_gem_colors") { value }\n    engravingMaxLength: metafield(namespace: "custom", key: "engraving_max_length") { value }\n    customizationGemOptions: metafield(namespace: "custom", key: "customization_gem_options") {\n      references(first: 20) {\n        nodes {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            image: field(key: "image") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n            swatch: field(key: "swatch") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n          }\n        }\n      }\n    }\n    personalizationImage: metafield(namespace: "custom", key: "personalization_image") {\n      reference {\n        ... on MediaImage { image { url altText width height } }\n      }\n    }\n    engravingArea: metafield(namespace: "custom", key: "engraving_area") { value }\n    personalizationAddon: metafield(namespace: "custom", key: "personalization_add_on") {\n      reference {\n        ... on ProductVariant { id availableForSale price { amount currencyCode } }\n      }\n    }\n    personalizationColorImages: metafield(namespace: "custom", key: "personalization_color_images") {\n      references(first: 20) {\n        nodes {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            image: field(key: "image") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n\n  #graphql\n  fragment JewelietteCareProfile on Metaobject {\n    type\n    handle\n    materials: field(key: "materials") { value }\n    usagePrecautions: field(key: "usage_precautions") { value }\n    cleaning: field(key: "cleaning") { value }\n    drying: field(key: "drying") { value }\n    storage: field(key: "storage") { value }\n    longTermMaintenance: field(key: "long_term_maintenance") { value }\n    waterGuidance: field(key: "watch_water_guidance") { value }\n    approved: field(key: "approved") { value }\n    generalFallback: field(key: "general_fallback") { value }\n  }\n\n  #graphql\n  fragment JewelietteStorySection on Metaobject {\n    id\n    type\n    layout: field(key: "layout") { value }\n    heading: field(key: "heading") { value }\n    body: field(key: "body") { value }\n    imageAlt: field(key: "image_alt") { value }\n    caption: field(key: "caption") { value }\n    image: field(key: "image") {\n      reference {\n        ... on MediaImage { image { url width height } }\n      }\n    }\n    variants: field(key: "variants") {\n      references(first: 50) {\n        nodes { ... on ProductVariant { id } }\n      }\n    }\n  }\n\n\n': {
     return: ProductQuery;
     variables: ProductQueryVariables;
   };

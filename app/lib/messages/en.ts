@@ -194,6 +194,7 @@ export const en = {
   'product.adding': 'Adding…',
   'product.chooseOptions': 'Choose options',
   'product.soldOut': 'Sold out',
+  'product.inStock': 'In stock',
   'product.viewPiece': 'View piece',
   'product.from': 'From',
   'product.optionSoldOut': '{name} (sold out)',
@@ -231,6 +232,11 @@ export const en = {
   'product.care.contact':
     'Approved care instructions for this piece are not available yet. Please contact us for advice before cleaning it or exposing it to water.',
   'product.related': 'You may also like',
+  'product.detailsAndCare': 'Details & care',
+  'product.story.label': 'About this piece',
+  'product.story.finishNote':
+    'Styling image. The finish shown may differ from your selection.',
+  'product.purchaseBar': 'Purchase shortcut',
   'product.detail.type': 'Type',
   'product.detail.metal': 'Metal',
   'product.detail.gemstone': 'Gemstone',

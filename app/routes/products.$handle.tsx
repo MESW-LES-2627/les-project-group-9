@@ -17,13 +17,17 @@ import {ProductMediaGate} from '~/components/product/ProductMediaGate';
 import {
   PRODUCT_PAGE_CONTAINER,
   PRODUCT_PAGE_GRID,
+  PRODUCT_RAIL_STANDARD,
+  PRODUCT_RAIL_STORY,
+  PRODUCT_STORY_PLACEMENT,
 } from '~/components/product/product-page-layout';
 import {ProductItem} from '~/components/product/ProductItem';
 import {AllergenBadge} from '~/components/product/AllergenBadge';
 import {FavoriteButton} from '~/components/product/FavoriteButton';
 import {FittingRoomButton} from '~/components/product/FittingRoomButton';
 import {TryOnSection} from '~/components/product/TryOnSection';
-import {CareInstructions} from '~/components/product/CareInstructions';
+import {ProductDetailsAccordions} from '~/components/product/ProductDetailsAccordions';
+import {ProductStory} from '~/components/product/ProductStory';
 import {
   ProductReviews,
   ProductReviewsLoading,
@@ -49,6 +53,12 @@ import {
 import {resolveTryOn} from '~/lib/try-on/catalog';
 import {isMobileRequest} from '~/lib/try-on/device';
 import {withoutPersonalizationAddon} from '~/lib/personalization-addon';
+import {
+  JEWELIETTE_STORY_SECTION_FRAGMENT,
+  parseProductStory,
+  storyNeedsFinishNote,
+  visibleStorySections,
+} from '~/lib/product-story/story';
 
 export const meta: Route.MetaFunction = ({data, matches}) => [
   {
@@ -87,6 +97,8 @@ export async function loader(args: Route.LoaderArgs) {
     product,
     care,
     customization: parseProductCustomization(product),
+    // Only sections that can be shown as approved (US-079); none → standard page.
+    story: parseProductStory(product.storySections),
     recommendations,
     reviews,
     isMobile: isMobileRequest(args.request),
@@ -111,8 +123,15 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product, care, customization, recommendations, reviews, isMobile} =
-    useLoaderData<typeof loader>();
+  const {
+    product,
+    care,
+    customization,
+    story,
+    recommendations,
+    reviews,
+    isMobile,
+  } = useLoaderData<typeof loader>();
   const t = useTranslation();
   const [readyProductId, setReadyProductId] = useState<string | null>(null);
   const markMainImageReady = useCallback(
@@ -166,6 +185,23 @@ export default function Product() {
 
   const hasDescription = hasHtmlContent(product.descriptionHtml);
 
+  // Story layout (US-079) only when the product has editorial sections; the
+  // sections follow the same optimistic variant as price and gallery.
+  const editorial = story.length > 0;
+  const storySections = visibleStorySections(story, selectedVariant?.id);
+  const available = Boolean(selectedVariant?.availableForSale);
+
+  const accordions = (className?: string) => (
+    <ProductDetailsAccordions
+      descriptionHtml={product.descriptionHtml}
+      hasDescription={hasDescription}
+      details={productDetails}
+      materials={visibleMaterials}
+      care={care}
+      className={className}
+    />
+  );
+
   return (
     <ProductMediaGate
       ready={mediaReady}
@@ -209,7 +245,7 @@ export default function Product() {
         />
 
         <div
-          className="lg:sticky lg:top-24 lg:self-start"
+          className={editorial ? PRODUCT_RAIL_STORY : PRODUCT_RAIL_STANDARD}
           data-selected-variant-id={selectedVariant?.id}
         >
           <AllergenBadge allergens={product.allergens} className="mb-3" />
@@ -234,6 +270,13 @@ export default function Product() {
               compareAtPrice={selectedVariant?.compareAtPrice}
             />
           </div>
+          <p
+            role="status"
+            data-availability={available ? 'in-stock' : 'sold-out'}
+            className={`mt-1 text-xs ${available ? 'text-primary' : 'font-medium text-bark'}`}
+          >
+            {available ? t('product.inStock') : t('product.soldOut')}
+          </p>
 
           <div className="mt-8">
             {/* Keyed by product so the customization choice resets on another product. */}
@@ -244,6 +287,7 @@ export default function Product() {
               selectedVariant={selectedVariant}
               isRing={isRingProduct(product)}
               customization={customization}
+              purchaseBar={editorial}
             />
           </div>
 
@@ -255,89 +299,29 @@ export default function Product() {
             />
           ) : null}
 
-          <div className="mt-10 divide-y divide-line border-y border-line text-sm">
-            {hasDescription ? (
-              <details open className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                  {t('product.description')}
-                  <span aria-hidden="true" className="group-open:hidden">
-                    +
-                  </span>
-                  <span aria-hidden="true" className="hidden group-open:inline">
-                    −
-                  </span>
-                </summary>
-                <div
-                  className="prose-sm mt-4 leading-7 text-primary [&_p]:mb-3"
-                  dangerouslySetInnerHTML={{__html: product.descriptionHtml}}
-                />
-              </details>
-            ) : null}
-
-            {productDetails.length > 0 ? (
-              <details className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-xs uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                  {t('product.details')}
-                  <span aria-hidden="true" className="group-open:hidden">
-                    +
-                  </span>
-                  <span aria-hidden="true" className="hidden group-open:inline">
-                    −
-                  </span>
-                </summary>
-
-                <dl className="mt-5 space-y-3 text-sm">
-                  {productDetails.map(({label, value}) => (
-                    <div
-                      key={label}
-                      className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4"
-                    >
-                      <dt className="text-primary">{label}</dt>
-                      <dd className="break-words text-ink">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            ) : null}
-
-            <details className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                {t('product.shipping')}
-                <span aria-hidden="true" className="group-open:hidden">
-                  +
-                </span>
-                <span aria-hidden="true" className="hidden group-open:inline">
-                  −
-                </span>
-              </summary>
-              <p className="mt-4 leading-7 text-primary">
-                {t('product.shippingText')}
-              </p>
-            </details>
-
-            {visibleMaterials.length > 0 ? (
-              <details className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                  {t('product.materials')}
-                  <span aria-hidden="true" className="group-open:hidden">
-                    +
-                  </span>
-                  <span aria-hidden="true" className="hidden group-open:inline">
-                    −
-                  </span>
-                </summary>
-                <ul className="mt-4 space-y-1 leading-7 text-primary">
-                  {visibleMaterials.map((material) => (
-                    <li key={material.handle}>{material.label}</li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
-
-            <CareInstructions care={care} />
-          </div>
+          {editorial ? null : accordions('mt-10')}
         </div>
+
+        {editorial ? (
+          <ProductStory
+            sections={storySections}
+            showFinishNote={storyNeedsFinishNote(product.options)}
+            className={`mt-8 lg:mt-0 ${PRODUCT_STORY_PLACEMENT}`}
+          />
+        ) : null}
       </div>
+
+      {editorial ? (
+        <section
+          aria-labelledby="details-care-heading"
+          className="mt-20 grid gap-6 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14"
+        >
+          <h2 id="details-care-heading" className="font-display text-2xl">
+            {t('product.detailsAndCare')}
+          </h2>
+          {accordions()}
+        </section>
+      ) : null}
 
       <Suspense fallback={<ProductReviewsLoading />}>
         <Await resolve={reviews}>
@@ -429,6 +413,11 @@ const PRODUCT_FRAGMENT = `#graphql
     careProfile: metafield(namespace: "jeweliette", key: "care_profile") {
       reference { ... on Metaobject { ...JewelietteCareProfile } }
     }
+    storySections: metafield(namespace: "jeweliette", key: "story_sections") {
+      references(first: 8) {
+        nodes { ... on Metaobject { ...JewelietteStorySection } }
+      }
+    }
     ...ProductCustomizationFields
     images(first: 10) { nodes { id url altText width height } }
     media(first: 10) {
@@ -462,6 +451,7 @@ const PRODUCT_FRAGMENT = `#graphql
   ${JEWELIETTE_MATERIAL_METAFIELD_FRAGMENT}
   ${PRODUCT_CUSTOMIZATION_FRAGMENT}
   ${JEWELIETTE_CARE_PROFILE_FRAGMENT}
+  ${JEWELIETTE_STORY_SECTION_FRAGMENT}
 ` as const;
 
 const PRODUCT_QUERY = `#graphql

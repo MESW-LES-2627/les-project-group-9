@@ -87,6 +87,21 @@ get the compact header. `tests/e2e/header.spec.ts` checks both modes just below 
 44px trigger and three 44px options, and a nav-to-trigger gap of at least 16px. A longer
 Shopify menu needs a re-check.
 
+## Product story layout (US-079)
+
+Only on products with story sections ([product-story.md](product-story.md)):
+
+| Condition | Purchase panel | Phone purchase bar |
+| --- | --- | --- |
+| `rail-pinned`: ≥ 1024px wide **and** ≥ 720px tall (custom variant in `tailwind.css`; `RAIL_PINNED_MEDIA` in `product-page-layout.ts`) | Pinned beside the story | Never shown |
+| ≥ 1024px wide, < 720px tall | Scrolls normally (it would hide its own lower controls if pinned) | After the main Add to bag has scrolled up past the header |
+| < 1024px | Block after the gallery, before the story | Same |
+
+The bar (`z-45`) sits below the header (`z-50`), dialogs and drawers. While it shows, it
+reserves its height at the page bottom and in `scroll-padding-bottom`, and scrolls a
+newly focused control out from behind it. Its button is 48px tall. The standard product
+page keeps `lg:sticky` and has no bar.
+
 ## Rules
 
 - **Mobile-first**: write base classes for phones and add `sm:`/`tablet:`/`lg:` upwards.

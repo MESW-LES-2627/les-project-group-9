@@ -46,7 +46,7 @@ vi.mock('~/lib/ratings/product-reviews.server', () => ({
 vi.mock('~/components/product/ProductGallery', () => ({ProductGallery: () => <div data-testid="gallery" />}));
 vi.mock('~/components/product/ProductPrice', () => ({ProductPrice: () => <div data-testid="price" />}));
 vi.mock('~/components/product/ProductForm', () => ({
-  ProductForm: (props: {isRing: boolean}) => {
+  ProductForm: (props: {isRing: boolean; purchaseBar?: boolean}) => {
     mocks.productForm(props);
     return <div data-testid="form" />;
   },
@@ -201,6 +201,31 @@ describe('product loader', () => {
     expect(query.mock.calls[2][1].variables).toEqual({type: 'jeweliette_care_profile', first: 25});
   });
 
+  it('parses the story sections and drops those that cannot be shown (US-079)', async () => {
+    const storySections = {
+      references: {
+        nodes: [
+          {id: 'gid://shopify/Metaobject/7', type: 'jeweliette_product_story_section', layout: {value: 'text'}, heading: {value: 'Intro'}},
+          {id: 'gid://shopify/Metaobject/8', type: 'jeweliette_product_story_section', layout: {value: 'wide_image'}},
+        ],
+      },
+    };
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({product: product({storySections})})
+      .mockResolvedValueOnce({productRecommendations: []});
+
+    const result = await loader(args('http://localhost/products/halo-hoops', query));
+
+    expect(result.story.map((section) => section.id)).toEqual(['gid://shopify/Metaobject/7']);
+    expect(query.mock.calls[0][0]).toContain('story_sections');
+  });
+
+  it('returns no story without the metafield, so the standard page is used', async () => {
+    const query = vi.fn().mockResolvedValueOnce({product: product()}).mockResolvedValueOnce({productRecommendations: []});
+    expect((await loader(args('http://localhost/products/halo-hoops', query))).story).toEqual([]);
+  });
+
   it('fails without a handle and answers 404 for an unknown product', async () => {
     const query = vi.fn().mockResolvedValue({product: null});
     await expect(loader(args('http://localhost/products/', query, null))).rejects.toThrow(
@@ -242,6 +267,7 @@ describe('product page', () => {
       reviews: 'no reviews',
       isMobile: false,
       care: {status: 'contact'},
+      story: [],
       ...extra,
     };
     render(<Product />);
@@ -333,5 +359,97 @@ describe('product page', () => {
     expect(within(care).getByText('Wipe with a soft, dry cloth.')).toBeInTheDocument();
     const materials = screen.getByText(t('product.materials')).closest('details') as HTMLElement;
     expect(materials.compareDocumentPosition(care) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe('product page story layout (US-079)', () => {
+  beforeEach(() => {
+    mocks.productForm.mockReset();
+  });
+
+  const textSection = (id: string, heading: string, variantIds: string[] = []) => ({
+    id,
+    layout: 'text',
+    heading,
+    paragraphs: ['Merchant text.'],
+    image: null,
+    caption: null,
+    variantIds,
+  });
+
+  function renderWith(item: ReturnType<typeof product>, story: unknown[]) {
+    mocks.loaderData = {
+      product: item,
+      customization: null,
+      recommendations: [],
+      reviews: 'no reviews',
+      isMobile: false,
+      care: {status: 'contact'},
+      story,
+    };
+    return render(<Product />);
+  }
+
+  it('keeps the standard page without editorial content: accordions in the panel, no story, no bar', () => {
+    const {container} = renderWith(product(), []);
+
+    expect(screen.queryByRole('region', {name: t('product.story.label')})).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', {name: t('product.detailsAndCare')})).not.toBeInTheDocument();
+    const panel = container.querySelector('[data-selected-variant-id]') as HTMLElement;
+    expect(within(panel).getByText(t('product.description'))).toBeInTheDocument();
+    expect(panel.className).toContain('lg:sticky');
+    expect(mocks.productForm).toHaveBeenCalledWith(expect.objectContaining({purchaseBar: false}));
+  });
+
+  it('shows the story after the panel and moves the accordions to the Details & care band', () => {
+    const {container} = renderWith(product(), [textSection('a', 'Introduction')]);
+
+    const panel = container.querySelector('[data-selected-variant-id]') as HTMLElement;
+    const story = screen.getByRole('region', {name: t('product.story.label')});
+    const band = screen.getByRole('heading', {name: t('product.detailsAndCare')}).closest('section') as HTMLElement;
+
+    expect(within(story).getByRole('heading', {name: 'Introduction'})).toBeInTheDocument();
+    // Phones read gallery → purchase → story → details band.
+    expect(panel.compareDocumentPosition(story) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(story.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(panel).queryByText(t('product.description'))).not.toBeInTheDocument();
+    expect(within(band).getByText(t('product.description'))).toBeInTheDocument();
+    expect(within(band).getByText(t('product.care.title'))).toBeInTheDocument();
+    expect(panel.className).toContain('rail-pinned:sticky');
+    expect(mocks.productForm).toHaveBeenCalledWith(expect.objectContaining({purchaseBar: true}));
+  });
+
+  it('shows sections of the selected variant only, alongside the generic ones', () => {
+    const story = [
+      textSection('generic', 'For every finish'),
+      textSection('gold', 'Gold only', ['gid://shopify/ProductVariant/1']),
+      textSection('silver', 'Silver only', ['gid://shopify/ProductVariant/2']),
+    ];
+    renderWith(product(), story);
+
+    expect(screen.getByRole('heading', {name: 'For every finish'})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'Gold only'})).toBeInTheDocument();
+    expect(screen.queryByRole('heading', {name: 'Silver only'})).not.toBeInTheDocument();
+  });
+
+  it('keeps the story layout when the selected variant has no section of its own', () => {
+    renderWith(product({selectedOrFirstAvailableVariant: variant({id: 'gid://shopify/ProductVariant/3'})}), [
+      textSection('gold', 'Gold only', ['gid://shopify/ProductVariant/1']),
+    ]);
+
+    expect(screen.queryByRole('heading', {name: 'Gold only'})).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: t('product.detailsAndCare')})).toBeInTheDocument();
+  });
+
+  it('shows the availability of the selected variant under the price', () => {
+    renderWith(product({selectedOrFirstAvailableVariant: variant({availableForSale: true})}), []);
+    expect(document.querySelector('[data-availability="in-stock"]')).toHaveTextContent(t('product.inStock'));
+  });
+
+  it('shows Sold out for an unavailable variant', () => {
+    renderWith(product({selectedOrFirstAvailableVariant: variant({availableForSale: false})}), [
+      textSection('a', 'Introduction'),
+    ]);
+    expect(document.querySelector('[data-availability="sold-out"]')).toHaveTextContent(t('product.soldOut'));
   });
 });

@@ -1,6 +1,6 @@
-import {render, screen, within} from '@testing-library/react';
+import {act, render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {MappedProductOptions} from '@shopify/hydrogen';
 import type {ProductFragment} from 'storefrontapi.generated';
 
@@ -67,6 +67,9 @@ vi.mock('@shopify/hydrogen', () => {
 });
 
 import {ProductForm} from '~/components/product/ProductForm';
+import {createTranslator} from '~/lib/i18n';
+
+const t = createTranslator('en');
 
 const productOptions = [
   {
@@ -751,5 +754,184 @@ describe('ProductForm customization', () => {
         screen.getByRole('button', {name: /Add personalized piece/}),
       ).toBeDisabled();
     });
+  });
+});
+
+describe('ProductForm purchase bar (US-079)', () => {
+  type ObserverCallback = (entries: Array<Partial<IntersectionObserverEntry>>) => void;
+  let observerCallback: ObserverCallback | null = null;
+  let mediaMatches = false;
+
+  beforeEach(() => {
+    observerCallback = null;
+    mediaMatches = false;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: ObserverCallback) {
+          observerCallback = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: mediaMatches,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callback(0);
+      return 0;
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    document.body.style.paddingBottom = '';
+    document.documentElement.style.scrollPaddingBottom = '';
+  });
+
+  /** Reports the main Add to bag button's position relative to the area under the header. */
+  function report(position: 'visible' | 'passed' | 'below') {
+    act(() => {
+      observerCallback?.([
+        {
+          isIntersecting: position === 'visible',
+          boundingClientRect: {bottom: position === 'passed' ? 20 : 900} as DOMRectReadOnly,
+          rootBounds: {top: 66} as DOMRectReadOnly,
+        },
+      ]);
+    });
+  }
+
+  function renderWithBar(variant = selectedVariant, allergens?: {value: string}) {
+    render(
+      <ProductForm
+        allergens={allergens}
+        productOptions={productOptions}
+        selectedVariant={variant}
+        purchaseBar
+      />,
+    );
+    return document.querySelector('[data-purchase-bar]') as HTMLElement;
+  }
+
+  const mainButton = () => screen.getAllByRole('button', {name: 'Add to bag'})[0];
+
+  it('is not rendered on the standard page', () => {
+    renderForm();
+    expect(document.querySelector('[data-purchase-bar]')).toBeNull();
+    expect(screen.getAllByRole('button', {name: 'Add to bag'})).toHaveLength(1);
+  });
+
+  it('appears only after the main button has scrolled up past the header, and hides when it returns', () => {
+    const bar = renderWithBar();
+    expect(bar).toHaveAttribute('data-visible', 'false');
+    expect(bar).toHaveClass('invisible');
+
+    // Below the first screen (not reached yet): still hidden.
+    report('below');
+    expect(bar).toHaveAttribute('data-visible', 'false');
+
+    report('passed');
+    expect(bar).toHaveAttribute('data-visible', 'true');
+    expect(bar).not.toHaveClass('invisible');
+
+    report('visible');
+    expect(bar).toHaveAttribute('data-visible', 'false');
+  });
+
+  it('is never shown where the desktop panel is pinned', () => {
+    mediaMatches = true;
+    const bar = renderWithBar();
+    report('passed');
+    expect(bar).toHaveAttribute('data-visible', 'false');
+    expect(bar.className).toContain('rail-pinned:hidden');
+  });
+
+  it('shows the price and variant and submits the same cart form through the same guard', async () => {
+    const user = userEvent.setup();
+    const bar = renderWithBar({...selectedVariant, title: 'Gold'} as typeof selectedVariant);
+    report('passed');
+
+    expect(bar).toHaveAccessibleName(t('product.purchaseBar'));
+    expect(bar).toHaveTextContent('Gold');
+    const barButton = within(bar).getByRole('button', {name: 'Add to bag'});
+    expect(barButton.closest('form')).toBe(mainButton().closest('form'));
+    // No second cart form: the bar is part of the one Add to bag form.
+    expect(document.querySelectorAll('form')).toHaveLength(1);
+    await user.click(barButton);
+    expect(mocks.open).toHaveBeenCalledWith('cart');
+  });
+
+  it('shows the allergen warning from the bar button too, and confirms on the same form', async () => {
+    const user = userEvent.setup();
+    mocks.useAllergenMatches.mockReturnValue({matches: ['nickel'], loading: false});
+    const bar = renderWithBar(selectedVariant, nickelAllergens);
+    report('passed');
+
+    await user.click(within(bar).getByRole('button', {name: 'Add to bag'}));
+    expect(screen.getByRole('dialog')).toHaveTextContent(/contains Nickel/i);
+    expect(mocks.open).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', {name: 'Yes, add to bag'}));
+    expect(mocks.requestSubmit).toHaveBeenCalledTimes(1);
+    expect(mocks.requestSubmit.mock.contexts[0]).toBe(mainButton().closest('form'));
+  });
+
+  it('disables both buttons and says Sold out for an unavailable variant', () => {
+    const bar = renderWithBar({...selectedVariant, availableForSale: false} as typeof selectedVariant);
+    report('passed');
+    const buttons = screen.getAllByRole('button', {name: 'Sold out'});
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) expect(button).toBeDisabled();
+    expect(bar).toHaveTextContent('Sold out');
+  });
+
+  it('reserves space at the page bottom while shown and restores it afterwards', () => {
+    const bar = renderWithBar();
+    vi.spyOn(bar, 'getBoundingClientRect').mockReturnValue({top: 780, height: 64} as DOMRect);
+    report('passed');
+    expect(document.body.style.paddingBottom).toBe('64px');
+    expect(document.documentElement.style.scrollPaddingBottom).toBe('80px');
+    report('visible');
+    expect(document.body.style.paddingBottom).toBe('');
+    expect(document.documentElement.style.scrollPaddingBottom).toBe('');
+  });
+
+  it('scrolls a focused control out from behind the bar, but leaves dialogs alone', () => {
+    const bar = renderWithBar();
+    vi.spyOn(bar, 'getBoundingClientRect').mockReturnValue({top: 700, height: 64} as DOMRect);
+    report('passed');
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+
+    const covered = document.createElement('button');
+    vi.spyOn(covered, 'getBoundingClientRect').mockReturnValue({top: 690, bottom: 730} as DOMRect);
+    document.body.append(covered);
+    covered.focus();
+    expect(scrollBy).toHaveBeenCalledWith({top: 46});
+
+    scrollBy.mockClear();
+    const clear = document.createElement('button');
+    vi.spyOn(clear, 'getBoundingClientRect').mockReturnValue({top: 100, bottom: 140} as DOMRect);
+    document.body.append(clear);
+    clear.focus();
+    expect(scrollBy).not.toHaveBeenCalled();
+
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    const inDialog = document.createElement('button');
+    vi.spyOn(inDialog, 'getBoundingClientRect').mockReturnValue({top: 690, bottom: 730} as DOMRect);
+    dialog.append(inDialog);
+    document.body.append(dialog);
+    inDialog.focus();
+    expect(scrollBy).not.toHaveBeenCalled();
+
+    covered.remove();
+    clear.remove();
+    dialog.remove();
   });
 });
