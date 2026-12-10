@@ -89,3 +89,27 @@ describe('ProductItem quick add', () => {
     expect(mocks.requestSubmit).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ProductItem colour swatches', () => {
+  it('gives each swatch link a 24px hit area (WCAG 2.2 target size) around the colour dot', () => {
+    const swatch = (name: string, color: string) => ({
+      name,
+      swatch: {color, image: null},
+      firstSelectableVariant: {image: null},
+    });
+    render(
+      <ProductItem
+        product={{
+          ...product,
+          options: [{name: 'Color', optionValues: [swatch('Gold', '#d4af37'), swatch('Silver', '#c0c0c0')]}],
+        } as unknown as CatalogProduct}
+      />,
+    );
+
+    // The mocked Link renders <a> without href, so query by its label.
+    const link = screen.getByLabelText('Color: Gold');
+    expect(link).toHaveClass('h-[24px]', 'w-[24px]');
+    const dot = link.querySelector('span[aria-hidden="true"]');
+    expect(dot).toHaveStyle({backgroundColor: '#d4af37'});
+  });
+});

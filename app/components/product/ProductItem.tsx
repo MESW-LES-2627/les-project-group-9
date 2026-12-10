@@ -177,16 +177,22 @@ export function ProductItem({product, loading = 'lazy'}: Props) {
                   }
                   onMouseLeave={() => setVariantImage(null)}
                   onBlur={() => setVariantImage(null)}
-                  className={`block h-4 w-4 rounded-full border bg-cover bg-center ${
-                    active
-                      ? 'border-ink ring-1 ring-ink ring-offset-2'
-                      : 'border-line'
-                  }`}
-                  style={{
-                    backgroundColor: bg,
-                    backgroundImage: img ? `url(${img})` : undefined,
-                  }}
-                />
+                  // 24×24 px hit area (WCAG 2.2 target size) around the same small dot.
+                  className="flex h-[24px] w-[24px] items-center justify-center rounded-full"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block h-4 w-4 rounded-full border bg-cover bg-center ${
+                      active
+                        ? 'border-ink ring-1 ring-ink ring-offset-2'
+                        : 'border-line'
+                    }`}
+                    style={{
+                      backgroundColor: bg,
+                      backgroundImage: img ? `url(${img})` : undefined,
+                    }}
+                  />
+                </Link>
               </li>
             );
           })}
