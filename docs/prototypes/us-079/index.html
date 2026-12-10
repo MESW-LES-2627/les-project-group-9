@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>US-079 prototype: immersive product presentation (fixture content)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&amp;family=Playfair+Display:ital,wght@0,400;0,500;1,400&amp;display=swap" />
+  <link rel="stylesheet" href="prototype.css" />
+  <script>
+    // Apply URL state before first paint so screenshots are reproducible.
+    (function () {
+      var p = new URLSearchParams(location.search);
+      if (p.get('motion') === 'reduced') document.documentElement.dataset.motion = 'reduced';
+    })();
+  </script>
+</head>
+<body>
+  <!--
+    PROTOTYPE ONLY (US-079 design phase). Every product fact, price, variant name and text
+    on this page is FIXTURE content. Images are the repository's local Journal images
+    (content/blog/journal/images/, git-ignored) standing in for merchant editorial assets;
+    they do not depict a real Jeweliette product or the named variant.
+  -->
+  <div class="proto-banner" role="note">
+    <strong>Prototype · fixture content</strong>
+    <span>Not a real product. Prices, variants, text and images are stand-ins.</span>
+    <form class="proto-controls" aria-label="Prototype controls">
+      <label>Content
+        <select name="content">
+          <option value="editorial">Editorial sections</option>
+          <option value="none">No editorial (current page)</option>
+        </select>
+      </label>
+      <label>Motion
+        <select name="motion">
+          <option value="normal">System setting</option>
+          <option value="reduced">Force reduced</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="fail" /> Break the wide image</label>
+    </form>
+  </div>
+
+  <header class="site-header">
+    <button class="icon-btn" type="button" aria-label="Menu (not functional in prototype)">☰</button>
+    <span class="logo">Jeweliette</span>
+    <span class="icons">
+      <button class="icon-btn" type="button" aria-label="Search (not functional in prototype)">⌕</button>
+      <button class="icon-btn" type="button" aria-label="Bag (not functional in prototype)" id="bag-count">0</button>
+    </span>
+  </header>
+
+  <main class="page" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="#main">Home</a><span aria-hidden="true">/</span>
+      <a href="#main">Earrings</a><span aria-hidden="true">/</span>
+      <span aria-current="page">Fixture Earrings</span>
+    </nav>
+
+    <div class="product-grid">
+      <!-- Grid children: gallery, purchase rail, story. Phones read them in this order;
+           desktop puts the story under the gallery and the rail beside both. -->
+      <div class="gallery">
+        <ul class="thumbs" id="thumbs" aria-label="Product images"></ul>
+        <div class="gallery-main"><img id="main-image" alt="" fetchpriority="high" /></div>
+      </div>
+
+
+      <!-- Right column: existing purchase panel (sticky on desktop when it fits). -->
+      <aside class="rail" aria-label="Purchase">
+        <div class="title-row">
+          <h1>Fixture Earrings</h1>
+          <div class="actions">
+            <button class="pill" type="button" aria-pressed="false" id="fav"
+              aria-label="Add Fixture Earrings to favourites">♡</button>
+            <button class="pill" type="button" aria-pressed="false" id="fit"
+              aria-label="Add Fixture Earrings to the fitting room">⌂</button>
+          </div>
+        </div>
+        <div class="price" id="price" aria-live="polite"></div>
+        <p class="availability" id="availability"></p>
+        <span class="fixture-tag">Fixture prices and variants</span>
+
+        <fieldset>
+          <legend class="eyebrow">Variant <span id="selected-label" style="color:var(--color-ink);margin-left:8px"></span></legend>
+          <div class="option-values" id="options"></div>
+        </fieldset>
+
+        <form id="add-form" onsubmit="return false">
+          <div class="buy-row" data-product-actions>
+            <button class="btn btn-primary" type="submit" id="add">Add to bag</button>
+            <button class="btn btn-secondary" type="button" aria-haspopup="dialog" id="personalize">Personalize</button>
+          </div>
+          <p class="feedback" id="feedback" role="status"></p>
+
+          <!-- Mobile bar: lives inside the same form, so it submits the same lines through
+               the same guard; it is not a second purchase implementation. -->
+          <div class="buy-bar" id="buy-bar" data-visible="false">
+            <div class="summary"><strong id="bar-price"></strong><span id="bar-variant"></span></div>
+            <button class="btn btn-primary" type="submit" id="bar-add">Add to bag</button>
+          </div>
+        </form>
+
+        <section class="tryon" aria-labelledby="tryon-h">
+          <h2 class="eyebrow" id="tryon-h" style="margin:0;font-weight:400">See it on you</h2>
+          <button class="btn btn-secondary" type="button">Try on (not functional in prototype)</button>
+        </section>
+
+        <!-- Accordions stay here only when there is no editorial content (current page). -->
+        <div id="rail-accordions"></div>
+      </aside>
+
+      <div class="story" id="story" aria-label="About this piece">
+        <!-- 1. Lede: text only -->
+        <section class="story-section story-text" aria-labelledby="s-lede">
+          <p class="eyebrow">The piece</p>
+          <h2 id="s-lede">Fixture heading: merchant-written introduction</h2>
+          <p>Fixture copy. In production this text is the merchant's story section from
+            Shopify, translated there. The storefront writes no product, material,
+            origin or care claims of its own.</p>
+          <span class="fixture-tag">Fixture text</span>
+        </section>
+
+        <!-- 2. Wide image with caption -->
+        <figure class="story-section" id="wide-section">
+          <div class="story-frame ratio-wide">
+            <img id="wide-image" loading="lazy" width="1600" height="900"
+              src="../../../content/blog/journal/images/choosing-earrings-for-every-occasion--04.jpg"
+              alt="Fixture alt: a pair of gold-tone drop earrings on pink silk" />
+          </div>
+          <figcaption>Fixture caption: still life (local Journal image, stand-in).</figcaption>
+        </figure>
+
+        <!-- 3. Split detail: image + text -->
+        <section class="story-section story-split" aria-labelledby="s-detail">
+          <figure class="story-frame ratio-portrait" style="margin:0">
+            <img loading="lazy" width="1200" height="1500"
+              src="../../../content/blog/journal/images/build-a-look-in-the-fitting-room--01.jpg"
+              alt="Fixture alt: a hand placing a fine chain on a pink tray beside a ring" />
+          </figure>
+          <div class="story-text">
+            <p class="eyebrow">Detail</p>
+            <h2 id="s-detail">Fixture heading: a close look at the design</h2>
+            <p>Fixture copy for a detail section. Real text would describe only what the
+              merchant states about this piece.</p>
+            <span class="fixture-tag">Fixture text</span>
+          </div>
+        </section>
+
+        <!-- 4. Variant-specific styling: shown only for Variant A -->
+        <section class="story-section story-split reverse" data-variants="a" aria-labelledby="s-variant">
+          <figure class="story-frame ratio-portrait" style="margin:0">
+            <img loading="lazy" width="1200" height="1600"
+              src="../../../content/blog/journal/images/choosing-earrings-for-every-occasion--03.jpg"
+              alt="Fixture alt: two gold-tone hoops on a stone tile" />
+          </figure>
+          <div class="story-text">
+            <p class="eyebrow">Variant detail</p>
+            <h2 id="s-variant">Fixture heading: variant-specific section</h2>
+            <p>Assigned explicitly to Variant A in Shopify, so it appears only while
+              Variant A is selected. Variant B has no section of its own, so nothing
+              replaces it.</p>
+            <p class="variant-note">Shown in: Variant A</p>
+            <span class="fixture-tag">Fixture: image does not depict a real variant</span>
+          </div>
+        </section>
+
+        <!-- 5. Generic styling image -->
+        <section class="story-section story-split" aria-labelledby="s-styling">
+          <figure class="story-frame ratio-portrait" style="margin:0">
+            <img loading="lazy" width="1200" height="1600"
+              src="../../../content/blog/journal/images/choosing-earrings-for-every-occasion--02.jpg"
+              alt="Fixture alt: a pair of small gold-tone hoops on pink linen" />
+          </figure>
+          <div class="story-text">
+            <p class="eyebrow">Styling</p>
+            <h2 id="s-styling">Fixture heading: a generic styling section</h2>
+            <p>Not tied to a variant. With more than one finish on sale, the page says the
+              finish shown may differ, so the image is never presented as your selection.</p>
+            <p class="variant-note" data-generic-note>Styling image. The finish shown may differ from your selection.</p>
+            <span class="fixture-tag">Fixture text</span>
+          </div>
+        </section>
+
+        <!-- 6. Missing image: the asset 404s, so only the text remains -->
+        <section class="story-section story-split" aria-labelledby="s-missing">
+          <figure class="story-frame ratio-portrait" style="margin:0">
+            <img loading="lazy" width="1200" height="1500"
+              src="../../../content/blog/journal/images/this-file-does-not-exist.jpg"
+              alt="Fixture alt: missing asset" />
+          </figure>
+          <div class="story-text">
+            <p class="eyebrow">Missing image case</p>
+            <h2 id="s-missing">Fixture heading: this section's image failed to load</h2>
+            <p>The image is removed and the text stays. A section with no text and a
+              failed image disappears completely. Purchase controls are unaffected.</p>
+            <span class="fixture-tag">Fixture: intentional 404</span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Details & care band: the existing accordions, moved below the story in editorial mode. -->
+    <section class="details-band" id="details-band" aria-labelledby="details-h">
+      <div class="story-text">
+        <p class="eyebrow">Details &amp; care</p>
+        <h2 id="details-h">Everything about this piece</h2>
+      </div>
+      <div id="band-accordions">
+        <div class="accordions" id="accordions">
+          <details open><summary>Description<span aria-hidden="true">+</span></summary>
+            <p>Fixture: the Shopify product description renders here unchanged.</p></details>
+          <details><summary>Details<span aria-hidden="true">+</span></summary>
+            <p>Fixture: type, metal, gemstone from existing metafields.</p></details>
+          <details><summary>Shipping<span aria-hidden="true">+</span></summary>
+            <p>Fixture: the existing translated shipping text.</p></details>
+          <details><summary>Materials<span aria-hidden="true">+</span></summary>
+            <p>Fixture: materials of the selected colour (existing logic).</p></details>
+          <details><summary>Care instructions<span aria-hidden="true">+</span></summary>
+            <p>Fixture: the approved US-077 care profile, unchanged.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <div class="placeholder-block">Existing reviews (US-060) and related pieces render here unchanged.</div>
+  </main>
+
+  <script src="prototype.js"></script>
+</body>
+</html>
