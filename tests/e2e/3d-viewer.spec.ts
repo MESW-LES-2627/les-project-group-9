@@ -1,5 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import {productLinks} from './support/catalog';
+import {waitForProductPage} from './support/product';
 
 // The CI catalog (mock.shop) has no 3D models, so the viewer test skips there;
 // it runs against a store with a Model3d product (see docs/testing.md).
@@ -19,6 +20,8 @@ async function findProduct(
 
   for (const href of hrefs.slice(0, MAX_PRODUCTS)) {
     await page.goto(href);
+    // Behind the image gate the page is aria-hidden; wait so role queries see it.
+    await waitForProductPage(page);
     // The 3D tile and its Rotate button are server-rendered, so they are
     // present before hydration; <model-viewer> only appears when asked for.
     const has3dEntry =
