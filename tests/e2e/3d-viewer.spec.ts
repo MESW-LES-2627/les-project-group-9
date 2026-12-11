@@ -5,6 +5,10 @@ import {waitForProductPage} from './support/product';
 // The CI catalog (mock.shop) has no 3D models, so the viewer test skips there;
 // it runs against a store with a Model3d product (see docs/testing.md).
 
+// The scan waits for each page's image gate and the model may take up to 60s
+// to load (below); the default 30s test timeout is shorter than those waits.
+test.describe.configure({timeout: 120_000});
+
 /** How many collection products to inspect before declaring a feature absent. */
 const MAX_PRODUCTS = 20;
 
