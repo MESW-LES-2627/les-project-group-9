@@ -10,6 +10,7 @@ the code; anything that was not is marked **unverified**.
 - [Product customization](#product-customization)
 - [Blog (US-044)](#blog-us-044)
 - [Product care instructions (US-077)](#product-care-instructions-us-077)
+- [Product page (US-079)](#product-page-us-079)
 - [Order ratings (US-058)](#order-ratings-us-058)
 - [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
 - [Session and cart](#session-and-cart)
@@ -151,9 +152,10 @@ Request
   `app/lib/materials.ts` (material metaobjects), `app/lib/allergens.ts`,
   `app/lib/customization.ts` (customization options, see below),
   `formatMetafieldValue()` (display list metafields as comma-separated text, and treat
-  `null`/`undefined` sentinels as empty). The product page hides the Description, Details and
-  Materials sections when they have no content (whitespace/`&nbsp;`-only HTML, empty lists),
-  so an empty metafield never renders an empty accordion.
+  `null`/`undefined` sentinels as empty). The product page hides "About this piece", Details and
+  Materials when they have no content (whitespace/`&nbsp;`-only HTML, empty lists), so an
+  empty metafield never renders an empty section. The description is parsed and sanitized in
+  the product loader (`parseSafeHtml`) and rendered as nodes (`SafeNodes`), never as raw HTML.
 - `app/lib/products.server.ts`: `loadProductsByIds()` loads product cards for a list of
   GIDs (`nodes(ids:)`), used by favorites and the fitting room.
 
@@ -222,9 +224,10 @@ product should share the same framing, so one `engraving_area` fits them all.
   scales with the photo; invalid text is not drawn, and the editor's text preview stays
   for screen readers and photos without an area. When the product has a colour variant
   option with two or more values (`personalizationColorOption()`), the dialog first shows
-  it with `ProductOptionPicker` (`app/components/product/ProductOptionPicker.tsx`, the same
-  swatches the page renders for every option; colour options, and any option value with a
-  Shopify swatch such as a gem option, are round swatches, the rest text buttons): picking a value navigates to that variant in
+  it with `ProductOptionPicker` (`app/components/product/ProductOptionPicker.tsx`; colour
+  options, and any option value with a Shopify swatch such as a gem option, are round
+  swatches, the rest text buttons; the page itself uses `ProductOptionSelector`, see
+  [product-page.md](product-page.md)): picking a value navigates to that variant in
   place (`?Color=Silver&…`, other options kept), so the dialog stays open and its photo,
   price and cart line follow. It then holds the gem colour fieldset (`ProductCustomization.tsx`, first colour preselected;
   gems with a `swatch` are 44px round pictures with the name visually hidden and shown next
@@ -559,8 +562,9 @@ surface placement: the piece is drawn on a live selfie face.
   "not available" instead of a rectangle.
 - **UI** — `components/try-on/TryOnLauncher.tsx` owns the shared entry-point behaviour
   (camera/QR mode, preloading every overlay, the camera request inside the tap, and the
-  `?tryOn=1` deep link). `components/product/TryOnSection.tsx` renders the product block
-  below Add to bag and `TryOnButton` is a thin launcher wrapper for one piece. The fitting
+  `?tryOn=1` deep link). On the product page, Try on is one of the outlined secondary
+  actions under Add to bag (US-079): `TryOnButton`, a thin launcher wrapper for one piece,
+  takes the product page's secondary style. The fitting
   room uses the same launcher for the **whole selected look** (`FittingRoomLookTryOn.tsx`);
   its QR link includes the selected variant ids, so scanning it preselects the same pieces
   on the phone. The dialog title and copy switch between the single-piece product strings
@@ -694,7 +698,8 @@ are dry runs unless `--write`. Details, setup and manual steps: [blog.md](blog.m
 
 ## Product care instructions (US-077)
 
-The product page shows a **Care instructions** accordion (`components/product/CareInstructions.tsx`).
+The product page shows a **Care instructions** section (`components/product/CareInstructions.tsx`,
+a `ProductDisclosure` under the purchase actions since US-079).
 Its content is a Shopify `jeweliette_care_profile` metaobject referenced by the product
 metafield `jeweliette.care_profile` (Storefront API, `@inContext`). Only profiles whose
 `approved` field is `true` are shown; without one, the loader looks up an approved general
@@ -705,6 +710,18 @@ the approved profile of a product in the Watches taxonomy category. Rules are in
 reviewed profiles are loaded unapproved by the local `npm run care:sync` script
 (create-only, dry run unless `--write`). Details, approval workflow and limitations:
 [care.md](care.md).
+
+## Product page (US-079)
+
+`routes/products.$handle.tsx` composes the page from `components/product/`:
+`ProductMediaGallery` (editorial image layout, rail, hover zoom, lazy `ProductZoomViewer`,
+3D tile), the purchase panel (`ProductOptionSelector` radio groups inside `ProductForm`,
+secondary actions, `ProductInfoPanel` with `ProductDisclosure` sections and
+`CareInstructions`), `ProductAbout` and `CompactPurchaseBar`. The pure rules (image order,
+layout, material thumbnails, option kinds, zoom keys) live in `app/lib/product-page/`.
+There is still one variant state (the URL, `useOptimisticVariant`) and one Add to bag
+(`ProductForm` + `AddToBagGuard`); the compact bar only clicks that button. Design, data
+rules, budgets and manual checks: [product-page.md](product-page.md).
 
 ## Order ratings (US-058)
 
@@ -1156,10 +1173,13 @@ See [testing.md](testing.md). In short:
 | Add a sort option | `CATALOG_SORT_OPTIONS` in `app/lib/catalog-sort.ts` (collection and Trending toolbars; Trending excludes options outside `TRENDING_SORTS` in `app/lib/trending.ts`). |
 | Change the Trending selection | Shopify admin only: the `trending` collection's products and sort order. Page and states: `app/routes/trending.tsx`, rules in `app/lib/trending.ts`. See [Trending page](#trending-page-us-076). |
 | Change the home hero slideshow | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)`; UI and autoplay are in `components/product/ProductSlideshow.tsx`. |
-| Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand); 3D entry and fallback to the photos in `components/product/ProductGallery.tsx`. |
-| Change the product image reveal gate | Readiness starts at the main image in `components/product/ProductGallery.tsx`; the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
+| Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand; `disableZoom` in the page); the 3D tile, its rail entry and the fallback to the photos in `components/product/ProductMediaGallery.tsx`. |
+| Change the product image reveal gate | Readiness starts at the lead image in `components/product/ProductMediaGallery.tsx` (`onLeadReady`); the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
+| Change the product gallery layout, rail or zoom | Rules in `app/lib/product-page/media.ts` (order, cells, rail progress, CDN renditions) and `zoom.ts`; UI `components/product/ProductMediaGallery.tsx` and `ProductZoomViewer.tsx`; parallax CSS in `app/styles/tailwind.css`. See [product-page.md](product-page.md). |
+| Change material thumbnails or option selectors | Detection in `app/lib/product-page/option-kind.ts`, thumbnail order in `material-thumb.ts`; UI `components/product/ProductOptionSelector.tsx`. |
+| Change the compact purchase bar | `components/product/CompactPurchaseBar.tsx` (shown by an IntersectionObserver on the Add to bag button; forwards its click to it). |
 | Change the try-on gate or overlay | `app/lib/try-on/catalog.ts` (supported categories, the variant's `custom.try_on_overlay` PNG, `custom.try_on_size_cm`); variant/product loading in `app/lib/variants.server.ts`; geometry in `app/lib/try-on/anchors.ts`; MediaPipe assets in `app/lib/try-on/assets.ts` (the model lives in `app/assets/models/`). |
-| Change which product options show on the product page | `isVisibleProductOption()` in `app/lib/options.ts`, used by `ProductForm.tsx` (each option is drawn by `ProductOptionPicker.tsx`, also used for the colour choice in the Personalize dialog): colour options (any name `isColorOption()` recognises) always show, even with one value such as Gold; other options show only with two or more values. |
+| Change which product options show on the product page | `isVisibleProductOption()` in `app/lib/options.ts`, used by `ProductForm.tsx` (each option is drawn by `ProductOptionSelector.tsx` on the page; `ProductOptionPicker.tsx` draws the colour choice in the Personalize dialog and combined listings): colour and material options always show, even with one value such as Gold; other options show only with two or more values. |
 | Change product customization options | Metafield definitions in the Shopify admin (see [Product customization](#product-customization)); rules in `app/lib/customization.ts`; cart check in `app/lib/customization.server.ts`; UI in `components/product/ProductCustomization.tsx`, `ProductForm.tsx` and `cart/CartLineItem.tsx`. |
 | Change order ratings | Rules in `app/lib/ratings/` (`delivery.ts`, `rating.ts`), Shopify access in `order-eligibility.server.ts` and `rating-store.server.ts`, endpoint `routes/api.order-ratings.tsx`, UI `components/account/OrderRatings.tsx`. See [Order ratings](#order-ratings-us-058). |
 | Change rating comments or product reviews | Rules in `app/lib/ratings/comment.ts` (length, normalisation) and `reviews.ts` (average); storage in `comment-store.server.ts`; product page data in `product-reviews.server.ts`; endpoint `routes/api.rating-comments.tsx`; UI `components/account/RatingComment.tsx` and `components/product/ProductReviews.tsx`. See [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060). |
@@ -1203,3 +1223,7 @@ has been decided.
 | 19 | `PUBLIC_CUSTOMER_ACCOUNT_API_URL` is listed in `.env.example` but neither the app nor Hydrogen 2026.4.7's runtime reads it (only Hydrogen's `Env` type declares it; the client uses `SHOP_ID`). | grep in `app/` and `node_modules/@shopify/hydrogen/dist` | Information |
 | 20 | Shopify pages (`pages.$handle.tsx`) inject their body HTML through `RichText`'s `html` prop without an allow list; blog articles use `SafeHtml` (US-044). | `app/routes/pages.$handle.tsx`, `components/RichText.tsx` | Proposed follow-up |
 | 21 | ~~The cart action copied the posted `redirectTo` into the `Location` header without a check (open redirect).~~ Resolved: it goes through `toSafeRedirectPath`; an unsafe target is ignored (the cart change applies, 200 without `Location`); covered by `cart-actions.test.ts`. | `app/routes/cart.tsx` | Fixed |
+| 22 | The footer's copyright line (`text-white/45` on the dark footer) fails WCAG colour contrast (axe `color-contrast`, serious). Found by the US-079 axe scans; outside the product page redesign, so not fixed there. | `app/components/layout/Footer.tsx`, axe | Separate issue |
+| 23 | Store data: 20 of the 21 Silver variants of the round signet ring carry the gold ring photo in Shopify. The product page picks the Silver thumbnail from a variant whose photo no Gold variant uses (US-079), but the gallery's lead image for Silver / 5 etc. is still the gold photo. The real fix is attaching the silver image to those variants in the Shopify admin. | Storefront API, read-only check (2026-12-11) | Store admin |
+| 24 | The product page's image parallax uses CSS scroll-driven animations; Firefox has none, so the images there are still (accepted in the US-079 review). | `app/styles/tailwind.css` | Accepted |
+| 25 | On a loaded machine, the full parallel `npm test` run times out in tests that use real timers (`PageLayout`, `OrderRatings*`, `Preferences*`); they pass alone and with `--maxWorkers=4`. A clean `origin/main` worktree showed the same failures on the same machine (2026-12-11). | `vitest run` vs `--maxWorkers=4` | Proposed: raise `testTimeout` or limit workers |
