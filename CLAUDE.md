@@ -13,7 +13,6 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 - [docs/dod.md](docs/dod.md): Definition of Done
 - [docs/blog.md](docs/blog.md): blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044)
 - [docs/care.md](docs/care.md): product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077)
-- [docs/product-page.md](docs/product-page.md): product page design (US-079): gallery, purchase panel, option and thumbnail rules, compact bar, budgets and manual checks
 - [README.md](README.md): setup and contribution workflow
 
 ## Commands
@@ -71,15 +70,11 @@ app/lib/                   Domain logic and utilities (pure where possible)
                                       eligibility loader, shared Admin API client,
                                       rating and comment stores, public reviews loader
   request-origin.server.ts            Same-origin check for cookie-authenticated writes
-  safe-html.ts                        Allow-list HTML parser for article bodies and product descriptions
-                                      (no dangerouslySetInnerHTML; SafeNodes renders parsed nodes)
+  safe-html.ts                        Allow-list HTML parser for article bodies (no dangerouslySetInnerHTML)
   blog/                               Blog paths and SEO meta, Journal handle, article source rules,
                                       body generation, sync plan, image files and checklist (US-044)
   care/                               Product care (US-077): model constants, approval and fallback
                                       rules, fallback loader, profile content validation and sync plan
-  product-page/                       Product page (US-079): image order and gallery layout, option
-                                      kinds, material thumbnails, zoom keys
-  media-query.ts                      Safe matchMedia helper and the shared media queries
   admin-api-version.ts                The one Admin API version (ratings and the local scripts)
 app/graphql/customer-account/  Customer Account API documents
 app/graphql/admin/         Admin API documents (no codegen; server-only or scripts)

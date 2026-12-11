@@ -111,25 +111,6 @@ Shopify menu needs a re-check.
   must wrap rather than truncate or overflow, so check in every supported language (EN, PT,
   FR).
 
-## Product page (US-079)
-
-- **Layout**: below `lg` (1024px) the gallery is a horizontal strip (native proximity
-  scroll-snap, the next image peeking, a position line) above the purchase panel. From `lg`
-  the image area takes the remaining width beside a 340px panel (400px from `xl`).
-- **Sticky panel**: from `lg` the purchase panel is sticky under the 66px header and scrolls
-  inside itself when taller than the viewport (`max-height` minus the compact bar while it
-  shows), so every control stays reachable; it never traps the page scroll.
-- **Compact bar**: fixed to the bottom on every width once Add to bag has scrolled out above.
-  While it shows it reserves its height (`body` padding, `scroll-padding-bottom`, `--pdp-bar-h`),
-  and `html:has([data-product-page])` sets `scroll-padding-top` for the header, so a focused
-  element is never under either (checked in `product-page.spec.ts`, waiting for smooth
-  scrolling to settle).
-- **Targets**: every control the redesign touches is at least 44×44 CSS px in computed
-  pixels (sizes, materials, colour swatch labels, secondary actions, zoom and rail buttons,
-  disclosures); product card swatches are 24px targets around a 16px dot (WCAG 2.5.8).
-- **Touch**: a tap on an image opens the zoom view; the page's own pinch-zoom is never
-  intercepted. Hover zoom only runs for a fine pointer.
-
 ## How to test on mobile
 
 1. **Browser devtools**: device toolbar at 360, 375, 390 and 768px wide, plus 1280px to catch
