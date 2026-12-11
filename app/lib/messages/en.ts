@@ -229,7 +229,6 @@ export const en = {
   'product.tryOn': 'Try on',
   'product.breadcrumb': 'Breadcrumb',
   'product.description': 'Description',
-  'product.about': 'About this piece',
   'product.details': 'Details',
   'product.shipping': 'Shipping',
   'product.shippingText':

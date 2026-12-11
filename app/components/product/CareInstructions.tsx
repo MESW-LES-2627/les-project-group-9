@@ -1,10 +1,8 @@
 import {formatList, useLocale, useTranslation} from '~/lib/i18n';
 import type {CareProfileView, ProductCare} from '~/lib/care/care';
-import {ProductDisclosure} from '~/components/product/ProductDisclosure';
 
 /**
- * Care instructions section of the product page (US-077; presentation US-079:
- * a ProductDisclosure with plain topics and dividers). Shows the approved
+ * Care instructions accordion of the product page (US-077). Shows the approved
  * profile assigned to the product, an approved general fallback, or a request
  * to contact the store; it never shows unapproved or code-written advice.
  * Profile text is Shopify content, rendered as plain text.
@@ -12,20 +10,25 @@ import {ProductDisclosure} from '~/components/product/ProductDisclosure';
 export function CareInstructions({care}: {care: ProductCare}) {
   const t = useTranslation();
   return (
-    <ProductDisclosure
-      icon="sparkle"
-      label={t('product.care.title')}
-      data={{'data-care-status': care.status}}
-    >
-      {care.status === 'contact' ? (
-        <p>{t('product.care.contact')}</p>
-      ) : (
-        <CareProfile
-          profile={care.profile}
-          isFallback={care.status === 'fallback'}
-        />
-      )}
-    </ProductDisclosure>
+    <details className="group py-2" data-care-status={care.status}>
+      {/* min-h in px: the root font is 14px, so rem sizes fall short of 44px. */}
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+        {t('product.care.title')}
+        <span aria-hidden="true" className="group-open:hidden">
+          +
+        </span>
+        <span aria-hidden="true" className="hidden group-open:inline">
+          −
+        </span>
+      </summary>
+      <div className="mt-2 space-y-4 pb-2 leading-7 text-primary">
+        {care.status === 'contact' ? (
+          <p>{t('product.care.contact')}</p>
+        ) : (
+          <CareProfile profile={care.profile} isFallback={care.status === 'fallback'} />
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -40,17 +43,15 @@ function CareProfile({
   const {tag} = useLocale();
   return (
     <>
-      {isFallback ? (
-        <p className="text-primary">{t('product.care.fallbackIntro')}</p>
-      ) : null}
+      {isFallback ? <p>{t('product.care.fallbackIntro')}</p> : null}
       {!isFallback && profile.materials.length > 0 ? (
-        <p className="text-primary">
+        <p>
           {t('product.care.appliesTo', {
             materials: formatList(profile.materials, tag),
           })}
         </p>
       ) : null}
-      <dl className="mt-2 divide-y divide-line/70">
+      <dl className="space-y-4">
         {profile.sections.map(({key, paragraphs}) => (
           <CareTopic
             key={key}
@@ -71,10 +72,12 @@ function CareProfile({
 
 function CareTopic({label, paragraphs}: {label: string; paragraphs: string[]}) {
   return (
-    <div className="py-3">
-      <dt className="font-semibold text-ink">{label}</dt>
+    <div>
+      <dt className="text-[11px] uppercase tracking-widest text-ink">
+        {label}
+      </dt>
       {/* One text node: a blank line between paragraphs, no HTML from Shopify. */}
-      <dd className="mt-0.5 whitespace-pre-line break-words">
+      <dd className="mt-1 whitespace-pre-line break-words">
         {paragraphs.join('\n\n')}
       </dd>
     </div>

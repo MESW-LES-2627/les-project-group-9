@@ -368,13 +368,7 @@ describe('product page', () => {
 
     expect(screen.queryByRole('link', {name: 'Hoops'})).not.toBeInTheDocument();
     expect(screen.queryByText(t('product.description'))).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', {name: t('product.about')})).not.toBeInTheDocument();
-    // An empty product type falls back to the Shopify category (US-079); the
-    // other empty facts stay out.
-    const details = screen.getByText(t('product.details')).closest('details') as HTMLElement;
-    expect(within(details).getByText(t('product.detail.type'))).toBeInTheDocument();
-    expect(within(details).getByText('Rings')).toBeInTheDocument();
-    expect(within(details).queryByText(t('product.detail.metal'))).not.toBeInTheDocument();
+    expect(screen.queryByText(t('product.details'))).not.toBeInTheDocument();
     expect(screen.queryByText(t('product.materials'))).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', {name: t('product.related')})).not.toBeInTheDocument();
     expect(mocks.productForm).toHaveBeenCalledWith(expect.objectContaining({isRing: true}));

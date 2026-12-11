@@ -219,7 +219,6 @@ export const pt: Messages = {
   'product.tryOn': 'Experimentar',
   'product.breadcrumb': 'Caminho de navegação',
   'product.description': 'Descrição',
-  'product.about': 'Sobre esta peça',
   'product.details': 'Detalhes',
   'product.shipping': 'Envio',
   'product.shippingText':
