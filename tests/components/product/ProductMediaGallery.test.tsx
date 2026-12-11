@@ -290,16 +290,6 @@ describe('ProductMediaGallery zoom', () => {
 
     beforeEach(() => {
       loads = [];
-      // Pointer tracking is batched per animation frame; run frames at once so
-      // the tests do not depend on frame timing under load.
-      vi.stubGlobal(
-        'requestAnimationFrame',
-        (callback: FrameRequestCallback) => {
-          callback(0);
-          return 0;
-        },
-      );
-      vi.stubGlobal('cancelAnimationFrame', () => {});
       vi.stubGlobal('matchMedia', (query: string) => ({
         matches: query.includes('pointer: fine'),
         addEventListener: vi.fn(),
