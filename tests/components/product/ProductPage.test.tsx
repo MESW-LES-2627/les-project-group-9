@@ -7,7 +7,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 const mocks = vi.hoisted(() => ({
   loaderData: {} as unknown,
   loadProductReviews: vi.fn(),
-  tryOnButton: vi.fn(),
+  tryOnSection: vi.fn(),
   productForm: vi.fn(),
 }));
 
@@ -48,40 +48,25 @@ vi.mock('~/lib/ratings/product-reviews.server', () => ({
 vi.mock('~/components/product/ProductMediaGallery', () => ({ProductMediaGallery: () => <div data-testid="gallery" />}));
 vi.mock('~/components/product/ProductPrice', () => ({ProductPrice: () => <div data-testid="price" />}));
 vi.mock('~/components/product/ProductForm', () => ({
-  // Renders what the page hands it beside and under Add to bag (US-079).
-  ProductForm: (props: {isRing: boolean; besideAdd?: ReactNode; secondaryActions?: Array<{key: string; node: ReactNode}>}) => {
+  ProductForm: (props: {isRing: boolean}) => {
     mocks.productForm(props);
-    return (
-      <div data-testid="form">
-        {props.besideAdd}
-        {props.secondaryActions?.map((action) => <div key={action.key}>{action.node}</div>)}
-      </div>
-    );
+    return <div data-testid="form" />;
   },
 }));
 vi.mock('~/components/product/AllergenBadge', () => ({AllergenBadge: () => null}));
 vi.mock('~/components/product/FavoriteButton', () => ({FavoriteButton: () => null}));
 vi.mock('~/components/product/FittingRoomButton', () => ({
-  FittingRoomButton: ({canTryOn, variant}: {canTryOn: boolean; variant?: string}) => (
-    <output data-testid="can-try-on" data-variant={variant}>
-      {String(canTryOn)}
-    </output>
-  ),
+  FittingRoomButton: ({canTryOn}: {canTryOn: boolean}) => <output data-testid="can-try-on">{String(canTryOn)}</output>,
 }));
-vi.mock('~/components/product/TryOnButton', () => ({
-  TryOnButton: (props: {isMobile: boolean}) => {
-    mocks.tryOnButton(props);
+vi.mock('~/components/product/TryOnSection', () => ({
+  TryOnSection: (props: {isMobile: boolean}) => {
+    mocks.tryOnSection(props);
     return <div data-testid="try-on" />;
   },
 }));
 vi.mock('~/components/product/ProductReviews', () => ({
   ProductReviews: ({view}: {view: string}) => <p data-testid="reviews">{view}</p>,
   ProductReviewsLoading: () => null,
-  ProductRatingLink: ({href}: {href: string}) => (
-    <a href={href} data-testid="rating">
-      rating
-    </a>
-  ),
 }));
 vi.mock('~/components/product/ProductItem', () => ({
   ProductItem: ({product}: {product: {title: string}}) => <p data-testid="related">{product.title}</p>,
@@ -281,7 +266,7 @@ describe('product meta', () => {
 
 describe('product page', () => {
   beforeEach(() => {
-    mocks.tryOnButton.mockReset();
+    mocks.tryOnSection.mockReset();
     mocks.productForm.mockReset();
   });
 
@@ -319,19 +304,13 @@ describe('product page', () => {
     expect(screen.queryByText(t('product.detail.gemstone'))).not.toBeInTheDocument();
 
     expect(screen.getByText(t('product.shippingText'))).toBeInTheDocument();
-    // The selected colour's materials: in the Materials section and as the
-    // short descriptor under the title (US-079).
-    const materials = screen.getByText(t('product.materials')).closest('details');
-    expect(materials).not.toBeNull();
-    expect(within(materials as HTMLElement).getByText('Gold-plated')).toBeInTheDocument();
-    expect(screen.getByText('Gold-plated', {selector: 'p'})).toBeInTheDocument();
+    expect(screen.getByText('Gold-plated')).toBeInTheDocument();
     expect(screen.queryByText('Silver-plated')).not.toBeInTheDocument();
 
     expect(screen.getByTestId('reviews')).toHaveTextContent('no reviews');
     expect(screen.getByRole('heading', {name: t('product.related')})).toBeInTheDocument();
     expect(screen.getAllByTestId('related')).toHaveLength(4);
-    // Without a try-on overlay there is neither try-on nor a fitting room action.
-    expect(screen.queryByTestId('can-try-on')).not.toBeInTheDocument();
+    expect(screen.getByTestId('can-try-on')).toHaveTextContent('false');
     expect(screen.queryByTestId('try-on')).not.toBeInTheDocument();
     expect(mocks.productForm).toHaveBeenCalledWith(expect.objectContaining({isRing: false}));
   });
@@ -346,11 +325,9 @@ describe('product page', () => {
       {isMobile: true},
     );
 
-    // Try on and the fitting room are secondary actions under Add to bag (US-079).
     expect(screen.getByTestId('try-on')).toBeInTheDocument();
     expect(screen.getByTestId('can-try-on')).toHaveTextContent('true');
-    expect(screen.getByTestId('can-try-on')).toHaveAttribute('data-variant', 'action');
-    expect(mocks.tryOnButton).toHaveBeenCalledWith(expect.objectContaining({isMobile: true}));
+    expect(mocks.tryOnSection).toHaveBeenCalledWith(expect.objectContaining({isMobile: true}));
   });
 
   it('leaves out the optional sections when the product has no data for them', () => {
