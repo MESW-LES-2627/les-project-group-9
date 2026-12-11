@@ -2,6 +2,11 @@ import type {ReactNode} from 'react';
 
 type ProductActionButtonProps = {
   active: boolean;
+  /**
+   * `round`: the small pill used on product cards. `square`: a 52px square
+   * that sits beside Add to bag on the product page (US-079).
+   */
+  shape?: 'round' | 'square';
   label: string;
   onClick: () => void;
   className?: string;
@@ -16,6 +21,7 @@ type ProductActionButtonProps = {
  */
 export function ProductActionButton({
   active,
+  shape = 'round',
   label,
   onClick,
   className = '',
@@ -32,7 +38,11 @@ export function ProductActionButton({
         event.stopPropagation();
         onClick();
       }}
-      className={`z-10 flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+      className={`z-10 flex items-center justify-center transition-colors ${
+        shape === 'square'
+          ? 'size-[52px] shrink-0 rounded-[4px] border border-line'
+          : 'h-9 w-9 rounded-full'
+      } ${
         active
           ? 'bg-primary text-paper hover:bg-bark'
           : 'bg-paper/90 text-primary hover:bg-white'

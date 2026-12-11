@@ -8,10 +8,13 @@ export function FavoriteButton({
   productId,
   title,
   className = '',
+  shape,
 }: {
   productId: string;
   title: string;
   className?: string;
+  /** See ProductActionButton. */
+  shape?: 'round' | 'square';
 }) {
   const {has, toggle, isLoggedIn} = useFavorites();
   const active = has(productId);
@@ -21,6 +24,7 @@ export function FavoriteButton({
     <ProductActionButton
       active={active}
       className={className}
+      shape={shape}
       label={
         isLoggedIn
           ? active

@@ -1,4 +1,4 @@
-import {Suspense, useCallback, useState} from 'react';
+import {Suspense, useCallback, useRef, useState} from 'react';
 import {Await, Link, redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {translatorFromMatches, useTranslation} from '~/lib/i18n';
@@ -18,14 +18,16 @@ import {ProductMediaGate} from '~/components/product/ProductMediaGate';
 import {
   PRODUCT_PAGE_CONTAINER,
   PRODUCT_PAGE_GRID,
+  PRODUCT_SECONDARY_ACTION,
 } from '~/components/product/product-page-layout';
 import {ProductItem} from '~/components/product/ProductItem';
 import {AllergenBadge} from '~/components/product/AllergenBadge';
 import {FavoriteButton} from '~/components/product/FavoriteButton';
 import {FittingRoomButton} from '~/components/product/FittingRoomButton';
-import {TryOnSection} from '~/components/product/TryOnSection';
+import {TryOnButton} from '~/components/product/TryOnButton';
 import {CareInstructions} from '~/components/product/CareInstructions';
 import {
+  ProductRatingLink,
   ProductReviews,
   ProductReviewsLoading,
 } from '~/components/product/ProductReviews';
@@ -137,10 +139,12 @@ export default function Product() {
   const mediaReady =
     product.images.nodes.length === 0 || readyProductId === product.id;
 
+  const knownVariants = getAdjacentAndFirstAvailableVariants(product);
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
-    getAdjacentAndFirstAvailableVariants(product),
+    knownVariants,
   );
+  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
 
@@ -224,116 +228,157 @@ export default function Product() {
           />
         </div>
 
-        <div
-          className="lg:sticky lg:top-24 lg:self-start"
-          data-selected-variant-id={selectedVariant?.id}
-        >
-          <AllergenBadge allergens={product.allergens} className="mb-3" />
+        <div className="min-w-0">
+          {/* Sticky on desktop; scrolls inside itself when taller than the
+              viewport (minus the compact bar when it shows), so every control
+              stays reachable. */}
+          <div
+            data-purchase-panel=""
+            data-selected-variant-id={selectedVariant?.id}
+            className="lg:sticky lg:top-[90px] lg:max-h-[calc(100svh-90px-var(--pdp-bar-h,0px)-12px)] lg:overflow-y-auto lg:px-1 lg:pb-6 [scrollbar-width:thin]"
+          >
+            <AllergenBadge allergens={product.allergens} className="mb-4" />
 
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight">
+            {product.category?.name ? (
+              <p className="text-[11px] uppercase tracking-[0.2em] text-primary">
+                {product.category.name}
+              </p>
+            ) : null}
+            <h1 className="mt-2 font-display text-[clamp(1.9rem,2.6vw,2.6rem)] leading-[1.1]">
               {product.title}
             </h1>
-            <div className="flex items-center gap-2">
-              <FavoriteButton productId={product.id} title={product.title} />
-              <FittingRoomButton
-                canTryOn={tryOn !== null}
-                title={product.title}
-                variantId={selectedVariant.id}
+            {visibleMaterials.length > 0 ? (
+              <p className="mt-2 text-sm text-primary">
+                {visibleMaterials.map((material) => material.label).join(' · ')}
+              </p>
+            ) : null}
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+              <div className="text-xl">
+                <ProductPrice
+                  price={selectedVariant?.price}
+                  compareAtPrice={selectedVariant?.compareAtPrice}
+                />
+              </div>
+              <Suspense fallback={null}>
+                <Await resolve={reviews}>
+                  {(view) => <ProductRatingLink view={view} href="#reviews" />}
+                </Await>
+              </Suspense>
+            </div>
+            <p
+              className="mt-1 text-sm text-primary"
+              data-availability={
+                selectedVariant?.availableForSale ? 'in-stock' : 'sold-out'
+              }
+            >
+              {selectedVariant?.availableForSale
+                ? t('product.inStock')
+                : t('product.soldOut')}
+            </p>
+
+            <div className="mt-5 border-t border-line pt-5">
+              {/* Keyed by product so the customization choice resets on another product. */}
+              <ProductForm
+                key={product.id}
+                allergens={product.allergens}
+                productOptions={productOptions}
+                selectedVariant={selectedVariant}
+                knownVariants={knownVariants}
+                isRing={isRingProduct(product)}
+                customization={customization}
+                addButtonRef={addButtonRef}
+                besideAdd={
+                  <FavoriteButton
+                    productId={product.id}
+                    title={product.title}
+                    shape="square"
+                  />
+                }
+                secondaryActions={
+                  tryOn
+                    ? [
+                        {
+                          key: 'try-on',
+                          node: (
+                            <TryOnButton
+                              isMobile={isMobile}
+                              piece={tryOn}
+                              title={product.title}
+                              className={PRODUCT_SECONDARY_ACTION}
+                            />
+                          ),
+                        },
+                        {
+                          key: 'fitting-room',
+                          node: (
+                            <FittingRoomButton
+                              variant="action"
+                              canTryOn
+                              title={product.title}
+                              variantId={selectedVariant.id}
+                            />
+                          ),
+                        },
+                      ]
+                    : []
+                }
               />
             </div>
-          </div>
 
-          <div className="mt-3 text-lg">
-            <ProductPrice
-              price={selectedVariant?.price}
-              compareAtPrice={selectedVariant?.compareAtPrice}
-            />
-          </div>
-
-          <div className="mt-8">
-            {/* Keyed by product so the customization choice resets on another product. */}
-            <ProductForm
-              key={product.id}
-              allergens={product.allergens}
-              productOptions={productOptions}
-              selectedVariant={selectedVariant}
-              isRing={isRingProduct(product)}
-              customization={customization}
-            />
-          </div>
-
-          {tryOn ? (
-            <TryOnSection
-              isMobile={isMobile}
-              piece={tryOn}
-              title={product.title}
-            />
-          ) : null}
-
-          <div className="mt-10 divide-y divide-line border-y border-line text-sm">
-            {hasDescription ? (
-              <details open className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                  {t('product.description')}
-                  <span aria-hidden="true" className="group-open:hidden">
-                    +
-                  </span>
-                  <span aria-hidden="true" className="hidden group-open:inline">
-                    −
-                  </span>
-                </summary>
-                <div className="prose-sm mt-4 leading-7 text-primary [&_p]:mb-3">
-                  <SafeNodes nodes={description} />
-                </div>
-              </details>
-            ) : null}
-
-            {productDetails.length > 0 ? (
-              <details className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-xs uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                  {t('product.details')}
-                  <span aria-hidden="true" className="group-open:hidden">
-                    +
-                  </span>
-                  <span aria-hidden="true" className="hidden group-open:inline">
-                    −
-                  </span>
-                </summary>
-
-                <dl className="mt-5 space-y-3 text-sm">
-                  {productDetails.map(({label, value}) => (
-                    <div
-                      key={label}
-                      className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4"
+            <div className="mt-10 divide-y divide-line border-y border-line text-sm">
+              {hasDescription ? (
+                <details open className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+                    {t('product.description')}
+                    <span aria-hidden="true" className="group-open:hidden">
+                      +
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="hidden group-open:inline"
                     >
-                      <dt className="text-primary">{label}</dt>
-                      <dd className="break-words text-ink">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            ) : null}
+                      −
+                    </span>
+                  </summary>
+                  <div className="prose-sm mt-4 leading-7 text-primary [&_p]:mb-3">
+                    <SafeNodes nodes={description} />
+                  </div>
+                </details>
+              ) : null}
 
-            <details className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                {t('product.shipping')}
-                <span aria-hidden="true" className="group-open:hidden">
-                  +
-                </span>
-                <span aria-hidden="true" className="hidden group-open:inline">
-                  −
-                </span>
-              </summary>
-              <p className="mt-4 leading-7 text-primary">
-                {t('product.shippingText')}
-              </p>
-            </details>
+              {productDetails.length > 0 ? (
+                <details className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-xs uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+                    {t('product.details')}
+                    <span aria-hidden="true" className="group-open:hidden">
+                      +
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="hidden group-open:inline"
+                    >
+                      −
+                    </span>
+                  </summary>
 
-            {visibleMaterials.length > 0 ? (
+                  <dl className="mt-5 space-y-3 text-sm">
+                    {productDetails.map(({label, value}) => (
+                      <div
+                        key={label}
+                        className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4"
+                      >
+                        <dt className="text-primary">{label}</dt>
+                        <dd className="break-words text-ink">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+              ) : null}
+
               <details className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
-                  {t('product.materials')}
+                  {t('product.shipping')}
                   <span aria-hidden="true" className="group-open:hidden">
                     +
                   </span>
@@ -341,24 +386,46 @@ export default function Product() {
                     −
                   </span>
                 </summary>
-                <ul className="mt-4 space-y-1 leading-7 text-primary">
-                  {visibleMaterials.map((material) => (
-                    <li key={material.handle}>{material.label}</li>
-                  ))}
-                </ul>
+                <p className="mt-4 leading-7 text-primary">
+                  {t('product.shippingText')}
+                </p>
               </details>
-            ) : null}
 
-            <CareInstructions care={care} />
+              {visibleMaterials.length > 0 ? (
+                <details className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+                    {t('product.materials')}
+                    <span aria-hidden="true" className="group-open:hidden">
+                      +
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="hidden group-open:inline"
+                    >
+                      −
+                    </span>
+                  </summary>
+                  <ul className="mt-4 space-y-1 leading-7 text-primary">
+                    {visibleMaterials.map((material) => (
+                      <li key={material.handle}>{material.label}</li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+
+              <CareInstructions care={care} />
+            </div>
           </div>
         </div>
       </div>
 
-      <Suspense fallback={<ProductReviewsLoading />}>
-        <Await resolve={reviews}>
-          {(view) => <ProductReviews view={view} />}
-        </Await>
-      </Suspense>
+      <div id="reviews">
+        <Suspense fallback={<ProductReviewsLoading />}>
+          <Await resolve={reviews}>
+            {(view) => <ProductReviews view={view} />}
+          </Await>
+        </Suspense>
+      </div>
 
       <Suspense fallback={null}>
         <Await resolve={recommendations}>
