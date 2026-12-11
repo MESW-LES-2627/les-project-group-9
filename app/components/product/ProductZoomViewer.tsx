@@ -30,7 +30,13 @@ type Props = {
  * zoomed. Pinch zooms inside the view only; the page's own pinch-zoom is never
  * intercepted.
  */
-export function ProductZoomViewer({images, index, title, onIndex, onClose}: Props) {
+export function ProductZoomViewer({
+  images,
+  index,
+  title,
+  onIndex,
+  onClose,
+}: Props) {
   const t = useTranslation();
   const [scale, setScale] = useState(ZOOM_MIN);
   const pointers = useRef(new Map<number, {x: number; y: number}>());
@@ -41,8 +47,13 @@ export function ProductZoomViewer({images, index, title, onIndex, onClose}: Prop
 
   if (!image) return null;
 
-  const step = (direction: 1 | -1) => onIndex(stepImage(index, direction, images.length));
-  const label = t('product.zoomTitle', {title, index: index + 1, total: images.length});
+  const step = (direction: 1 | -1) =>
+    onIndex(stepImage(index, direction, images.length));
+  const label = t('product.zoomTitle', {
+    title,
+    index: index + 1,
+    total: images.length,
+  });
 
   const distance = () => {
     const [a, b] = [...pointers.current.values()];
@@ -73,16 +84,29 @@ export function ProductZoomViewer({images, index, title, onIndex, onClose}: Prop
           if (action.type === 'zoom') setScale(action.scale);
           else step(action.direction);
         }}
-        onDoubleClick={() => setScale(scale === ZOOM_MIN ? ZOOM_MIN + 2 * ZOOM_STEP : ZOOM_MIN)}
+        onDoubleClick={() =>
+          setScale(scale === ZOOM_MIN ? ZOOM_MIN + 2 * ZOOM_STEP : ZOOM_MIN)
+        }
         onPointerDown={(event) => {
-          pointers.current.set(event.pointerId, {x: event.clientX, y: event.clientY});
-          if (pointers.current.size === 2) pinch.current = {distance: distance(), scale};
+          pointers.current.set(event.pointerId, {
+            x: event.clientX,
+            y: event.clientY,
+          });
+          if (pointers.current.size === 2)
+            pinch.current = {distance: distance(), scale};
         }}
         onPointerMove={(event) => {
           if (!pointers.current.has(event.pointerId)) return;
-          pointers.current.set(event.pointerId, {x: event.clientX, y: event.clientY});
+          pointers.current.set(event.pointerId, {
+            x: event.clientX,
+            y: event.clientY,
+          });
           if (pinch.current && pointers.current.size === 2) {
-            setScale(clampZoom((pinch.current.scale * distance()) / pinch.current.distance));
+            setScale(
+              clampZoom(
+                (pinch.current.scale * distance()) / pinch.current.distance,
+              ),
+            );
           }
         }}
         onPointerUp={(event) => {
@@ -96,7 +120,11 @@ export function ProductZoomViewer({images, index, title, onIndex, onClose}: Prop
           src={cdnImageUrl(image.url, 2400)}
           alt={image.altText || title}
           draggable={false}
-          className={scale === ZOOM_MIN ? 'h-full w-full object-contain' : 'm-auto block max-w-none'}
+          className={
+            scale === ZOOM_MIN
+              ? 'h-full w-full object-contain'
+              : 'm-auto block max-w-none'
+          }
           style={scale === ZOOM_MIN ? undefined : {width: `${scale * 100}%`}}
         />
       </div>
@@ -108,8 +136,14 @@ export function ProductZoomViewer({images, index, title, onIndex, onClose}: Prop
             disabled={images.length < 2}
             onClick={() => step(-1)}
           />
-          <span className="min-w-[4.5rem] text-center text-xs tabular-nums text-primary" aria-hidden="true">
-            {t('product.galleryPosition', {index: index + 1, total: images.length})}
+          <span
+            className="min-w-[4.5rem] text-center text-xs tabular-nums text-primary"
+            aria-hidden="true"
+          >
+            {t('product.galleryPosition', {
+              index: index + 1,
+              total: images.length,
+            })}
           </span>
           <ViewerButton
             label={t('product.nextImage')}

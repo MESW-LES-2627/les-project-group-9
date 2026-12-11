@@ -61,7 +61,12 @@ const RAIL_THUMB = 44;
  * removed in the same way. Keyed by product by the caller, so this state
  * resets on another product.
  */
-export function ProductMediaGallery({images, model, title, onLeadReady}: Props) {
+export function ProductMediaGallery({
+  images,
+  model,
+  title,
+  onLeadReady,
+}: Props) {
   const t = useTranslation();
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   const [modelFailed, setModelFailed] = useState(false);
@@ -98,7 +103,9 @@ export function ProductMediaGallery({images, model, title, onLeadReady}: Props) 
       },
       desktop ? {rootMargin: '-50% 0px -50% 0px'} : {root, threshold: 0.6},
     );
-    root.querySelectorAll('[data-frame]').forEach((frame) => observer.observe(frame));
+    root
+      .querySelectorAll('[data-frame]')
+      .forEach((frame) => observer.observe(frame));
     return () => observer.disconnect();
   }, [frameKey]);
 
@@ -111,10 +118,15 @@ export function ProductMediaGallery({images, model, title, onLeadReady}: Props) 
   }, [leadKey]);
 
   const goTo = useCallback((index: number) => {
-    const frame = framesRef.current?.querySelector<HTMLElement>(`[data-index="${index}"]`);
+    const frame = framesRef.current?.querySelector<HTMLElement>(
+      `[data-index="${index}"]`,
+    );
     if (!frame) return;
     const reduce = mediaMatches(MEDIA.reducedMotion);
-    frame.scrollIntoView?.({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+    frame.scrollIntoView?.({
+      behavior: reduce ? 'auto' : 'smooth',
+      block: 'start',
+    });
   }, []);
 
   if (total === 0) {
@@ -125,7 +137,9 @@ export function ProductMediaGallery({images, model, title, onLeadReady}: Props) 
     );
   }
 
-  const zoomImages = items.flatMap((item) => (item.kind === 'image' ? [item.image] : []));
+  const zoomImages = items.flatMap((item) =>
+    item.kind === 'image' ? [item.image] : [],
+  );
   const openZoom = (item: MediaItem) => {
     if (item.kind === 'image') setZoomIndex(zoomImages.indexOf(item.image));
   };
@@ -133,9 +147,18 @@ export function ProductMediaGallery({images, model, title, onLeadReady}: Props) 
 
   return (
     <section aria-label={t('product.gallery')} data-gallery-count={total}>
-      <div className={total > 1 ? 'lg:grid lg:grid-cols-[52px_minmax(0,1fr)] lg:gap-4' : ''}>
+      <div
+        className={
+          total > 1 ? 'lg:grid lg:grid-cols-[52px_minmax(0,1fr)] lg:gap-4' : ''
+        }
+      >
         {total > 1 ? (
-          <GalleryRail items={items} active={active} progress={progress} onPick={goTo} />
+          <GalleryRail
+            items={items}
+            active={active}
+            progress={progress}
+            onPick={goTo}
+          />
         ) : null}
 
         <div
@@ -162,7 +185,10 @@ export function ProductMediaGallery({images, model, title, onLeadReady}: Props) 
         </div>
 
         {total > 1 ? (
-          <div className="mt-3 flex items-center gap-3 lg:hidden" aria-hidden="true">
+          <div
+            className="mt-3 flex items-center gap-3 lg:hidden"
+            aria-hidden="true"
+          >
             <span className="text-[11px] tabular-nums tracking-widest text-primary">
               {t('product.galleryPosition', {index: active + 1, total})}
             </span>
@@ -221,7 +247,10 @@ function GalleryRail({
                 aria-label={
                   item.kind === 'model'
                     ? t('product.show3d')
-                    : t('product.showImage', {index: index + 1, total: items.length})
+                    : t('product.showImage', {
+                        index: index + 1,
+                        total: items.length,
+                      })
                 }
                 aria-current={index === active ? 'true' : undefined}
                 className={`block size-[44px] overflow-hidden rounded-[3px] bg-secondary transition-opacity ${
@@ -359,7 +388,9 @@ function ZoomableImage({
   const ready = useCallback(() => {
     const element = imgRef.current;
     if (!onLeadReady || !element) return;
-    const decoded = element.decode ? element.decode().catch(() => undefined) : Promise.resolve();
+    const decoded = element.decode
+      ? element.decode().catch(() => undefined)
+      : Promise.resolve();
     void decoded.finally(() => {
       if (mounted.current) onLeadReady();
     });
@@ -381,8 +412,7 @@ function ZoomableImage({
   }, [hover]);
 
   const canHoverZoom = (event: React.PointerEvent) =>
-    event.pointerType === 'mouse' &&
-    mediaMatches(MEDIA.finePointer);
+    event.pointerType === 'mouse' && mediaMatches(MEDIA.finePointer);
 
   const track = (event: React.PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -443,7 +473,10 @@ function ZoomableImage({
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-          style={{transform: 'scale(2.2)', transformOrigin: `${hover.x}% ${hover.y}%`}}
+          style={{
+            transform: 'scale(2.2)',
+            transformOrigin: `${hover.x}% ${hover.y}%`,
+          }}
         />
       ) : null}
       <button
@@ -483,7 +516,12 @@ function ModelTile({
     <div className="relative h-full w-full bg-[#f4f4f2]">
       {on ? (
         <>
-          <Product3dViewer model={model} title={title} onError={onError} disableZoom />
+          <Product3dViewer
+            model={model}
+            title={title}
+            onError={onError}
+            disableZoom
+          />
           <p className="pointer-events-none absolute left-3 top-3 text-[11px] uppercase tracking-widest text-primary">
             {t('product.rotate3dHint')}
           </p>
