@@ -149,7 +149,7 @@ export function ProductItem({product, loading = 'lazy'}: Props) {
 
       {swatches.length > 0 && colorOption ? (
         <ul
-          className="mt-2 flex flex-wrap items-center gap-1"
+          className="mt-3 flex flex-wrap items-center gap-2"
           aria-label={colorOption.name}
         >
           {swatches.slice(0, 6).map((value) => {
@@ -177,24 +177,16 @@ export function ProductItem({product, loading = 'lazy'}: Props) {
                   }
                   onMouseLeave={() => setVariantImage(null)}
                   onBlur={() => setVariantImage(null)}
-                  // A 24px target around the 16px dot (WCAG 2.5.8): six
-                  // 44px targets would not fit a two-column phone card.
-                  className="grid size-[24px] place-items-center rounded-full"
-                >
-                  <span
-                    aria-hidden="true"
-                    data-swatch=""
-                    className={`block size-[16px] rounded-full border bg-cover bg-center ${
-                      active
-                        ? 'border-ink ring-1 ring-ink ring-offset-2'
-                        : 'border-line'
-                    }`}
-                    style={{
-                      backgroundColor: bg,
-                      backgroundImage: img ? `url(${img})` : undefined,
-                    }}
-                  />
-                </Link>
+                  className={`block h-4 w-4 rounded-full border bg-cover bg-center ${
+                    active
+                      ? 'border-ink ring-1 ring-ink ring-offset-2'
+                      : 'border-line'
+                  }`}
+                  style={{
+                    backgroundColor: bg,
+                    backgroundImage: img ? `url(${img})` : undefined,
+                  }}
+                />
               </li>
             );
           })}
