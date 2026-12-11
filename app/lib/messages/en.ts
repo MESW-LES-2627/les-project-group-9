@@ -198,7 +198,6 @@ export const en = {
   'product.from': 'From',
   'product.optionSoldOut': '{name} (sold out)',
   'product.inStock': 'In stock',
-  'product.quickBuy': 'Quick purchase',
   'product.material': 'Material',
   'product.sizesBack': 'Show smaller sizes',
   'product.sizesForward': 'Show larger sizes',

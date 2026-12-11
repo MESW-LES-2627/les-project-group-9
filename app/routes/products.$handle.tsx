@@ -27,8 +27,6 @@ import {FittingRoomButton} from '~/components/product/FittingRoomButton';
 import {TryOnButton} from '~/components/product/TryOnButton';
 import {ProductInfoPanel} from '~/components/product/ProductInfoPanel';
 import {ProductAbout} from '~/components/product/ProductAbout';
-import {CompactPurchaseBar} from '~/components/product/CompactPurchaseBar';
-import {ProductOptionSelector} from '~/components/product/ProductOptionSelector';
 import {
   ProductRatingLink,
   ProductReviews,
@@ -47,11 +45,7 @@ import {materialsForColor, parseProductMaterials} from '~/lib/materials';
 import {pick3dModel} from '~/lib/model3d';
 import {hasHtmlContent} from '~/lib/html';
 import {parseSafeHtml} from '~/lib/safe-html';
-import {
-  isColorOption,
-  isSizeOption,
-  isVisibleProductOption,
-} from '~/lib/options';
+import {isColorOption} from '~/lib/options';
 import {isRingProduct} from '~/lib/profile/ringCategory';
 import {
   PRODUCT_CUSTOMIZATION_FRAGMENT,
@@ -163,14 +157,6 @@ export default function Product() {
   });
 
   const model = pick3dModel(product.media.nodes);
-  // The compact bar offers the options that change the look (material,
-  // colour) on desktop; sizes and single values stay in the panel.
-  const barOptions = productOptions.filter(
-    (option) =>
-      option.optionValues.length > 1 &&
-      !isSizeOption(option.name) &&
-      isVisibleProductOption(option.name, option.optionValues.length),
-  );
   const collection = product.collections.nodes[0];
   const materials = parseProductMaterials(product);
   const colorOption = product.options?.find((option) =>
@@ -381,34 +367,6 @@ export default function Product() {
           }
         </Await>
       </Suspense>
-
-      <CompactPurchaseBar
-        addButtonRef={addButtonRef}
-        title={product.title}
-        variantTitle={
-          selectedVariant?.title && selectedVariant.title !== 'Default Title'
-            ? selectedVariant.title
-            : null
-        }
-        price={selectedVariant?.price}
-        compareAtPrice={selectedVariant?.compareAtPrice}
-        available={Boolean(selectedVariant?.availableForSale)}
-        selectors={
-          barOptions.length ? (
-            <div className="flex gap-4">
-              {barOptions.map((option) => (
-                <ProductOptionSelector
-                  key={option.name}
-                  option={option}
-                  selectedOptions={selectedVariant?.selectedOptions ?? []}
-                  knownVariants={knownVariants}
-                  compact
-                />
-              ))}
-            </div>
-          ) : null
-        }
-      />
 
       <Analytics.ProductView
         data={{

@@ -187,7 +187,6 @@ export const pt: Messages = {
   'product.from': 'Desde',
   'product.optionSoldOut': '{name} (esgotado)',
   'product.inStock': 'Disponível',
-  'product.quickBuy': 'Compra rápida',
   'product.material': 'Material',
   'product.sizesBack': 'Ver tamanhos menores',
   'product.sizesForward': 'Ver tamanhos maiores',
