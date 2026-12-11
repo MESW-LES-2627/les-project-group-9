@@ -14,9 +14,7 @@ describe('mediaMatches', () => {
   });
 
   it('reports the query result', () => {
-    vi.stubGlobal('window', {
-      matchMedia: (query: string) => ({matches: query === '(hover: hover)'}),
-    });
+    vi.stubGlobal('window', {matchMedia: (query: string) => ({matches: query === '(hover: hover)'})});
     expect(mediaMatches('(hover: hover)')).toBe(true);
     expect(mediaMatches('(min-width: 1px)')).toBe(false);
   });

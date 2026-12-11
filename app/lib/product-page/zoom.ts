@@ -10,17 +10,15 @@ export function clampZoom(scale: number): number {
 }
 
 /** The image index after moving by `direction`, wrapping around at both ends. */
-export function stepImage(
-  index: number,
-  direction: 1 | -1,
-  total: number,
-): number {
+export function stepImage(index: number, direction: 1 | -1, total: number): number {
   if (total < 1) return 0;
   return (index + direction + total) % total;
 }
 
 export type ZoomKeyAction =
-  {type: 'zoom'; scale: number} | {type: 'image'; direction: 1 | -1} | null;
+  | {type: 'zoom'; scale: number}
+  | {type: 'image'; direction: 1 | -1}
+  | null;
 
 /**
  * What a key does in the zoom view: + / = and - change the zoom, 0 resets it,
@@ -28,13 +26,10 @@ export type ZoomKeyAction =
  * keys scroll the image natively). Any other key is left to the browser.
  */
 export function zoomKeyAction(key: string, scale: number): ZoomKeyAction {
-  if (key === '+' || key === '=')
-    return {type: 'zoom', scale: clampZoom(scale + ZOOM_STEP)};
+  if (key === '+' || key === '=') return {type: 'zoom', scale: clampZoom(scale + ZOOM_STEP)};
   if (key === '-') return {type: 'zoom', scale: clampZoom(scale - ZOOM_STEP)};
   if (key === '0') return {type: 'zoom', scale: ZOOM_MIN};
-  if (scale === ZOOM_MIN && key === 'ArrowRight')
-    return {type: 'image', direction: 1};
-  if (scale === ZOOM_MIN && key === 'ArrowLeft')
-    return {type: 'image', direction: -1};
+  if (scale === ZOOM_MIN && key === 'ArrowRight') return {type: 'image', direction: 1};
+  if (scale === ZOOM_MIN && key === 'ArrowLeft') return {type: 'image', direction: -1};
   return null;
 }

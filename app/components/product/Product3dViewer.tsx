@@ -36,12 +36,7 @@ async function loadModelViewer(): Promise<void> {
   }
 }
 
-export function Product3dViewer({
-  model,
-  title,
-  onError,
-  disableZoom = false,
-}: Props) {
+export function Product3dViewer({model, title, onError, disableZoom = false}: Props) {
   const [scriptReady, setScriptReady] = useState(viewerLoaded);
   const containerRef = useRef<HTMLDivElement | null>(null);
 

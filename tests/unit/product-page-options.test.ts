@@ -1,9 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {metalTone, optionKind} from '../../app/lib/product-page/option-kind';
-import {
-  materialThumb,
-  type ThumbVariant,
-} from '../../app/lib/product-page/material-thumb';
+import {materialThumb, type ThumbVariant} from '../../app/lib/product-page/material-thumb';
 
 describe('optionKind', () => {
   it('treats a colour option whose values are all metals as a material', () => {
@@ -90,19 +87,12 @@ describe('materialThumb', () => {
         value: {
           name: 'Silver',
           variant: variant('Silver', '5', 'https://cdn/silver-5.jpg'),
-          firstSelectableVariant: variant(
-            'Silver',
-            '4',
-            'https://cdn/silver-4.jpg',
-          ),
+          firstSelectableVariant: variant('Silver', '4', 'https://cdn/silver-4.jpg'),
         },
         selected,
         knownVariants: [],
       }),
-    ).toMatchObject({
-      url: 'https://cdn/silver-5.jpg',
-      source: 'matching-variant',
-    });
+    ).toMatchObject({url: 'https://cdn/silver-5.jpg', source: 'matching-variant'});
   });
 
   it('then the first selectable variant when the matching one has no image', () => {
@@ -112,29 +102,19 @@ describe('materialThumb', () => {
         value: {
           name: 'Silver',
           variant: variant('Silver', '5'),
-          firstSelectableVariant: variant(
-            'Silver',
-            '4',
-            'https://cdn/silver-4.jpg',
-          ),
+          firstSelectableVariant: variant('Silver', '4', 'https://cdn/silver-4.jpg'),
         },
         selected,
         knownVariants: [],
       }),
-    ).toMatchObject({
-      url: 'https://cdn/silver-4.jpg',
-      source: 'first-selectable',
-    });
+    ).toMatchObject({url: 'https://cdn/silver-4.jpg', source: 'first-selectable'});
   });
 
   it('then any variant with this value', () => {
     expect(
       materialThumb({
         optionName: 'Color',
-        value: {
-          name: 'Silver',
-          variant: variant('Silver', '9', 'https://cdn/silver-9.jpg'),
-        },
+        value: {name: 'Silver', variant: variant('Silver', '9', 'https://cdn/silver-9.jpg')},
         selected,
         knownVariants: [],
       }),
@@ -148,22 +128,12 @@ describe('materialThumb', () => {
       value: {
         name: 'Silver',
         variant: variant('Silver', '5', gold),
-        firstSelectableVariant: variant(
-          'Silver',
-          '4',
-          'https://cdn/silver-ring.jpg',
-        ),
+        firstSelectableVariant: variant('Silver', '4', 'https://cdn/silver-ring.jpg'),
       },
       selected,
-      knownVariants: [
-        variant('Gold', '5', `${gold.split('?')[0]}?v=2`),
-        variant('Silver', '5', gold),
-      ],
+      knownVariants: [variant('Gold', '5', `${gold.split('?')[0]}?v=2`), variant('Silver', '5', gold)],
     });
-    expect(result).toMatchObject({
-      url: 'https://cdn/silver-ring.jpg',
-      source: 'first-selectable',
-    });
+    expect(result).toMatchObject({url: 'https://cdn/silver-ring.jpg', source: 'first-selectable'});
   });
 
   it('keeps the usual order when every candidate image is shared', () => {
@@ -182,10 +152,7 @@ describe('materialThumb', () => {
     expect(
       materialThumb({
         optionName: 'Color',
-        value: {
-          name: 'Silver',
-          firstSelectableVariant: variant('Gold', '4', 'https://cdn/gold.jpg'),
-        },
+        value: {name: 'Silver', firstSelectableVariant: variant('Gold', '4', 'https://cdn/gold.jpg')},
         selected,
         knownVariants: [],
       }),

@@ -1,18 +1,10 @@
 import {createElement, Fragment, type ReactNode} from 'react';
 import {ImagePlaceholder} from '~/components/shared/ImagePlaceholder';
 // Types only: this module must not pull the parser into the client bundle.
-import type {
-  FigureLayout,
-  FigureRatio,
-  SafeElement,
-  SafeNode,
-} from '~/lib/safe-html';
+import type {FigureLayout, FigureRatio, SafeElement, SafeNode} from '~/lib/safe-html';
 
 /** React prop names for the HTML attributes `parseSafeHtml` can keep. */
-const PROP_NAMES: Record<string, string> = {
-  colspan: 'colSpan',
-  rowspan: 'rowSpan',
-};
+const PROP_NAMES: Record<string, string> = {colspan: 'colSpan', rowspan: 'rowSpan'};
 
 /** `data-layout` → classes. Floats only from `md` up; on phones every figure is full width. */
 const LAYOUT_CLASSES: Record<FigureLayout, string> = {
@@ -35,10 +27,7 @@ const RATIO_CLASSES: Record<FigureRatio, string> = {
 
 const DEFAULT_RATIO: FigureRatio = '16:9';
 
-function attributeProps(
-  node: SafeElement,
-  key: number,
-): Record<string, string | number> {
+function attributeProps(node: SafeElement, key: number): Record<string, string | number> {
   const props: Record<string, string | number> = {key};
   for (const [name, value] of Object.entries(node.attrs)) {
     props[PROP_NAMES[name] ?? name] = value;
@@ -59,11 +48,9 @@ function hasText(nodes: SafeNode[]): boolean {
  */
 function renderFigure(node: SafeElement, key: number): ReactNode {
   const layout = node.attrs['data-layout'] as FigureLayout | undefined;
-  const ratio =
-    (node.attrs['data-ratio'] as FigureRatio | undefined) ?? DEFAULT_RATIO;
+  const ratio = (node.attrs['data-ratio'] as FigureRatio | undefined) ?? DEFAULT_RATIO;
   const isSlot = node.attrs['data-image-slot'] !== undefined;
-  const ratioClass =
-    isSlot || node.attrs['data-ratio'] ? RATIO_CLASSES[ratio] : '';
+  const ratioClass = isSlot || node.attrs['data-ratio'] ? RATIO_CLASSES[ratio] : '';
   const hasImage = node.children.some(
     (child) => child.type === 'element' && child.tag === 'img',
   );
@@ -73,28 +60,21 @@ function renderFigure(node: SafeElement, key: number): ReactNode {
     if (child.type === 'element' && child.tag === 'img') {
       return createElement('img', {
         ...attributeProps(child, index),
-        className:
-          `h-auto w-full bg-secondary object-cover ${ratioClass}`.trim(),
+        className: `h-auto w-full bg-secondary object-cover ${ratioClass}`.trim(),
       });
     }
     return renderNode(child, index);
   });
   if (isEmptySlot) {
     children.unshift(
-      createElement(ImagePlaceholder, {
-        key: 'placeholder',
-        className: ratioClass,
-      }),
+      createElement(ImagePlaceholder, {key: 'placeholder', className: ratioClass}),
     );
   }
 
   const props = attributeProps(node, key);
   if (layout) props.className = LAYOUT_CLASSES[layout];
   const hasCaption = node.children.some(
-    (child) =>
-      child.type === 'element' &&
-      child.tag === 'figcaption' &&
-      hasText(child.children),
+    (child) => child.type === 'element' && child.tag === 'figcaption' && hasText(child.children),
   );
   if (isEmptySlot && !hasCaption) {
     props['aria-hidden'] = 'true';
