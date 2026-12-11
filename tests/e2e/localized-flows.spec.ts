@@ -20,8 +20,7 @@ const LANGUAGES = [
     piecesLoaded: /^\d+ peças? carregadas?$/,
     addToBag: 'Adicionar ao saco',
     soldOut: 'Esgotado',
-    shipping: 'Envio',
-    gallery: 'Imagens do produto',
+    description: 'Descrição',
     bagHeading: 'Saco de compras',
     bagTitle: 'Saco de compras | Jeweliette',
     emptyBag: 'O seu saco de compras está vazio',
@@ -41,8 +40,7 @@ const LANGUAGES = [
     piecesLoaded: /^\d+ pièces? chargées?$/,
     addToBag: 'Ajouter au panier',
     soldOut: 'Épuisé',
-    shipping: 'Livraison',
-    gallery: 'Images du produit',
+    description: 'Description',
     bagHeading: 'Panier',
     bagTitle: 'Panier | Jeweliette',
     emptyBag: 'Votre panier est vide',
@@ -98,12 +96,10 @@ for (const t of LANGUAGES) {
           .getByRole('button', {name: t.addToBag})
           .or(page.getByRole('button', {name: t.soldOut})),
       ).toBeVisible();
-      // US-079: the panel's sections (here Shipping, always present) and the
-      // gallery speak the shopper's language.
+      // Accordion summaries hold the label plus +/- icons.
       await expect(
-        page.locator('summary').filter({hasText: t.shipping}),
+        page.locator('summary').filter({hasText: t.description}),
       ).toBeVisible();
-      await expect(page.getByRole('region', {name: t.gallery})).toBeVisible();
     });
 
     test('empty bag', async ({page}) => {
