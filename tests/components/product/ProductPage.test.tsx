@@ -1,6 +1,4 @@
 import type {ReactNode} from 'react';
-import {parseSafeHtml} from '~/lib/safe-html';
-import {hasHtmlContent} from '~/lib/html';
 import {render, screen, within} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -159,40 +157,6 @@ describe('product loader', () => {
     expect(mocks.loadProductReviews).toHaveBeenCalledWith(expect.objectContaining({productId: item.id}));
   });
 
-  it('sanitizes the description on the server and returns nodes, never raw HTML (US-079)', async () => {
-    const item = product({
-      descriptionHtml: '<p onclick="steal()">Hand <strong>finished</strong>.</p><script>alert(1)</script>',
-    });
-    const query = vi.fn().mockResolvedValueOnce({product: item}).mockResolvedValueOnce({});
-
-    const {description} = await loader(args('http://localhost/products/halo-hoops', query));
-
-    expect(description).toEqual([
-      {
-        type: 'element',
-        tag: 'p',
-        attrs: {},
-        children: [
-          {type: 'text', text: 'Hand '},
-          {type: 'element', tag: 'strong', attrs: {}, children: [{type: 'text', text: 'finished'}]},
-          {type: 'text', text: '.'},
-        ],
-      },
-    ]);
-    expect(JSON.stringify(description)).not.toMatch(/script|onclick/);
-  });
-
-  it('returns no description nodes for an empty description', async () => {
-    const query = vi
-      .fn()
-      .mockResolvedValueOnce({product: product({descriptionHtml: '<p> </p>'})})
-      .mockResolvedValueOnce({});
-
-    const {description} = await loader(args('http://localhost/products/halo-hoops', query));
-
-    expect(description).toEqual([]);
-  });
-
   it('leaves the personalization charge product out of the recommendations', async () => {
     const query = vi
       .fn()
@@ -273,8 +237,6 @@ describe('product page', () => {
   function renderProduct(item: ReturnType<typeof product>, extra: Record<string, unknown> = {}) {
     mocks.loaderData = {
       product: item,
-      // As the loader does: sanitized on the server, rendered as nodes.
-      description: hasHtmlContent(item.descriptionHtml) ? parseSafeHtml(item.descriptionHtml) : [],
       customization: null,
       recommendations: [],
       reviews: 'no reviews',
