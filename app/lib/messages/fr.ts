@@ -224,6 +224,7 @@ export const fr: Messages = {
   'product.tryOn': 'Essayer',
   'product.breadcrumb': 'Fil d’Ariane',
   'product.description': 'Description',
+  'product.about': 'À propos de cette pièce',
   'product.details': 'Détails',
   'product.shipping': 'Livraison',
   'product.shippingText':
