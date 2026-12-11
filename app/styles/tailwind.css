@@ -88,39 +88,6 @@
     }
 }
 
-/*
- * Product page (US-079). Anchors and focus clear the 66px sticky header.
- * Each gallery image drifts gently inside its frame on a scroll-driven view
- * timeline: desktop only, never with reduced motion, and simply still where
- * the browser has no view timelines (Firefox). Nothing waits for it.
- */
-html:has([data-product-page]) {
-    scroll-padding-top: 82px;
-}
-
-@supports (animation-timeline: view()) {
-    @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-        .pdp-frame {
-            view-timeline-name: --pdp-frame;
-        }
-
-        .pdp-parallax {
-            animation: pdp-parallax linear both;
-            animation-timeline: --pdp-frame;
-            animation-range: cover 0% cover 100%;
-        }
-    }
-}
-
-@keyframes pdp-parallax {
-    from {
-        transform: translateY(-3%) scale(1.07);
-    }
-    to {
-        transform: translateY(3%) scale(1.07);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after {
         scroll-behavior: auto !important;

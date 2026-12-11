@@ -4,8 +4,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {MappedProductOptions} from '@shopify/hydrogen';
 import type {ProductFragment} from 'storefrontapi.generated';
 import {ProductForm} from '~/components/product/ProductForm';
-import {ProductMediaGallery} from '~/components/product/ProductMediaGallery';
-import {orderImages} from '~/lib/product-page/media';
+import {ProductGallery} from '~/components/product/ProductGallery';
 
 const navigate = vi.fn();
 let applyNavigation: (to: string) => void = () => {};
@@ -85,7 +84,7 @@ function buildProductOptions(selectedColor: string): MappedProductOptions[] {
 /**
  * Mirrors what app/routes/products.$handle.tsx does: the URL query string
  * decides the selected variant, which is then handed to both the form and
- * the gallery, which leads with the selected variant's image.
+ * the gallery.
  */
 function ProductPage() {
   const [color, setColor] = useState('Gold');
@@ -99,11 +98,9 @@ function ProductPage() {
 
   return (
     <div>
-      <ProductMediaGallery
-        images={orderImages(
-          variants.map((item) => item.image),
-          variant.image,
-        )}
+      <ProductGallery
+        images={variants.map((item) => item.image)}
+        variantImage={variant.image}
         title="Ring"
       />
       <ProductForm
@@ -119,20 +116,18 @@ function ProductPage() {
   );
 }
 
-/** The image in the gallery's first (full-width) frame. */
-function leadImage() {
-  return document.querySelector('[data-frame][data-index="0"] img');
-}
-
 describe('color swatches on a product page', () => {
   beforeEach(() => {
     navigate.mockReset();
   });
 
-  it('sets the variant and leads the gallery with its image when a swatch is clicked', () => {
+  it('sets the variant and shows its image when a swatch is clicked', () => {
     render(<ProductPage />);
 
-    expect(leadImage()).toHaveAttribute('src', '/image-1.jpg');
+    expect(screen.getByRole('img', {name: 'Gold ring'})).toHaveAttribute(
+      'src',
+      '/image-1.jpg',
+    );
 
     fireEvent.click(screen.getByRole('button', {name: 'Silver'}));
 
@@ -144,18 +139,26 @@ describe('color swatches on a product page', () => {
       'aria-pressed',
       'true',
     );
-    expect(leadImage()).toHaveAttribute('src', '/image-2.jpg');
-    expect(leadImage()).toHaveAccessibleName('Silver ring');
+    expect(screen.getByRole('img', {name: 'Silver ring'})).toHaveAttribute(
+      'src',
+      '/image-2.jpg',
+    );
   });
 
-  it('leads with the new variant image even after the shopper used the rail', () => {
+  it('jumps to the new variant image even after the shopper browsed the gallery', () => {
     render(<ProductPage />);
 
     fireEvent.click(screen.getByRole('button', {name: 'Show image 2 of 3'}));
+    expect(screen.getByRole('img', {name: 'Silver ring'})).toHaveAttribute(
+      'src',
+      '/image-2.jpg',
+    );
+
     fireEvent.click(screen.getByRole('button', {name: 'Rose'}));
 
-    expect(leadImage()).toHaveAttribute('src', '/image-3.jpg');
-    // Every image stays in the gallery, once.
-    expect(document.querySelectorAll('[data-frame] img')).toHaveLength(3);
+    expect(screen.getByRole('img', {name: 'Rose ring'})).toHaveAttribute(
+      'src',
+      '/image-3.jpg',
+    );
   });
 });

@@ -8,19 +8,12 @@ type Props = {
    * Notified when the viewer script or the model itself fails to load, so the gallery can fall back to the images.
    */
   onError?: () => void;
-  /**
-   * In the page flow the wheel must scroll the page and a vertical swipe must
-   * pan it, so wheel zoom is off and only horizontal touch drags reach the model.
-   */
-  disableZoom?: boolean;
 };
 
 const ModelViewer = 'model-viewer' as unknown as React.FC<{
   alt?: string;
   'camera-controls'?: string;
   'camera-orbit'?: string;
-  'disable-zoom'?: string;
-  'touch-action'?: string;
   'max-camera-orbit'?: string;
   poster?: string;
   src?: string;
@@ -36,7 +29,7 @@ async function loadModelViewer(): Promise<void> {
   }
 }
 
-export function Product3dViewer({model, title, onError, disableZoom = false}: Props) {
+export function Product3dViewer({model, title, onError}: Props) {
   const [scriptReady, setScriptReady] = useState(viewerLoaded);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -87,7 +80,6 @@ export function Product3dViewer({model, title, onError, disableZoom = false}: Pr
         camera-controls=""
         camera-orbit="0deg 75deg 141%"
         max-camera-orbit="auto auto 300%"
-        {...(disableZoom ? {'disable-zoom': '', 'touch-action': 'pan-y'} : {})}
         alt={altText}
         style={{width: '100%', height: '100%', display: 'block'}}
       />

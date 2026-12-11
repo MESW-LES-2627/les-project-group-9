@@ -12,8 +12,7 @@ import {
 } from '@shopify/hydrogen';
 import {ProductPrice} from '~/components/product/ProductPrice';
 import {ProductForm} from '~/components/product/ProductForm';
-import {ProductMediaGallery} from '~/components/product/ProductMediaGallery';
-import {orderImages} from '~/lib/product-page/media';
+import {ProductGallery} from '~/components/product/ProductGallery';
 import {ProductMediaGate} from '~/components/product/ProductMediaGate';
 import {
   PRODUCT_PAGE_CONTAINER,
@@ -211,18 +210,17 @@ export default function Product() {
         </span>
       </nav>
 
-      <div className={PRODUCT_PAGE_GRID} data-product-page="">
-        {/* Keyed by product so media state (failed images or model) resets
-            when navigating between products. */}
-        <div className="min-w-0">
-          <ProductMediaGallery
-            key={product.id}
-            images={orderImages(product.images.nodes, selectedVariant?.image)}
-            title={product.title}
-            model={model}
-            onLeadReady={markMainImageReady}
-          />
-        </div>
+      <div className={PRODUCT_PAGE_GRID}>
+        {/* Keyed by product so media state (manual pick, model failure)
+            resets when navigating between products. */}
+        <ProductGallery
+          key={product.id}
+          images={product.images.nodes}
+          variantImage={selectedVariant?.image}
+          title={product.title}
+          model={model}
+          onMainImageReady={markMainImageReady}
+        />
 
         <div
           className="lg:sticky lg:top-24 lg:self-start"

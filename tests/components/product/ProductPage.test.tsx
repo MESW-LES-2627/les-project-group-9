@@ -45,7 +45,7 @@ vi.mock('~/lib/ratings/product-reviews.server', () => ({
 }));
 
 // Child components have their own tests.
-vi.mock('~/components/product/ProductMediaGallery', () => ({ProductMediaGallery: () => <div data-testid="gallery" />}));
+vi.mock('~/components/product/ProductGallery', () => ({ProductGallery: () => <div data-testid="gallery" />}));
 vi.mock('~/components/product/ProductPrice', () => ({ProductPrice: () => <div data-testid="price" />}));
 vi.mock('~/components/product/ProductForm', () => ({
   ProductForm: (props: {isRing: boolean}) => {
