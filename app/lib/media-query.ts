@@ -3,7 +3,8 @@
  * unavailable (old browsers, tests), so callers fall back to the plain path.
  */
 export function mediaMatches(query: string): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+  return typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function'
     ? window.matchMedia(query).matches
     : false;
 }

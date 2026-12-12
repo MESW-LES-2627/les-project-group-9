@@ -28,7 +28,10 @@ export function ProductPageSkeleton() {
           <div className="lg:grid lg:grid-cols-[52px_minmax(0,1fr)] lg:gap-4">
             <div className="hidden space-y-1.5 lg:block">
               {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="size-[44px] animate-pulse rounded-[3px] bg-secondary/60" />
+                <div
+                  key={index}
+                  className="size-[44px] animate-pulse rounded-[3px] bg-secondary/60"
+                />
               ))}
             </div>
             <div className="aspect-[4/5] animate-pulse bg-secondary lg:aspect-square" />

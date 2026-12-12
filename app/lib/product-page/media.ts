@@ -36,18 +36,23 @@ export function orderImages(
 }
 
 /** The gallery sequence: the images, with the 3D model second (after the lead image). */
-export function mediaSequence(images: CatalogImage[], hasModel: boolean): MediaItem[] {
+export function mediaSequence(
+  images: CatalogImage[],
+  hasModel: boolean,
+): MediaItem[] {
   const items: MediaItem[] = images.map((image) => ({
     kind: 'image',
     key: imageKey(image),
     image,
   }));
-  if (hasModel) items.splice(Math.min(1, items.length), 0, {kind: 'model', key: 'model'});
+  if (hasModel)
+    items.splice(Math.min(1, items.length), 0, {kind: 'model', key: 'model'});
   return items;
 }
 
 function ratioOf(item: MediaItem): number {
-  if (item.kind === 'model' || !item.image.width || !item.image.height) return 1;
+  if (item.kind === 'model' || !item.image.width || !item.image.height)
+    return 1;
   return item.image.width / item.image.height;
 }
 
@@ -99,7 +104,11 @@ export function railProgress(active: number, total: number): number {
  * A Shopify CDN rendition of `url` at `width` pixels; with `square`, a centred
  * square crop. URLs that cannot be parsed are returned unchanged.
  */
-export function cdnImageUrl(url: string, width: number, square = false): string {
+export function cdnImageUrl(
+  url: string,
+  width: number,
+  square = false,
+): string {
   try {
     const parsed = new URL(url);
     parsed.searchParams.set('width', String(Math.round(width)));

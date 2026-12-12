@@ -1,5 +1,12 @@
 import {forwardRef, type ImgHTMLAttributes} from 'react';
-import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {ProductMediaGallery} from '~/components/product/ProductMediaGallery';
 import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
@@ -7,8 +14,13 @@ import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
 vi.mock('@shopify/hydrogen', () => ({
   Image: forwardRef<
     HTMLImageElement,
-    {data: {url: string}; alt?: string} & Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>
-  >(({data, alt, ...props}, ref) => <img ref={ref} src={data.url} alt={alt} {...props} />),
+    {data: {url: string}; alt?: string} & Omit<
+      ImgHTMLAttributes<HTMLImageElement>,
+      'src' | 'alt'
+    >
+  >(({data, alt, ...props}, ref) => (
+    <img ref={ref} src={data.url} alt={alt} {...props} />
+  )),
 }));
 
 vi.mock('@google/model-viewer', () => ({}));
@@ -20,7 +32,8 @@ const image = (n: number, width = 1000, height = 1000) => ({
   width,
   height,
 });
-const images = (count: number) => Array.from({length: count}, (_, i) => image(i + 1));
+const images = (count: number) =>
+  Array.from({length: count}, (_, i) => image(i + 1));
 
 const model = {
   url: 'https://cdn.example/signet-ring.glb',
@@ -44,14 +57,23 @@ describe('ProductMediaGallery layout', () => {
     [3, ['2', '1', '1']],
     [4, ['2', '1', '1', '2']],
     [6, ['2', '1', '1', '1', '1', '2']],
-  ])('lays out %i images with the first full width and no empty cell', (count, spans) => {
-    const {container} = render(<ProductMediaGallery images={images(count)} title="Ring" />);
-    expect(frames(container).map((frame) => frame.dataset.span)).toEqual(spans);
-  });
+  ])(
+    'lays out %i images with the first full width and no empty cell',
+    (count, spans) => {
+      const {container} = render(
+        <ProductMediaGallery images={images(count)} title="Ring" />,
+      );
+      expect(frames(container).map((frame) => frame.dataset.span)).toEqual(
+        spans,
+      );
+    },
+  );
 
   it('shows every image once, the first one eager and high priority, the others lazy', () => {
     render(<ProductMediaGallery images={images(3)} title="Ring" />);
-    const [lead, second, third] = screen.getAllByRole('img', {name: /^Ring view/});
+    const [lead, second, third] = screen.getAllByRole('img', {
+      name: /^Ring view/,
+    });
     expect(lead).toHaveAttribute('src', image(1).url);
     expect(lead).toHaveAttribute('loading', 'eager');
     expect(lead).toHaveAttribute('fetchpriority', 'high');
@@ -60,19 +82,32 @@ describe('ProductMediaGallery layout', () => {
   });
 
   it('uses the product title as alt text when an image has none', () => {
-    render(<ProductMediaGallery images={[{...image(1), altText: null}]} title="Ring" />);
+    render(
+      <ProductMediaGallery
+        images={[{...image(1), altText: null}]}
+        title="Ring"
+      />,
+    );
     expect(screen.getByRole('img', {name: 'Ring'})).toBeInTheDocument();
   });
 
   it('has no rail and no position line for a single image', () => {
     render(<ProductMediaGallery images={images(1)} title="Ring" />);
-    expect(screen.queryByRole('navigation', {name: 'Jump to an image'})).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', {name: 'Jump to an image'}),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('1 / 1')).not.toBeInTheDocument();
   });
 
   it('says there is no image when the product has neither images nor a model', () => {
     const onLeadReady = vi.fn();
-    render(<ProductMediaGallery images={[]} title="Ring" onLeadReady={onLeadReady} />);
+    render(
+      <ProductMediaGallery
+        images={[]}
+        title="Ring"
+        onLeadReady={onLeadReady}
+      />,
+    );
     expect(screen.getByText('No image available')).toBeInTheDocument();
     expect(onLeadReady).toHaveBeenCalled();
   });
@@ -81,7 +116,13 @@ describe('ProductMediaGallery layout', () => {
 describe('ProductMediaGallery readiness (loading gate)', () => {
   it('signals when the lead image has loaded', async () => {
     const onLeadReady = vi.fn();
-    render(<ProductMediaGallery images={images(2)} title="Ring" onLeadReady={onLeadReady} />);
+    render(
+      <ProductMediaGallery
+        images={images(2)}
+        title="Ring"
+        onLeadReady={onLeadReady}
+      />,
+    );
     fireEvent.load(screen.getByRole('img', {name: 'Ring view 1'}));
     await waitFor(() => expect(onLeadReady).toHaveBeenCalled());
   });
@@ -89,26 +130,51 @@ describe('ProductMediaGallery readiness (loading gate)', () => {
   it('signals when the lead image fails, and drops it from the gallery', async () => {
     const onLeadReady = vi.fn();
     const {container} = render(
-      <ProductMediaGallery images={images(3)} title="Ring" onLeadReady={onLeadReady} />,
+      <ProductMediaGallery
+        images={images(3)}
+        title="Ring"
+        onLeadReady={onLeadReady}
+      />,
     );
     fireEvent.error(screen.getByRole('img', {name: 'Ring view 1'}));
     expect(onLeadReady).toHaveBeenCalled();
-    expect(screen.queryByRole('img', {name: 'Ring view 1'})).not.toBeInTheDocument();
-    expect(frames(container).map((frame) => frame.dataset.span)).toEqual(['2', '2']);
+    expect(
+      screen.queryByRole('img', {name: 'Ring view 1'}),
+    ).not.toBeInTheDocument();
+    expect(frames(container).map((frame) => frame.dataset.span)).toEqual([
+      '2',
+      '2',
+    ]);
   });
 
   it('signals for a cached image before hydration events fire', async () => {
-    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(
+      true,
+    );
     const onLeadReady = vi.fn();
-    render(<ProductMediaGallery images={images(2)} title="Ring" onLeadReady={onLeadReady} />);
+    render(
+      <ProductMediaGallery
+        images={images(2)}
+        title="Ring"
+        onLeadReady={onLeadReady}
+      />,
+    );
     await waitFor(() => expect(onLeadReady).toHaveBeenCalled());
   });
 
   it('removes a failed image and lays the rest out again without a gap', () => {
-    const {container} = render(<ProductMediaGallery images={images(4)} title="Ring" />);
+    const {container} = render(
+      <ProductMediaGallery images={images(4)} title="Ring" />,
+    );
     fireEvent.error(screen.getByRole('img', {name: 'Ring view 3'}));
-    expect(screen.queryByRole('img', {name: 'Ring view 3'})).not.toBeInTheDocument();
-    expect(frames(container).map((frame) => frame.dataset.span)).toEqual(['2', '1', '1']);
+    expect(
+      screen.queryByRole('img', {name: 'Ring view 3'}),
+    ).not.toBeInTheDocument();
+    expect(frames(container).map((frame) => frame.dataset.span)).toEqual([
+      '2',
+      '1',
+      '1',
+    ]);
   });
 });
 
@@ -128,10 +194,9 @@ describe('ProductMediaGallery rail', () => {
 
   it('uses small, lazy, low-priority square thumbnails', () => {
     render(<ProductMediaGallery images={images(2)} title="Ring" />);
-    const thumb = within(screen.getByRole('button', {name: 'Show image 2 of 2'})).getByRole(
-      'presentation',
-      {hidden: true},
-    );
+    const thumb = within(
+      screen.getByRole('button', {name: 'Show image 2 of 2'}),
+    ).getByRole('presentation', {hidden: true});
     const url = new URL(thumb.getAttribute('src') ?? '');
     expect(url.searchParams.get('width')).toBe('88');
     expect(url.searchParams.get('crop')).toBe('center');
@@ -142,9 +207,13 @@ describe('ProductMediaGallery rail', () => {
   it('scrolls to the picked image', () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
-    const {container} = render(<ProductMediaGallery images={images(3)} title="Ring" />);
+    const {container} = render(
+      <ProductMediaGallery images={images(3)} title="Ring" />,
+    );
     fireEvent.click(screen.getByRole('button', {name: 'Show image 3 of 3'}));
-    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({block: 'start'}));
+    expect(scrollIntoView).toHaveBeenCalledWith(
+      expect.objectContaining({block: 'start'}),
+    );
     expect(scrollIntoView.mock.contexts[0]).toBe(frames(container)[2]);
   });
 });
@@ -156,38 +225,64 @@ describe('ProductMediaGallery zoom', () => {
     button.focus();
     fireEvent.click(button);
 
-    const dialog = await screen.findByRole('dialog', {name: 'Ring, image 2 of 2'});
-    expect(within(dialog).getByRole('img', {name: 'Ring view 2'})).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Ring, image 2 of 2',
+    });
+    expect(
+      within(dialog).getByRole('img', {name: 'Ring view 2'}),
+    ).toBeInTheDocument();
 
     fireEvent.keyDown(document, {key: 'Escape'});
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
     expect(button).toHaveFocus();
   });
 
   it('opens the zoom view when the image itself is clicked or tapped', async () => {
     render(<ProductMediaGallery images={images(2)} title="Ring" />);
     fireEvent.click(screen.getByRole('img', {name: 'Ring view 1'}));
-    expect(await screen.findByRole('dialog', {name: 'Ring, image 1 of 2'})).toBeInTheDocument();
+    expect(
+      await screen.findByRole('dialog', {name: 'Ring, image 1 of 2'}),
+    ).toBeInTheDocument();
   });
 
   it('zooms with + and -, changes image with the arrows only while it fits', async () => {
     render(<ProductMediaGallery images={images(3)} title="Ring" />);
     fireEvent.click(screen.getByRole('button', {name: 'Zoom image 1 of 3'}));
     const dialog = await screen.findByRole('dialog');
-    const view = within(dialog).getByRole('group', {name: 'Ring, image 1 of 3'});
+    const view = within(dialog).getByRole('group', {
+      name: 'Ring, image 1 of 3',
+    });
 
     fireEvent.keyDown(view, {key: 'ArrowRight'});
-    expect(await screen.findByRole('dialog', {name: 'Ring, image 2 of 3'})).toBeInTheDocument();
+    expect(
+      await screen.findByRole('dialog', {name: 'Ring, image 2 of 3'}),
+    ).toBeInTheDocument();
 
     const zoomed = screen.getByRole('group', {name: 'Ring, image 2 of 3'});
     fireEvent.keyDown(zoomed, {key: '+'});
-    expect(within(screen.getByRole('dialog')).getByText('150%')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('dialog')).getByText('150%'),
+    ).toBeInTheDocument();
     fireEvent.keyDown(zoomed, {key: 'ArrowRight'});
-    expect(screen.getByRole('dialog', {name: 'Ring, image 2 of 3'})).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', {name: 'Ring, image 2 of 3'}),
+    ).toBeInTheDocument();
 
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', {name: 'Zoom out'}));
-    expect(within(screen.getByRole('dialog')).getByText('100%')).toBeInTheDocument();
-    expect(within(screen.getByRole('dialog')).getByRole('button', {name: 'Zoom out'})).toBeDisabled();
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Zoom out',
+      }),
+    );
+    expect(
+      within(screen.getByRole('dialog')).getByText('100%'),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Zoom out',
+      }),
+    ).toBeDisabled();
   });
 
   describe('hover zoom with a fine pointer', () => {
@@ -218,12 +313,20 @@ describe('ProductMediaGallery zoom', () => {
       const area = document.querySelector<HTMLElement>('[data-zoom]')!;
       expect(loads).toHaveLength(0);
 
-      fireEvent.pointerEnter(area, {pointerType: 'mouse', clientX: 10, clientY: 10});
+      fireEvent.pointerEnter(area, {
+        pointerType: 'mouse',
+        clientX: 10,
+        clientY: 10,
+      });
       expect(loads).toHaveLength(1);
       expect(area).toHaveAttribute('data-zoom', 'off');
 
       act(() => loads[0]());
-      fireEvent.pointerMove(area, {pointerType: 'mouse', clientX: 20, clientY: 20});
+      fireEvent.pointerMove(area, {
+        pointerType: 'mouse',
+        clientX: 20,
+        clientY: 20,
+      });
       return waitFor(() => expect(area).toHaveAttribute('data-zoom', 'on'));
     });
 
@@ -256,22 +359,38 @@ describe('ProductMediaGallery zoom', () => {
 
 describe('ProductMediaGallery with a 3D model', () => {
   it('opens on the photos, with the 3D entry second in the rail and its own tile', () => {
-    const {container} = render(<ProductMediaGallery images={images(2)} title="Ring" model={model} />);
+    const {container} = render(
+      <ProductMediaGallery images={images(2)} title="Ring" model={model} />,
+    );
     expect(container.querySelector('model-viewer')).toBeNull();
     const rail = screen.getByRole('navigation', {name: 'Jump to an image'});
-    expect(within(rail).getAllByRole('button')[1]).toHaveAccessibleName('Show the 3D view');
-    expect(frames(container).map((frame) => frame.dataset.kind)).toEqual(['image', 'model', 'image']);
+    expect(within(rail).getAllByRole('button')[1]).toHaveAccessibleName(
+      'Show the 3D view',
+    );
+    expect(frames(container).map((frame) => frame.dataset.kind)).toEqual([
+      'image',
+      'model',
+      'image',
+    ]);
   });
 
   it('shows a sized poster until the shopper asks for the viewer', () => {
-    const {container} = render(<ProductMediaGallery images={images(1)} title="Ring" model={model} />);
+    const {container} = render(
+      <ProductMediaGallery images={images(1)} title="Ring" model={model} />,
+    );
     const poster = container.querySelector('[data-kind="model"] img');
-    expect(new URL(poster?.getAttribute('src') ?? '').searchParams.get('width')).toBe('900');
-    expect(screen.getByRole('button', {name: 'Rotate in 3D'})).toBeInTheDocument();
+    expect(
+      new URL(poster?.getAttribute('src') ?? '').searchParams.get('width'),
+    ).toBe('900');
+    expect(
+      screen.getByRole('button', {name: 'Rotate in 3D'}),
+    ).toBeInTheDocument();
   });
 
   it('loads the viewer with wheel zoom off, so the wheel keeps scrolling the page', async () => {
-    const {container} = render(<ProductMediaGallery images={images(1)} title="Ring" model={model} />);
+    const {container} = render(
+      <ProductMediaGallery images={images(1)} title="Ring" model={model} />,
+    );
     fireEvent.click(screen.getByRole('button', {name: 'Rotate in 3D'}));
     const viewer = await waitFor(() => {
       const element = container.querySelector('model-viewer');
@@ -284,7 +403,9 @@ describe('ProductMediaGallery with a 3D model', () => {
   });
 
   it('falls back to the photos when the model fails to load', async () => {
-    const {container} = render(<ProductMediaGallery images={images(2)} title="Ring" model={model} />);
+    const {container} = render(
+      <ProductMediaGallery images={images(2)} title="Ring" model={model} />,
+    );
     fireEvent.click(screen.getByRole('button', {name: 'Rotate in 3D'}));
     const viewer = await waitFor(() => {
       const element = container.querySelector('model-viewer');
@@ -292,48 +413,100 @@ describe('ProductMediaGallery with a 3D model', () => {
       return element as HTMLElement;
     });
     fireEvent(viewer, new Event('error'));
-    await waitFor(() => expect(container.querySelector('[data-kind="model"]')).toBeNull());
-    expect(screen.queryByRole('button', {name: 'Show the 3D view'})).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(container.querySelector('[data-kind="model"]')).toBeNull(),
+    );
+    expect(
+      screen.queryByRole('button', {name: 'Show the 3D view'}),
+    ).not.toBeInTheDocument();
     expect(frames(container)).toHaveLength(2);
   });
 
   it('shows the model alone when there are no photos and does not hold the page', () => {
     const onLeadReady = vi.fn();
-    render(<ProductMediaGallery images={[]} title="Ring" model={model} onLeadReady={onLeadReady} />);
-    expect(screen.getByRole('button', {name: 'Rotate in 3D'})).toBeInTheDocument();
+    render(
+      <ProductMediaGallery
+        images={[]}
+        title="Ring"
+        model={model}
+        onLeadReady={onLeadReady}
+      />,
+    );
+    expect(
+      screen.getByRole('button', {name: 'Rotate in 3D'}),
+    ).toBeInTheDocument();
     expect(onLeadReady).toHaveBeenCalled();
   });
 
   it('has no 3D entry without a model', () => {
     render(<ProductMediaGallery images={images(2)} title="Ring" />);
-    expect(screen.queryByRole('button', {name: 'Show the 3D view'})).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: 'Rotate in 3D'})).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: 'Show the 3D view'}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: 'Rotate in 3D'}),
+    ).not.toBeInTheDocument();
   });
 });
 
 const LANGUAGE = {en: 'EN', pt: 'PT_PT', fr: 'FR'} as const;
 
 const TEXT = {
-  en: {gallery: 'Product images', showImage: 'Show image 1 of 3', zoom: 'Zoom image 1 of 3', show3d: 'Show the 3D view', noImage: 'No image available'},
-  pt: {gallery: 'Imagens do produto', showImage: 'Mostrar imagem 1 de 3', zoom: 'Ampliar imagem 1 de 3', show3d: 'Mostrar a vista 3D', noImage: 'Imagem indisponível'},
-  fr: {gallery: 'Images du produit', showImage: 'Afficher l’image 1 sur 3', zoom: 'Agrandir l’image 1 sur 3', show3d: 'Afficher la vue 3D', noImage: 'Aucune image disponible'},
+  en: {
+    gallery: 'Product images',
+    showImage: 'Show image 1 of 3',
+    zoom: 'Zoom image 1 of 3',
+    show3d: 'Show the 3D view',
+    noImage: 'No image available',
+  },
+  pt: {
+    gallery: 'Imagens do produto',
+    showImage: 'Mostrar imagem 1 de 3',
+    zoom: 'Ampliar imagem 1 de 3',
+    show3d: 'Mostrar a vista 3D',
+    noImage: 'Imagem indisponível',
+  },
+  fr: {
+    gallery: 'Images du produit',
+    showImage: 'Afficher l’image 1 sur 3',
+    zoom: 'Agrandir l’image 1 sur 3',
+    show3d: 'Afficher la vue 3D',
+    noImage: 'Aucune image disponible',
+  },
 } as const;
 
 describe('ProductMediaGallery in each language', () => {
-  it.each(Object.keys(TEXT) as LocaleCode[])('%s: gallery, rail, zoom and empty-state labels', (code) => {
-    const wrap = (ui: React.ReactNode) => (
-      <LocaleContext.Provider value={toAppLocale({language: LANGUAGE[code], country: 'US'})}>
-        {ui}
-      </LocaleContext.Provider>
-    );
-    const {unmount} = render(wrap(<ProductMediaGallery images={images(2)} title="Ring" model={model} />));
-    expect(screen.getByRole('region', {name: TEXT[code].gallery})).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: TEXT[code].showImage})).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: TEXT[code].zoom})).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: TEXT[code].show3d})).toBeInTheDocument();
-    unmount();
+  it.each(Object.keys(TEXT) as LocaleCode[])(
+    '%s: gallery, rail, zoom and empty-state labels',
+    (code) => {
+      const wrap = (ui: React.ReactNode) => (
+        <LocaleContext.Provider
+          value={toAppLocale({language: LANGUAGE[code], country: 'US'})}
+        >
+          {ui}
+        </LocaleContext.Provider>
+      );
+      const {unmount} = render(
+        wrap(
+          <ProductMediaGallery images={images(2)} title="Ring" model={model} />,
+        ),
+      );
+      expect(
+        screen.getByRole('region', {name: TEXT[code].gallery}),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {name: TEXT[code].showImage}),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {name: TEXT[code].zoom}),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {name: TEXT[code].show3d}),
+      ).toBeInTheDocument();
+      unmount();
 
-    render(wrap(<ProductMediaGallery images={[]} title="Ring" />));
-    expect(screen.getByText(TEXT[code].noImage)).toBeInTheDocument();
-  });
+      render(wrap(<ProductMediaGallery images={[]} title="Ring" />));
+      expect(screen.getByText(TEXT[code].noImage)).toBeInTheDocument();
+    },
+  );
 });

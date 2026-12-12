@@ -1,5 +1,11 @@
 import {describe, expect, it} from 'vitest';
-import {clampZoom, stepImage, zoomKeyAction, ZOOM_MAX, ZOOM_MIN} from '../../app/lib/product-page/zoom';
+import {
+  clampZoom,
+  stepImage,
+  zoomKeyAction,
+  ZOOM_MAX,
+  ZOOM_MIN,
+} from '../../app/lib/product-page/zoom';
 
 describe('clampZoom', () => {
   it('keeps the zoom between fit and the maximum, on quarter steps', () => {
@@ -31,8 +37,14 @@ describe('zoomKeyAction', () => {
   });
 
   it('changes image with the arrows only while the image fits', () => {
-    expect(zoomKeyAction('ArrowRight', 1)).toEqual({type: 'image', direction: 1});
-    expect(zoomKeyAction('ArrowLeft', 1)).toEqual({type: 'image', direction: -1});
+    expect(zoomKeyAction('ArrowRight', 1)).toEqual({
+      type: 'image',
+      direction: 1,
+    });
+    expect(zoomKeyAction('ArrowLeft', 1)).toEqual({
+      type: 'image',
+      direction: -1,
+    });
     expect(zoomKeyAction('ArrowRight', 2)).toBeNull();
   });
 

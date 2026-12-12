@@ -71,11 +71,15 @@ function hasMaterialName(name: string): boolean {
 }
 
 /** The kind of selector for an option, from its name and its value names. */
-export function optionKind(name: string, values: readonly string[]): OptionKind {
+export function optionKind(
+  name: string,
+  values: readonly string[],
+): OptionKind {
   if (isSizeOption(name)) return 'size';
   if (hasMaterialName(name)) return 'material';
   if (isColorOption(name)) {
-    return values.length > 0 && values.every((value) => metalTone(value) !== null)
+    return values.length > 0 &&
+      values.every((value) => metalTone(value) !== null)
       ? 'material'
       : 'colour';
   }
