@@ -41,7 +41,9 @@ The technology choices and their suitability for the course requirements must be
 
 ### 2.2. Domain model
 
-#### Iteration 2 and 3 (No changes)
+#### Iterations 2 and 3
+
+No changes in iteration 3.
 
 <img width="1269" height="671" alt="Jeweliette - Domain Model - Iteration 2" src="https://github.com/user-attachments/assets/b8bb2516-1ccb-4701-84dd-104fcabf3a56" />
 
@@ -94,7 +96,9 @@ The technology choices and their suitability for the course requirements must be
 
 ## 3. High-level architecture
 
-#### #### Iteration 2 and 3 (No changes)
+#### Iterations 2 and 3
+
+No changes in iteration 3.
 
 ```mermaid
 flowchart LR
@@ -343,7 +347,8 @@ Customers can rate the products of a delivered order and leave a comment on the 
 | Creation | [`createRatingStore`](../app/lib/ratings/rating-store.server.ts#L56), [`createCommentStore`](../app/lib/ratings/comment-store.server.ts#L59) | Called by the routes; return the Shopify store or `null`. |
 
 **Illustration:**
-<img width="889" height="715" alt="image" src="https://github.com/user-attachments/assets/d1ea04d8-33cc-4601-909e-f13c1d5eb05e" />
+
+<img width="889" height="715" alt="Jeweliette - Repository - Class diagram" src="https://github.com/user-attachments/assets/d1ea04d8-33cc-4601-909e-f13c1d5eb05e" />
 
 
 #### Consequences and alternatives
@@ -374,7 +379,8 @@ The virtual try-on (US-033) uses the front camera or a photo to place jewellery 
 | Client | [`CameraStage`](../app/components/try-on/CameraStage.tsx#L158), [`PhotoFallback`](../app/components/try-on/PhotoFallback.tsx#L135) | Only call `detectVideo` and `detectImage`. |
 
 **Illustration:** `MediaPipeFaceDetector` is only a name for the object created by `createFaceDetector`.
-<img width="585" height="444" alt="image" src="https://github.com/user-attachments/assets/30c3c24f-c27c-4c7c-8c5c-430e5b213ad9" />
+
+<img width="585" height="444" alt="Jeweliette - Adapter - Class diagram" src="https://github.com/user-attachments/assets/30c3c24f-c27c-4c7c-8c5c-430e5b213ad9" />
 
 
 #### Consequences and alternatives
@@ -388,7 +394,7 @@ The alternative was to call MediaPipe directly in the components. It would be si
 
 ## 6. Existing code smells and possible refactorings
 
-<!-- Repeat the subsection below for each pattern instance -->
+<!-- Repeat the subsection below for each code smell -->
 
 ### 6.1. Duplicated Code — checks at the start of the API routes
 
