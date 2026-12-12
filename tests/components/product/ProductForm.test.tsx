@@ -129,11 +129,48 @@ beforeEach(() => {
   });
 });
 
-describe('ProductForm swatches', () => {
-  it('navigates to the selected color variant when a swatch is clicked', () => {
+/** A genuine colour option (not all metals), shown as round swatches. */
+const colourOptions = [
+  {
+    name: 'Color',
+    optionValues: [
+      {
+        name: 'Blue',
+        handle: 'necklace',
+        variantUriQuery: 'Color=Blue',
+        selected: true,
+        available: true,
+        exists: true,
+        isDifferentProduct: false,
+        swatch: {color: '#3a6ea5'},
+      },
+      {
+        name: 'Pink',
+        handle: 'necklace',
+        variantUriQuery: 'Color=Pink',
+        selected: false,
+        available: true,
+        exists: true,
+        isDifferentProduct: false,
+        swatch: {color: '#c2577f', image: {previewImage: {url: '/pink.jpg'}}},
+      },
+    ],
+  },
+] as MappedProductOptions[];
+
+describe('ProductForm option radio groups (US-079)', () => {
+  it('shows a Gold/Silver colour option as a labelled Material group', () => {
     renderForm();
 
-    screen.getByRole('button', {name: 'Silver'}).click();
+    const group = screen.getByRole('group', {name: /Material/});
+    expect(within(group).getByRole('radio', {name: 'Gold'})).toBeChecked();
+    expect(within(group).getByRole('radio', {name: 'Silver'})).not.toBeChecked();
+  });
+
+  it('navigates to the selected variant in place when a value is picked', async () => {
+    renderForm();
+
+    await userEvent.click(screen.getByRole('radio', {name: 'Silver'}));
 
     expect(mocks.navigate).toHaveBeenCalledWith('?Color=Silver', {
       replace: true,
@@ -141,80 +178,102 @@ describe('ProductForm swatches', () => {
     });
   });
 
-  it('does not navigate when the already selected swatch is clicked', () => {
+  it('does not navigate when the already selected value is picked', async () => {
     renderForm();
 
-    screen.getByRole('button', {name: 'Gold'}).click();
+    await userEvent.click(screen.getByRole('radio', {name: 'Gold'}));
 
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 
-  it('marks the selected color swatch as pressed', () => {
+  it('moves between values with the arrow keys, one tab stop for the group', async () => {
+    const user = userEvent.setup();
     renderForm();
 
-    expect(screen.getByRole('button', {name: 'Gold'})).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.getByRole('button', {name: 'Silver'})).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-  });
+    await user.tab();
+    expect(screen.getByRole('radio', {name: 'Gold'})).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
 
-  it('paints each swatch with the color coming from the option', () => {
-    renderForm();
-
-    expect(screen.getByRole('button', {name: 'Gold'})).toHaveStyle({
-      backgroundColor: '#d4af37',
-    });
-    expect(screen.getByRole('button', {name: 'Silver'})).toHaveStyle({
-      backgroundColor: '#c0c0c0',
+    expect(mocks.navigate).toHaveBeenCalledWith('?Color=Silver', {
+      replace: true,
+      preventScrollReset: true,
     });
   });
 
-  it('uses the swatch image as the background when the option provides one', () => {
+  it('paints the material dot with the Shopify swatch colour when no image exists', () => {
+    renderForm();
+
+    const dot = screen
+      .getByRole('radio', {name: 'Silver'})
+      .closest('label')
+      ?.querySelector('[data-thumb-source="dot"] span');
+    expect(dot).toHaveStyle({backgroundColor: '#c0c0c0'});
+  });
+
+  it('uses the Shopify swatch image as the material thumbnail, decorative', () => {
     const optionsWithImage = [
       {
-        name: 'Color',
-        optionValues: [
-          {
-            name: 'Gold',
-            handle: 'ring',
-            variantUriQuery: 'Color=Gold',
-            selected: true,
-            available: true,
-            exists: true,
-            isDifferentProduct: false,
-            swatch: {color: '#d4af37'},
-          },
-          {
-            name: 'Silver',
-            handle: 'ring',
-            variantUriQuery: 'Color=Silver',
-            selected: false,
-            available: true,
-            exists: true,
-            isDifferentProduct: false,
-            swatch: {
-              color: '#c0c0c0',
-              image: {previewImage: {url: '/silver.jpg'}},
-            },
-          },
-        ],
+        ...productOptions[0],
+        optionValues: productOptions[0].optionValues.map((value) =>
+          value.name === 'Silver'
+            ? {...value, swatch: {color: '#c0c0c0', image: {previewImage: {url: '/silver.jpg'}}}}
+            : value,
+        ),
       },
     ] as MappedProductOptions[];
 
-    render(
-      <ProductForm
-        productOptions={optionsWithImage}
-        selectedVariant={selectedVariant}
-      />,
-    );
+    render(<ProductForm productOptions={optionsWithImage} selectedVariant={selectedVariant} />);
 
-    expect(screen.getByRole('button', {name: 'Silver'})).toHaveStyle({
-      backgroundImage: 'url(/silver.jpg)',
-    });
+    const label = screen.getByRole('radio', {name: 'Silver'}).closest('label') as HTMLElement;
+    const thumb = label.querySelector('img');
+    expect(thumb).toHaveAttribute('src', '/silver.jpg');
+    expect(thumb).toHaveAttribute('alt', '');
+    expect(thumb).toHaveAttribute('data-thumb-source', 'swatch');
+    expect(label).toHaveTextContent('Silver');
+  });
+
+  it('keeps a genuine colour option as round swatches named by colour', () => {
+    render(<ProductForm productOptions={colourOptions} selectedVariant={selectedVariant} />);
+
+    const group = screen.getByRole('group', {name: /Color/});
+    expect(within(group).getByRole('radio', {name: 'Blue'})).toBeChecked();
+    const swatch = (name: string) =>
+      screen.getByRole('radio', {name}).closest('label')?.querySelector('[data-swatch]');
+    expect(swatch('Blue')).toHaveStyle({backgroundColor: '#3a6ea5'});
+    expect(swatch('Pink')).toHaveStyle({backgroundImage: 'url(/pink.jpg)'});
+  });
+
+  it('keeps a sold-out value selectable and says it is sold out', async () => {
+    const soldOut = [
+      {
+        ...colourOptions[0],
+        optionValues: colourOptions[0].optionValues.map((value) =>
+          value.name === 'Pink' ? {...value, available: false} : value,
+        ),
+      },
+    ] as MappedProductOptions[];
+
+    render(<ProductForm productOptions={soldOut} selectedVariant={selectedVariant} />);
+
+    const pink = screen.getByRole('radio', {name: 'Pink (sold out)'});
+    expect(pink).toBeEnabled();
+    await userEvent.click(pink);
+    expect(mocks.navigate).toHaveBeenCalledWith('?Color=Pink', expect.anything());
+  });
+
+  it('disables only a value that exists in no variant', () => {
+    const missing = [
+      {
+        ...colourOptions[0],
+        optionValues: colourOptions[0].optionValues.map((value) =>
+          value.name === 'Pink' ? {...value, exists: false, available: false} : value,
+        ),
+      },
+    ] as MappedProductOptions[];
+
+    render(<ProductForm productOptions={missing} selectedVariant={selectedVariant} />);
+
+    expect(screen.getByRole('radio', {name: 'Pink'})).toBeDisabled();
   });
 });
 
@@ -239,7 +298,7 @@ describe('ProductForm single-value options', () => {
     ] as MappedProductOptions[];
   }
 
-  it('shows the only colour as a selected swatch with its name', () => {
+  it('shows the only material as selected, with its name', () => {
     render(
       <ProductForm
         productOptions={singleValue('Cor', 'Gold')}
@@ -247,15 +306,23 @@ describe('ProductForm single-value options', () => {
       />,
     );
 
-    expect(screen.getByText('Cor')).toBeInTheDocument();
-    expect(screen.getByText('Gold')).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: 'Gold'})).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('group', {name: /Material/})).toBeInTheDocument();
+    expect(screen.getByRole('radio', {name: 'Gold'})).toBeChecked();
   });
 
-  it('does not navigate when the only colour is clicked', async () => {
+  it('shows the only colour as a selected swatch with its option name', () => {
+    render(
+      <ProductForm
+        productOptions={singleValue('Cor', 'Azul')}
+        selectedVariant={selectedVariant}
+      />,
+    );
+
+    expect(screen.getByText('Cor')).toBeInTheDocument();
+    expect(screen.getByRole('radio', {name: 'Azul'})).toBeChecked();
+  });
+
+  it('does not navigate when the only value is picked', async () => {
     render(
       <ProductForm
         productOptions={singleValue('Color', 'Gold')}
@@ -263,7 +330,7 @@ describe('ProductForm single-value options', () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole('button', {name: 'Gold'}));
+    await userEvent.click(screen.getByRole('radio', {name: 'Gold'}));
 
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
@@ -277,7 +344,89 @@ describe('ProductForm single-value options', () => {
     );
 
     expect(screen.queryByText('Size')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: 'M'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', {name: 'M'})).not.toBeInTheDocument();
+  });
+});
+
+describe('ProductForm actions (US-079)', () => {
+  const customization = {gemColors: [{value: 'ruby', label: 'Ruby'}], engravingMaxLength: 10};
+  const tryOn = {key: 'try-on', node: <button type="button">Try on</button>};
+  const fittingRoom = {key: 'fitting-room', node: <button type="button">Add to fitting room</button>};
+
+  function secondary() {
+    return document.querySelector<HTMLElement>('[data-secondary-actions]');
+  }
+
+  it('shows only Add to bag when there is no secondary action', () => {
+    renderForm();
+    expect(screen.getByRole('button', {name: 'Add to bag'})).toBeInTheDocument();
+    expect(secondary()).toBeNull();
+  });
+
+  it('gives a single secondary action the full width', () => {
+    render(
+      <ProductForm productOptions={productOptions} selectedVariant={selectedVariant} customization={customization} />,
+    );
+    expect(secondary()).toHaveAttribute('data-secondary-actions', '1');
+    expect(secondary()).toHaveClass('grid-cols-1');
+  });
+
+  it('puts two secondary actions in two equal columns', () => {
+    render(
+      <ProductForm
+        productOptions={productOptions}
+        selectedVariant={selectedVariant}
+        secondaryActions={[tryOn, fittingRoom]}
+      />,
+    );
+    expect(secondary()).toHaveAttribute('data-secondary-actions', '2');
+    expect(secondary()).toHaveClass('grid-cols-2');
+    expect(within(secondary() as HTMLElement).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Try on',
+      'Add to fitting room',
+    ]);
+  });
+
+  it('gives Personalize its own row when there are three actions', () => {
+    render(
+      <ProductForm
+        productOptions={productOptions}
+        selectedVariant={selectedVariant}
+        customization={customization}
+        secondaryActions={[tryOn, fittingRoom]}
+      />,
+    );
+    const cells = [...(secondary() as HTMLElement).children];
+    expect(cells).toHaveLength(3);
+    expect(cells[0]).toHaveClass('col-span-2');
+    expect(within(cells[0] as HTMLElement).getByRole('button', {name: 'Personalize'})).toBeInTheDocument();
+    expect(cells[1]).not.toHaveClass('col-span-2');
+  });
+
+  it('keeps the secondary actions outlined and at least 48px high', () => {
+    render(
+      <ProductForm productOptions={productOptions} selectedVariant={selectedVariant} customization={customization} />,
+    );
+    const personalize = screen.getByRole('button', {name: 'Personalize'});
+    expect(personalize.className).toContain('border');
+    expect(personalize.className).toContain('min-h-[48px]');
+    expect(personalize.className).not.toContain('bg-primary');
+  });
+
+  it('places the favourite beside Add to bag and hands the Add to bag button to the page', () => {
+    const ref = {current: null as HTMLButtonElement | null};
+    render(
+      <ProductForm
+        productOptions={productOptions}
+        selectedVariant={selectedVariant}
+        addButtonRef={ref as React.RefObject<HTMLButtonElement>}
+        besideAdd={<button type="button">Favourite</button>}
+      />,
+    );
+    const add = screen.getByRole('button', {name: 'Add to bag'});
+    expect(ref.current).toBe(add);
+    const row = add.closest('[data-product-actions] > div') as HTMLElement;
+    expect(within(row).getByRole('button', {name: 'Favourite'})).toBeInTheDocument();
   });
 });
 
@@ -436,50 +585,6 @@ describe('ring size helper', () => {
   });
 });
 
-it('uses the swatch image as the background when the option provides one', () => {
-  const optionsWithImage = [
-    {
-      name: 'Color',
-      optionValues: [
-        {
-          name: 'Gold',
-          handle: 'ring',
-          variantUriQuery: 'Color=Gold',
-          selected: true,
-          available: true,
-          exists: true,
-          isDifferentProduct: false,
-          swatch: {color: '#d4af37'},
-        },
-        {
-          name: 'Silver',
-          handle: 'ring',
-          variantUriQuery: 'Color=Silver',
-          selected: false,
-          available: true,
-          exists: true,
-          isDifferentProduct: false,
-          swatch: {
-            color: '#c0c0c0',
-            image: {previewImage: {url: '/silver.jpg'}},
-          },
-        },
-      ],
-    },
-  ] as MappedProductOptions[];
-
-  render(
-    <ProductForm
-      productOptions={optionsWithImage}
-      selectedVariant={selectedVariant}
-    />,
-  );
-
-  expect(screen.getByRole('button', {name: 'Silver'})).toHaveStyle({
-    backgroundImage: 'url(/silver.jpg)',
-  });
-});
-
 describe('ProductForm customization', () => {
   const customization = {
     gemColors: [
@@ -526,7 +631,7 @@ describe('ProductForm customization', () => {
     expect(lastLine()).not.toHaveProperty('attributes');
   });
 
-  it('shows Personalize next to add to bag, in one row, and no choices on the page', () => {
+  it('shows Personalize after add to bag, with the actions, and no choices on the page', () => {
     renderCustomizable();
 
     const add = screen.getByRole('button', {name: 'Add to bag'});
@@ -541,7 +646,9 @@ describe('ProductForm customization', () => {
     ).toBeTruthy();
     expect(personalize).toHaveAttribute('aria-haspopup', 'dialog');
     expect(screen.queryByLabelText('Engraving')).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    // Gem colours stay in the dialog: the page's only radios are the product options.
+    expect(screen.queryByRole('radio', {name: 'Ruby'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', {name: 'Sapphire'})).not.toBeInTheDocument();
   });
 
   it('offers Personalize for a product with gem colours only', async () => {

@@ -67,3 +67,58 @@ describe('FittingRoomButton', () => {
     expect(mocks.toggle).not.toHaveBeenCalled();
   });
 });
+
+describe('FittingRoomButton as a secondary action (US-079)', () => {
+  function renderAction() {
+    return render(
+      <FittingRoomButton variant="action" variantId="variant-1" title="Ring" />,
+    );
+  }
+
+  it('shows a labelled, outlined button whose visible text is its name', async () => {
+    renderAction();
+
+    const button = screen.getByRole('button', {name: 'Add to fitting room'});
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(button.className).toContain('border');
+    expect(button.className).toContain('min-h-[48px]');
+
+    await userEvent.click(button);
+    expect(mocks.toggle).toHaveBeenCalledWith('variant-1');
+  });
+
+  it('says when the piece is already in the fitting room', () => {
+    mocks.has.mockReturnValue(true);
+    renderAction();
+
+    expect(
+      screen.getByRole('button', {name: 'In your fitting room'}),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('sends a logged-out shopper to login, returning to this page', async () => {
+    mocks.isLoggedIn = false;
+    renderAction();
+
+    await userEvent.click(
+      screen.getByRole('button', {name: 'Add to fitting room'}),
+    );
+
+    expect(mocks.assign).toHaveBeenCalledWith(
+      '/account/login?return_to=%2Fproducts%2Fring%3FColor%3DGold',
+    );
+    expect(mocks.toggle).not.toHaveBeenCalled();
+  });
+
+  it('renders nothing for a variant without try-on', () => {
+    render(
+      <FittingRoomButton
+        variant="action"
+        canTryOn={false}
+        variantId="variant-1"
+        title="Ring"
+      />,
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});

@@ -25,13 +25,24 @@ async function expectNoSidewaysScroll(page: Page) {
 
 /**
  * Visible links and buttons in `scope` that leave the screen or whose text
- * overflows their own box. Text cut on purpose with an ellipsis is fine.
+ * overflows their own box. Text cut on purpose with an ellipsis is fine, and so
+ * is a control inside its own horizontal scroller (the product image strip, the
+ * size row): it is reached by scrolling that container (docs/responsive.md).
  */
 async function overflowingControls(scope: Locator) {
   return scope.evaluate((root) =>
     [...root.querySelectorAll<HTMLElement>('a, button, summary')]
       .filter((element) => element.offsetParent !== null)
       .filter((element) => getComputedStyle(element).textOverflow !== 'ellipsis')
+      .filter((element) => {
+        for (let node = element.parentElement; node && node !== root; node = node.parentElement) {
+          const {overflowX} = getComputedStyle(node);
+          if ((overflowX === 'auto' || overflowX === 'scroll') && node.scrollWidth > node.clientWidth) {
+            return false;
+          }
+        }
+        return true;
+      })
       .filter((element) => {
         const box = element.getBoundingClientRect();
         return (

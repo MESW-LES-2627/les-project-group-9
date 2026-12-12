@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {purchaseButton} from './support/product';
 
 test('keeps the product page hidden until its primary image is ready', async ({
   page,
@@ -33,9 +34,7 @@ test('keeps the product page hidden until its primary image is ready', async ({
 
   await expect(skeleton).toBeHidden({timeout: 10_000});
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();
-  await expect(
-    page.getByRole('button', {name: /^(Add to bag|Sold out)$/}),
-  ).toBeVisible();
+  await expect(purchaseButton(page)).toBeVisible();
 
   const mainImage = page.locator('main img[fetchpriority="high"]').first();
   await expect(mainImage).toBeVisible();

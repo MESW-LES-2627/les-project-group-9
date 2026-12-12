@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {purchaseButton} from './support/product';
 import {expectTouchTarget} from './support/layout';
 
 /*
@@ -123,9 +124,7 @@ test('the Trending page shows the selection or a clear state, never another cata
 
     await page.locator(`main a[href^="${paths[0]}"]`).first().click();
     await expect(page).toHaveURL((url) => url.pathname === paths[0]);
-    await expect(
-      page.getByRole('button', {name: /^(Add to bag|Sold out)$/}),
-    ).toBeVisible();
+    await expect(purchaseButton(page)).toBeVisible();
   } else {
     await expect(
       page.getByRole('heading', {level: 2, name: TEXT.en.states}),

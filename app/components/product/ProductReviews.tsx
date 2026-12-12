@@ -36,6 +36,26 @@ export function ProductReviewsLoading() {
   );
 }
 
+/**
+ * The rating summary beside the price (US-079): stars, average and count,
+ * linking to the reviews section. Nothing when there is no rating yet or the
+ * reviews could not be loaded.
+ */
+export function ProductRatingLink({view, href}: {view: ProductReviewsView; href: string}) {
+  const t = useTranslation();
+  const {tag} = useLocale();
+  if (view.status !== 'ready' || view.summary.average === null) return null;
+  return (
+    <a href={href} className="flex min-h-[44px] items-center gap-2 text-sm hover:text-bark">
+      <StarRatingValue
+        value={filledStars(view.summary.average)}
+        label={t('reviews.average', {average: formatNumber(view.summary.average, tag)})}
+      />
+      <span className="text-primary">{t('reviews.count', {count: view.summary.count})}</span>
+    </a>
+  );
+}
+
 function ReviewsBody({view}: {view: ProductReviewsView}) {
   const t = useTranslation();
   if (view.status === 'unavailable' || view.status === 'error') {

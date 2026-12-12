@@ -43,4 +43,22 @@ describe('ProductActionButton', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('has a 52px square shape beside Add to bag (US-079)', () => {
+    render(
+      <ProductActionButton
+        active={false}
+        label="Action"
+        onClick={vi.fn()}
+        shape="square"
+      >
+        <svg />
+      </ProductActionButton>,
+    );
+
+    const button = screen.getByRole('button', {name: 'Action'});
+    expect(button.className).toContain('size-[52px]');
+    expect(button.className).toContain('rounded-[4px]');
+    expect(button.className).not.toContain('rounded-full');
+  });
 });

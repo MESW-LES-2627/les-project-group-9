@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {purchaseButton} from './support/product';
 
 async function productPaths(page: Page) {
   return page
@@ -16,9 +17,7 @@ async function openFirstProduct(page: Page) {
   await page.locator(`a[href^="${path}"]`).first().click();
 
   await expect(page).toHaveURL((url) => url.pathname === path);
-  await expect(
-    page.getByRole('button', {name: /^(Add to bag|Sold out)$/}),
-  ).toBeVisible();
+  await expect(purchaseButton(page)).toBeVisible();
 }
 
 test('the collections page opens a collection', async ({page}) => {
