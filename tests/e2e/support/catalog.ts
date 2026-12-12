@@ -1,4 +1,5 @@
 import {expect, type Page} from '@playwright/test';
+import {waitForProductPage} from './product';
 
 /** How many collection products to inspect before declaring a feature absent. */
 const MAX_PRODUCTS = 20;
@@ -61,6 +62,9 @@ export async function findProducts(
 
   for (const href of hrefs.slice(0, MAX_PRODUCTS)) {
     await page.goto(href);
+    // Behind the image gate the page is aria-hidden: role queries would find
+    // nothing and the product would be wrongly skipped.
+    await waitForProductPage(page);
 
     const tryOnButtons = page.getByRole('button', {name: 'Try on'});
     const hasTryOn = (await tryOnButtons.count()) > 0;

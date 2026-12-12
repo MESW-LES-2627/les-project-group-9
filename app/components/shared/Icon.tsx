@@ -4,15 +4,23 @@ export type IconName =
   | 'camera'
   | 'check'
   | 'chevron'
+  | 'chevronLeft'
+  | 'chevronRight'
   | 'close'
+  | 'details'
+  | 'gem'
   | 'heart'
   | 'hanger'
   | 'logout'
   | 'menu'
   | 'qr'
+  | 'rotate'
   | 'search'
+  | 'shipping'
   | 'sparkle'
-  | 'user';
+  | 'user'
+  | 'zoomIn'
+  | 'zoomOut';
 
 interface IconProps {
   name: IconName;
@@ -38,7 +46,18 @@ export function Icon({name, size = 21, filled = false, className}: IconProps) {
     ),
     check: <path d="m5 12.5 4.5 4.5L19 7" />,
     chevron: <path d="m6 9 6 6 6-6" />,
+    chevronLeft: <path d="m15 6-6 6 6 6" />,
+    chevronRight: <path d="m9 6 6 6-6 6" />,
     close: <path d="m6 6 12 12M18 6 6 18" />,
+    details: (
+      <path d="M8 7h11M8 12h11M8 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01" />
+    ),
+    gem: (
+      <>
+        <path d="M7 4h10l4 5-9 11L3 9l4-5Z" />
+        <path d="M3 9h18M12 20 8.5 9 12 4l3.5 5L12 20" />
+      </>
+    ),
     heart: (
       <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
     ),
@@ -63,10 +82,23 @@ export function Icon({name, size = 21, filled = false, className}: IconProps) {
         <path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" />
       </>
     ),
+    rotate: (
+      <>
+        <ellipse cx="12" cy="12" rx="9" ry="4" />
+        <path d="M12 3v18" />
+      </>
+    ),
     search: (
       <>
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-4-4" />
+      </>
+    ),
+    shipping: (
+      <>
+        <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" />
+        <circle cx="7" cy="17.5" r="1.8" />
+        <circle cx="17" cy="17.5" r="1.8" />
       </>
     ),
     sparkle: (
@@ -79,6 +111,18 @@ export function Icon({name, size = 21, filled = false, className}: IconProps) {
       <>
         <circle cx="12" cy="8" r="4" />
         <path d="M4 21a8 8 0 0 1 16 0" />
+      </>
+    ),
+    zoomIn: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4M11 8v6M8 11h6" />
+      </>
+    ),
+    zoomOut: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4M8 11h6" />
       </>
     ),
   };

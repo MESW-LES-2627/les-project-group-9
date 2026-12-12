@@ -1,13 +1,19 @@
 import {expect, test, type Page} from '@playwright/test';
 import {productLinks} from './support/catalog';
+import {waitForProductPage} from './support/product';
 
 // The CI catalog (mock.shop) has no 3D models, so the viewer test skips there;
 // it runs against a store with a Model3d product (see docs/testing.md).
+
+// The scan waits for each page's image gate and the model may take up to 60s
+// to load (below); the default 30s test timeout is shorter than those waits.
+test.describe.configure({timeout: 120_000});
 
 /** How many collection products to inspect before declaring a feature absent. */
 const MAX_PRODUCTS = 20;
 
 const SHOW_3D = 'Show the 3D view';
+const ROTATE = 'Rotate in 3D';
 
 /** The first collection product whose page offers the 3D entry, or null. */
 async function findProduct(
@@ -18,10 +24,12 @@ async function findProduct(
 
   for (const href of hrefs.slice(0, MAX_PRODUCTS)) {
     await page.goto(href);
-    // The 3D entry is server-rendered, so it is present before hydration;
-    // the <model-viewer> element itself only appears after the chunk loads.
+    // Behind the image gate the page is aria-hidden; wait so role queries see it.
+    await waitForProductPage(page);
+    // The 3D tile and its Rotate button are server-rendered, so they are
+    // present before hydration; <model-viewer> only appears when asked for.
     const has3dEntry =
-      (await page.getByRole('button', {name: SHOW_3D}).count()) > 0;
+      (await page.getByRole('button', {name: ROTATE}).count()) > 0;
     if (has3dEntry === withModel) return href;
   }
 
@@ -51,25 +59,31 @@ async function cameraOf(page: Page): Promise<CameraState> {
   return camera;
 }
 
-test('a product with a 3D model opens on the photos and the 3D entry shows the viewer', async ({
+test('a product with a 3D model opens on the photos and its tile loads the viewer on demand', async ({
   page,
 }) => {
   const href = await findProduct(page, true);
 
   test.skip(!href, 'The active catalog has no product with a 3D model');
 
-  // The page opens on the photos (owner decision, 2026-11-26, overriding
-  // US-011's AC1); the viewer is opt-in through the 3D entry.
+  // The page opens on the photos; the viewer is opt-in (owner decision,
+  // 2026-11-26) and, since US-079, lives in its own gallery tile.
   await expect(page.locator('model-viewer')).toHaveCount(0);
 
+  // The rail's 3D entry (desktop) scrolls to the tile.
   const entry = page.getByRole('button', {name: SHOW_3D});
-  await expect(entry).toBeVisible();
-  await entry.click();
-  await expect(entry).toHaveAttribute('aria-current', 'true');
+  if (await entry.count()) {
+    await entry.click();
+    await expect(page.locator('[data-kind="model"]')).toBeInViewport();
+  }
+
+  await page.getByRole('button', {name: ROTATE}).click();
 
   const viewer = page.locator('model-viewer');
   await expect(viewer).toBeAttached({timeout: 20_000});
   await expect(viewer).toHaveAttribute('src', /\.(glb|gltf)($|\?)/);
+  // US-079 (D3): in the page the wheel scrolls the page, never zooms the model.
+  await expect(viewer).toHaveAttribute('disable-zoom', '');
 
   // The model really loads (AC1): model-viewer exposes `loaded`.
   await page.waitForFunction(
@@ -95,20 +109,20 @@ test('a product with a 3D model opens on the photos and the 3D entry shows the v
     .poll(async () => (await cameraOf(page)).orbit)
     .not.toBe(before.orbit);
 
-  // AC2: the wheel zooms in on the model (a smaller field of view).
-  const beforeZoom = await cameraOf(page);
+  // US-079 (D3): the wheel over the model scrolls the page; the zoom stays.
+  const beforeWheel = await cameraOf(page);
+  const scrollBefore = await page.evaluate(() => window.scrollY);
   await page.mouse.move(cx, cy);
-  await page.mouse.wheel(0, -240);
+  await page.mouse.wheel(0, 240);
   await expect
-    .poll(async () => (await cameraOf(page)).fieldOfView)
-    .toBeLessThan(beforeZoom.fieldOfView);
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(scrollBefore);
+  expect((await cameraOf(page)).fieldOfView).toBe(beforeWheel.fieldOfView);
 
-  // Going back to a photo replaces the viewer (when the product has photos).
-  const firstPhoto = page.getByRole('button', {name: /^Show image 1 of/});
-  if ((await firstPhoto.count()) > 0) {
-    await firstPhoto.click();
-    await expect(page.locator('model-viewer')).toHaveCount(0);
-  }
+  // The photos stay in the gallery next to the model.
+  await expect(
+    page.getByRole('main').getByRole('img').first(),
+  ).toBeAttached();
 });
 
 test('a model that fails to load falls back to the gallery', async ({page}) => {
@@ -129,12 +143,13 @@ test('a model that fails to load falls back to the gallery', async ({page}) => {
   });
 
   await page.goto(href);
-  await page.getByRole('button', {name: SHOW_3D}).click();
+  await page.getByRole('button', {name: ROTATE}).click();
   await expect(page.locator('model-viewer')).toBeAttached({timeout: 20_000});
   releaseModel();
 
-  // US-013: the gallery comes back and no error is visible to the shopper.
+  // US-013: the 3D tile and its rail entry go away and no error is visible.
   await expect(page.locator('model-viewer')).toHaveCount(0);
+  await expect(page.locator('[data-kind="model"]')).toHaveCount(0);
   await expect(page.getByRole('button', {name: SHOW_3D})).toHaveCount(0);
   await expect(
     page.getByRole('main').getByRole('img').first(),
@@ -149,6 +164,7 @@ test('a product without a model keeps the image gallery', async ({page}) => {
 
   await expect(page.locator('model-viewer')).toHaveCount(0);
   await expect(page.getByRole('button', {name: SHOW_3D})).toHaveCount(0);
+  await expect(page.getByRole('button', {name: ROTATE})).toHaveCount(0);
   // Scoped to the page content so the header logo cannot satisfy it.
   await expect(
     page.getByRole('main').getByRole('img').first(),

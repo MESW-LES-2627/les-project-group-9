@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {waitForProductPage} from './support/product';
 
 async function findProductWithOptions(page: Page) {
   await page.goto('/collections/all');
@@ -11,10 +12,12 @@ async function findProductWithOptions(page: Page) {
 
   for (const href of hrefs.slice(0, 10)) {
     await page.goto(href);
+    await waitForProductPage(page);
 
+    // US-079: each option is a radio group in the purchase panel.
     const option = page
-      .locator('fieldset')
-      .getByRole('button', {pressed: false, disabled: false})
+      .locator('[data-purchase-panel] fieldset')
+      .getByRole('radio', {checked: false, disabled: false})
       .first();
 
     if (await option.count()) return option;
@@ -28,18 +31,21 @@ test('selecting an option updates the selected variant', async ({page}) => {
 
   test.skip(!unselected, 'No product in the store has a selectable option');
 
-  const label = await unselected!.getAttribute('aria-label');
+  const value = await unselected!.getAttribute('value');
+  const group = await unselected!.getAttribute('name');
 
-  if (!label) throw new Error('Option button has no aria-label');
+  if (!value || !group) throw new Error('The option radio has no value');
 
-  const option = page
-    .locator('fieldset')
-    .getByRole('button', {name: label, exact: true});
+  // Pin this radio: "the first unchecked one" changes once it is picked.
+  const radio = page.locator(
+    `[data-purchase-panel] input[type="radio"][name="${group}"][value="${value}"]`,
+  );
 
-  await option.click();
+  // The radio is visually hidden; its label is the click target.
+  await radio.locator('xpath=ancestor::label[1]').click();
 
-  await expect(option).toHaveAttribute('aria-pressed', 'true');
+  await expect(radio).toBeChecked();
   await expect(page).toHaveURL((url) =>
-    [...url.searchParams.values()].includes(label),
+    [...url.searchParams.values()].includes(value),
   );
 });

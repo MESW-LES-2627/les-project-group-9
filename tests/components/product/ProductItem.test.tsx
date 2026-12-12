@@ -89,3 +89,30 @@ describe('ProductItem quick add', () => {
     expect(mocks.requestSubmit).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ProductItem colour swatches', () => {
+  const withColours: CatalogProduct = {
+    ...product,
+    options: [
+      {
+        name: 'Color',
+        optionValues: [
+          {name: 'Blue', swatch: {color: '#3a6ea5'}, firstSelectableVariant: null},
+          {name: 'Clear', swatch: {color: '#e5e5e5'}, firstSelectableVariant: null},
+        ],
+      },
+    ],
+  } as unknown as CatalogProduct;
+
+  it('gives each swatch a 24px target around its 16px dot (WCAG 2.5.8)', () => {
+    render(<ProductItem product={withColours} />);
+
+    const link = screen.getByLabelText('Color: Blue');
+    expect(link.className).toContain('size-[24px]');
+    const dot = link.querySelector('[data-swatch]') as HTMLElement;
+    expect(dot).toHaveAttribute('aria-hidden', 'true');
+    expect(dot.className).toContain('size-[16px]');
+    expect(dot).toHaveStyle({backgroundColor: '#3a6ea5'});
+  });
+});
+
