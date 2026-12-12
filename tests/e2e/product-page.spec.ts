@@ -1,6 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import {productLinks} from './support/catalog';
-import {waitForProductPage} from './support/product';
+import {purchasePanel as panel, waitForProductPage} from './support/product';
 import {seriousViolations} from './support/a11y';
 import {waitForScrollToSettle} from './support/scroll';
 
@@ -16,10 +16,6 @@ test.describe.configure({timeout: 90_000});
 
 function gallery(page: Page) {
   return page.getByRole('region', {name: 'Product images'});
-}
-
-function panel(page: Page) {
-  return page.locator('[data-purchase-panel]');
 }
 
 /** Opens the first product whose page satisfies `accept`, or returns null. */

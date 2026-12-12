@@ -14,3 +14,19 @@ export async function waitForProductPage(page: Page) {
     timeout: 12_000,
   });
 }
+
+/** The purchase panel of the product page (gallery excluded). */
+export function purchasePanel(page: Page) {
+  return page.locator('[data-purchase-panel]');
+}
+
+/**
+ * The panel's Add to bag (or Sold out) button. Scoped to the panel because the
+ * compact purchase bar mirrors the same button: it can show for a moment while
+ * the page scrolls back to the top after a client-side navigation.
+ */
+export function purchaseButton(page: Page) {
+  return purchasePanel(page).getByRole('button', {
+    name: /^(Add to bag|Sold out)$/,
+  });
+}

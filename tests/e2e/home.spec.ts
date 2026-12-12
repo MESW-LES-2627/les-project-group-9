@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {purchaseButton} from './support/product';
 
 function homeLink(page: Page) {
   return page.getByRole('banner').getByRole('link', {name: /— home$/});
@@ -85,9 +86,7 @@ test('every featured product opens its page and the header goes back home', asyn
     await featured.locator(`a[href="${href}"]`).first().click();
 
     await expect(page).toHaveURL((url) => url.pathname === handle);
-    await expect(
-      page.getByRole('button', {name: /^(Add to bag|Sold out)$/}),
-    ).toBeVisible();
+    await expect(purchaseButton(page)).toBeVisible();
 
     await backHomeThroughHeader(page);
   }

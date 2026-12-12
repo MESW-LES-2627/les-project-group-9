@@ -1,5 +1,5 @@
 import {expect, type Page} from '@playwright/test';
-import {waitForProductPage} from './product';
+import {purchasePanel, waitForProductPage} from './product';
 
 /** Cart helpers shared by E2E specs. They use the English labels (default language). */
 
@@ -31,7 +31,9 @@ export async function openAvailableProduct(page: Page) {
     await page.goto(href);
     await waitForProductPage(page);
 
-    const addToBag = page.getByRole('button', {name: 'Add to bag'});
+    const addToBag = purchasePanel(page).getByRole('button', {
+      name: 'Add to bag',
+    });
 
     if (await addToBag.count()) return addToBag;
   }
