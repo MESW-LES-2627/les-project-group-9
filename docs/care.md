@@ -29,11 +29,13 @@ approves; the storefront only displays approved content and never writes advice 
 
 ## What the shopper sees
 
-Every product page has a **Care instructions** accordion after Description, Details,
-Shipping and Materials (`components/product/CareInstructions.tsx`). It is a native
-`<details>`/`<summary>`: reachable with Tab, opened and closed with Enter or Space, with a
-44 px tall toggle and the global focus outline. The topics are a definition list (`<dl>`),
-so screen readers announce each topic name with its text.
+Every product page has a **Care instructions** section under the purchase actions, after
+Details and Materials and before Shipping (`components/product/CareInstructions.tsx`, a
+`ProductDisclosure` since US-079: bold heading with one line icon, plain topics with thin
+dividers; see [product-page.md](product-page.md)). It is a native `<details>`/`<summary>`:
+reachable with Tab, opened and closed with Enter or Space, with a 52 px tall toggle and the
+global focus outline. The topics are a definition list (`<dl>`), so screen readers announce
+each topic name with its text.
 
 What it contains is decided by `resolveProductCare()` (`app/lib/care/care.ts`):
 
@@ -243,7 +245,7 @@ error.
 | Unit | `tests/unit/sync-care-profiles.test.ts` | The script against a fake Shopify: domain and credential checks before any request, dry run writes nothing, write creates only what is missing with `approved = false`, idempotent rerun, merchant assignments never overwritten, failures reported, token never printed |
 | Component | `tests/components/product/CareInstructions.test.tsx` | The four states, topic order, materials, water guidance, plain-text paragraphs, keyboard focus, PT and FR labels with Shopify text unchanged |
 | Component | `tests/components/product/ProductPage.test.tsx` | The loader returns only approved content; the section renders after Materials; contact message without data |
-| E2E | `tests/e2e/care.spec.ts` | On any store: the accordion is a 44 px target, opens and closes with Enter, shows topics or the contact message, and fits a 375 px screen. The approved-profile test skips when no product has an approved profile (mock.shop in CI, or before approval) |
+| E2E | `tests/e2e/care.spec.ts` | On any store: the section's toggle is at least a 44 px target, opens and closes with Enter, shows topics or the contact message, and fits a 375 px screen. The approved-profile test skips when no product has an approved profile (mock.shop in CI, or before approval) |
 
 Not covered automatically: real Shopify translation of profile text, the cache delay after
 an admin edit, and screen reader output. See the manual checks in the US-077 pull request.
