@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react';
+import {useRef, useState, type ReactNode, type RefObject} from 'react';
 import {useFetcher} from 'react-router';
 import {
   type MappedProductOptions,
@@ -10,7 +10,10 @@ import {useAside} from '~/components/layout/Aside';
 import {useTranslation} from '~/lib/i18n';
 import {AddToBagGuard} from '~/components/product/AddToBagGuard';
 import {RingSizeHelp} from '~/components/product/RingSizeHelp';
-import {ProductOptionPicker} from '~/components/product/ProductOptionPicker';
+import {ProductOptionSelector} from '~/components/product/ProductOptionSelector';
+import {PRODUCT_SECONDARY_ACTION} from '~/components/product/product-page-layout';
+import {Icon} from '~/components/shared/Icon';
+import type {ThumbVariant} from '~/lib/product-page/material-thumb';
 import {PersonalizeDialog} from '~/components/product/PersonalizeDialog';
 import {toPreviewImage} from '~/lib/customization-preview';
 import {
@@ -56,6 +59,14 @@ type Props = {
   isRing?: boolean;
   /** Options the admin allowed; `null` hides the customization panel. */
   customization?: Customization | null;
+  /** Every variant the page loaded, for the material thumbnails. */
+  knownVariants?: ReadonlyArray<ThumbVariant>;
+  /** Receives the one Add to bag button, so the compact bar can forward clicks to it. */
+  addButtonRef?: RefObject<HTMLButtonElement>;
+  /** A square action beside Add to bag (the favourite button). */
+  besideAdd?: ReactNode;
+  /** Secondary actions after Personalize (try-on, fitting room), with stable keys. */
+  secondaryActions?: Array<{key: string; node: ReactNode}>;
 };
 
 export function ProductForm({
@@ -64,6 +75,10 @@ export function ProductForm({
   allergens,
   isRing = false,
   customization = null,
+  knownVariants = [],
+  addButtonRef,
+  besideAdd,
+  secondaryActions = [],
 }: Props) {
   const {open} = useAside();
   const t = useTranslation();
@@ -85,6 +100,25 @@ export function ProductForm({
   const personalizedAttributes = customizationAttributes(customization, choice);
   const personalizedLines = cartLines(selectedVariant, personalizedAttributes);
 
+  const personalize = customization ? (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={() => setPersonalizeOpen(true)}
+      className={PRODUCT_SECONDARY_ACTION}
+    >
+      <Icon name="sparkle" size={16} />
+      {t('product.customize.sectionTitle')}
+    </button>
+  ) : null;
+  // Add to bag stays primary; Personalize, try-on and the fitting room are
+  // quieter outlined buttons: one full width, two in two columns, three with
+  // Personalize on its own row.
+  const secondary = [
+    ...(personalize ? [{key: 'personalize', node: personalize}] : []),
+    ...secondaryActions,
+  ];
+
   const addPersonalized = () => {
     // Close first so an allergen warning never opens on top of this dialog.
     setPersonalizeOpen(false);
@@ -98,67 +132,81 @@ export function ProductForm({
           isVisibleProductOption(option.name, option.optionValues.length),
         )
         .map((option) => (
-          <ProductOptionPicker key={option.name} option={option}>
+          <ProductOptionSelector
+            key={option.name}
+            option={option}
+            selectedOptions={selectedVariant?.selectedOptions ?? []}
+            knownVariants={knownVariants}
+          >
             {isRing && isSizeOption(option.name) ? <RingSizeHelp /> : null}
-          </ProductOptionPicker>
+          </ProductOptionSelector>
         ))}
 
-      {/* Add to bag and Personalize share one row, half the width each. */}
-      <div
-        data-product-actions
-        className={`grid gap-3 ${customization ? 'grid-cols-2' : 'grid-cols-1'}`}
-      >
-        <div className="min-w-0">
-          <CartForm
-            route="/cart"
-            action={CartForm.ACTIONS.LinesAdd}
-            inputs={{lines}}
-          >
-            {(fetcher) => (
-              <>
-                <input
-                  name="analytics"
-                  type="hidden"
-                  value={JSON.stringify({})}
-                />
-                <AddToBagGuard
-                  allergens={allergens}
-                  onProceed={() => open('cart')}
-                >
-                  {({onClick, loading}) => (
-                    <button
-                      type="submit"
-                      disabled={
-                        !selectedVariant ||
-                        !selectedVariant.availableForSale ||
-                        fetcher.state !== 'idle' ||
-                        loading
-                      }
-                      onClick={onClick}
-                      className="flex min-h-[48px] w-full items-center justify-center bg-primary px-3 text-center text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {!selectedVariant?.availableForSale
-                        ? t('product.soldOut')
-                        : fetcher.state !== 'idle'
-                          ? t('product.adding')
-                          : t('product.addToBag')}
-                    </button>
-                  )}
-                </AddToBagGuard>
-              </>
-            )}
-          </CartForm>
+      <div data-product-actions className="space-y-2">
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <CartForm
+              route="/cart"
+              action={CartForm.ACTIONS.LinesAdd}
+              inputs={{lines}}
+            >
+              {(fetcher) => (
+                <>
+                  <input
+                    name="analytics"
+                    type="hidden"
+                    value={JSON.stringify({})}
+                  />
+                  <AddToBagGuard
+                    allergens={allergens}
+                    onProceed={() => open('cart')}
+                  >
+                    {({onClick, loading}) => (
+                      <button
+                        ref={addButtonRef}
+                        type="submit"
+                        disabled={
+                          !selectedVariant ||
+                          !selectedVariant.availableForSale ||
+                          fetcher.state !== 'idle' ||
+                          loading
+                        }
+                        onClick={onClick}
+                        className="flex min-h-[52px] w-full items-center justify-center rounded-[4px] bg-primary px-3 text-center text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {!selectedVariant?.availableForSale
+                          ? t('product.soldOut')
+                          : fetcher.state !== 'idle'
+                            ? t('product.adding')
+                            : t('product.addToBag')}
+                      </button>
+                    )}
+                  </AddToBagGuard>
+                </>
+              )}
+            </CartForm>
+          </div>
+          {besideAdd}
         </div>
 
-        {customization ? (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setPersonalizeOpen(true)}
-            className="flex min-h-[48px] min-w-0 items-center justify-center border border-ink px-3 text-center text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white"
+        {secondary.length ? (
+          <div
+            data-secondary-actions={secondary.length}
+            className={`grid gap-2 ${secondary.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
           >
-            {t('product.customize.sectionTitle')}
-          </button>
+            {secondary.map((action, index) => (
+              <div
+                key={action.key}
+                className={
+                  secondary.length === 3 && index === 0
+                    ? 'col-span-2'
+                    : 'min-w-0'
+                }
+              >
+                {action.node}
+              </div>
+            ))}
+          </div>
         ) : null}
       </div>
 

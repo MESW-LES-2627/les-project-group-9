@@ -8,6 +8,8 @@ type TryOnButtonProps = {
   title: string;
   /** Phone/tablet request, detected on the server from the user agent. */
   isMobile: boolean;
+  /** Replaces the default full-width outlined style (the product page's secondary action). */
+  className?: string;
 };
 
 /**
@@ -15,14 +17,22 @@ type TryOnButtonProps = {
  * dialog, computers show a QR code (and can upload a photo instead), and a
  * `?tryOn=1` link opens the same dialog after a QR scan.
  */
-export function TryOnButton({piece, title, isMobile}: TryOnButtonProps) {
+export function TryOnButton({
+  piece,
+  title,
+  isMobile,
+  className,
+}: TryOnButtonProps) {
   const t = useTranslation();
 
   return (
     <TryOnLauncher
-      className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-line px-6 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:border-bark hover:bg-bark hover:text-paper"
+      className={
+        className ??
+        'flex min-h-[44px] w-full items-center justify-center gap-2 border border-line px-6 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:border-bark hover:bg-bark hover:text-paper'
+      }
       deepLink
-      icon={<Icon name="camera" size={18} />}
+      icon={<Icon name="camera" size={className ? 16 : 18} />}
       isMobile={isMobile}
       label={t('product.tryOn')}
       pieces={[piece]}

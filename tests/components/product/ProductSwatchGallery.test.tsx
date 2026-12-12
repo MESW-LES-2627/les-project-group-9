@@ -134,16 +134,13 @@ describe('color swatches on a product page', () => {
 
     expect(leadImage()).toHaveAttribute('src', '/image-1.jpg');
 
-    fireEvent.click(screen.getByRole('button', {name: 'Silver'}));
+    fireEvent.click(screen.getByRole('radio', {name: 'Silver'}));
 
     expect(navigate).toHaveBeenCalledWith('?Color=Silver', {
       replace: true,
       preventScrollReset: true,
     });
-    expect(screen.getByRole('button', {name: 'Silver'})).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('radio', {name: 'Silver'})).toBeChecked();
     expect(leadImage()).toHaveAttribute('src', '/image-2.jpg');
     expect(leadImage()).toHaveAccessibleName('Silver ring');
   });
@@ -152,7 +149,7 @@ describe('color swatches on a product page', () => {
     render(<ProductPage />);
 
     fireEvent.click(screen.getByRole('button', {name: 'Show image 2 of 3'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Rose'}));
+    fireEvent.click(screen.getByRole('radio', {name: 'Rose'}));
 
     expect(leadImage()).toHaveAttribute('src', '/image-3.jpg');
     // Every image stays in the gallery, once.
