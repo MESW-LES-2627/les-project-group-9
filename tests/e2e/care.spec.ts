@@ -1,6 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
 import {productLinks} from './support/catalog';
-import {waitForProductPage} from './support/product';
 import {expectTouchTarget} from './support/layout';
 
 // US-077. Every product page has a "Care instructions" accordion. On mock.shop
@@ -23,8 +22,6 @@ test('the care section opens from the keyboard and shows approved care or the co
   const href = (await productLinks(page))[0];
   test.skip(!href, 'The catalog has no products');
   await page.goto(href);
-  // Keyboard use needs the image gate lifted (the page is inert behind it).
-  await waitForProductPage(page);
 
   const section = careSection(page);
   const summary = section.locator('summary', {hasText: TITLE});

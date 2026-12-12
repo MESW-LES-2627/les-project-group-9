@@ -2,7 +2,6 @@ import {render, screen, within} from '@testing-library/react';
 import {createRoutesStub} from 'react-router';
 import {describe, expect, it} from 'vitest';
 import {
-  ProductRatingLink,
   ProductReviews,
   ProductReviewsLoading,
 } from '~/components/product/ProductReviews';
@@ -127,37 +126,5 @@ describe('ProductReviews in other languages', () => {
   ] as const)('invites the first review in %s', async (code, link) => {
     renderReviews(ready(null, 0), code);
     expect(await screen.findByRole('link', {name: link})).toBeInTheDocument();
-  });
-});
-
-describe('ProductRatingLink (US-079)', () => {
-  function renderLink(view: ProductReviewsView, code: LocaleCode = 'en') {
-    return render(
-      <LocaleContext.Provider value={toAppLocale({language: LANGUAGE[code], country: 'US'})}>
-        <ProductRatingLink view={view} href="#reviews" />
-      </LocaleContext.Provider>,
-    );
-  }
-
-  it('links the average and the count to the reviews section', () => {
-    renderLink(ready(4.5, 3));
-
-    const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('href', '#reviews');
-    expect(link).toHaveTextContent('4.5 out of 5');
-    expect(link).toHaveTextContent('3 reviews');
-  });
-
-  it('shows nothing before the first rating or when reviews are unavailable', () => {
-    const {container} = renderLink(ready(null, 0));
-    expect(container).toBeEmptyDOMElement();
-
-    const unavailable = renderLink({status: 'unavailable'});
-    expect(unavailable.container).toBeEmptyDOMElement();
-  });
-
-  it('formats the average for the language', () => {
-    renderLink(ready(4.5, 1), 'fr');
-    expect(screen.getByRole('link')).toHaveTextContent('4,5');
   });
 });

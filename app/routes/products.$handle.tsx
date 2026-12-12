@@ -1,4 +1,4 @@
-import {Suspense, useCallback, useRef, useState} from 'react';
+import {Suspense, useCallback, useState} from 'react';
 import {Await, Link, redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {translatorFromMatches, useTranslation} from '~/lib/i18n';
@@ -12,25 +12,19 @@ import {
 } from '@shopify/hydrogen';
 import {ProductPrice} from '~/components/product/ProductPrice';
 import {ProductForm} from '~/components/product/ProductForm';
-import {ProductMediaGallery} from '~/components/product/ProductMediaGallery';
-import {orderImages} from '~/lib/product-page/media';
+import {ProductGallery} from '~/components/product/ProductGallery';
 import {ProductMediaGate} from '~/components/product/ProductMediaGate';
 import {
   PRODUCT_PAGE_CONTAINER,
   PRODUCT_PAGE_GRID,
-  PRODUCT_SECONDARY_ACTION,
 } from '~/components/product/product-page-layout';
 import {ProductItem} from '~/components/product/ProductItem';
 import {AllergenBadge} from '~/components/product/AllergenBadge';
 import {FavoriteButton} from '~/components/product/FavoriteButton';
 import {FittingRoomButton} from '~/components/product/FittingRoomButton';
-import {TryOnButton} from '~/components/product/TryOnButton';
-import {ProductInfoPanel} from '~/components/product/ProductInfoPanel';
-import {ProductAbout} from '~/components/product/ProductAbout';
-import {CompactPurchaseBar} from '~/components/product/CompactPurchaseBar';
-import {ProductOptionSelector} from '~/components/product/ProductOptionSelector';
+import {TryOnSection} from '~/components/product/TryOnSection';
+import {CareInstructions} from '~/components/product/CareInstructions';
 import {
-  ProductRatingLink,
   ProductReviews,
   ProductReviewsLoading,
 } from '~/components/product/ProductReviews';
@@ -46,12 +40,7 @@ import {
 import {materialsForColor, parseProductMaterials} from '~/lib/materials';
 import {pick3dModel} from '~/lib/model3d';
 import {hasHtmlContent} from '~/lib/html';
-import {parseSafeHtml} from '~/lib/safe-html';
-import {
-  isColorOption,
-  isSizeOption,
-  isVisibleProductOption,
-} from '~/lib/options';
+import {isColorOption} from '~/lib/options';
 import {isRingProduct} from '~/lib/profile/ringCategory';
 import {
   PRODUCT_CUSTOMIZATION_FRAGMENT,
@@ -96,11 +85,6 @@ export async function loader(args: Route.LoaderArgs) {
 
   return {
     product,
-    // Sanitized on the server (allow list in lib/safe-html), so the page renders
-    // nodes, never raw HTML, and does not ship the parser.
-    description: hasHtmlContent(product.descriptionHtml)
-      ? parseSafeHtml(product.descriptionHtml)
-      : [],
     care,
     customization: parseProductCustomization(product),
     recommendations,
@@ -127,15 +111,8 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {
-    product,
-    description,
-    care,
-    customization,
-    recommendations,
-    reviews,
-    isMobile,
-  } = useLoaderData<typeof loader>();
+  const {product, care, customization, recommendations, reviews, isMobile} =
+    useLoaderData<typeof loader>();
   const t = useTranslation();
   const [readyProductId, setReadyProductId] = useState<string | null>(null);
   const markMainImageReady = useCallback(
@@ -145,12 +122,10 @@ export default function Product() {
   const mediaReady =
     product.images.nodes.length === 0 || readyProductId === product.id;
 
-  const knownVariants = getAdjacentAndFirstAvailableVariants(product);
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
-    knownVariants,
+    getAdjacentAndFirstAvailableVariants(product),
   );
-  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
 
@@ -163,14 +138,6 @@ export default function Product() {
   });
 
   const model = pick3dModel(product.media.nodes);
-  // The compact bar offers the options that change the look (material,
-  // colour) on desktop; sizes and single values stay in the panel.
-  const barOptions = productOptions.filter(
-    (option) =>
-      option.optionValues.length > 1 &&
-      !isSizeOption(option.name) &&
-      isVisibleProductOption(option.name, option.optionValues.length),
-  );
   const collection = product.collections.nodes[0];
   const materials = parseProductMaterials(product);
   const colorOption = product.options?.find((option) =>
@@ -186,11 +153,7 @@ export default function Product() {
   );
 
   const productDetails = [
-    // Product type is often empty in Shopify; the category name stands in.
-    {
-      label: t('product.detail.type'),
-      value: product.productType || product.category?.name,
-    },
+    {label: t('product.detail.type'), value: product.productType},
     {label: t('product.detail.metal'), value: product.metal?.value},
     {label: t('product.detail.gemstone'), value: product.gemstone?.value},
     {label: t('product.detail.gemColor'), value: product.gemColor?.value},
@@ -200,6 +163,8 @@ export default function Product() {
       value: formatMetafieldValue(item.value),
     }))
     .filter((item) => item.value !== '');
+
+  const hasDescription = hasHtmlContent(product.descriptionHtml);
 
   return (
     <ProductMediaGate
@@ -231,137 +196,154 @@ export default function Product() {
         </span>
       </nav>
 
-      <div className={PRODUCT_PAGE_GRID} data-product-page="">
-        {/* Keyed by product so media state (failed images or model) resets
-            when navigating between products. */}
-        <div className="min-w-0">
-          <ProductMediaGallery
-            key={product.id}
-            images={orderImages(product.images.nodes, selectedVariant?.image)}
-            title={product.title}
-            model={model}
-            onLeadReady={markMainImageReady}
-          />
-        </div>
+      <div className={PRODUCT_PAGE_GRID}>
+        {/* Keyed by product so media state (manual pick, model failure)
+            resets when navigating between products. */}
+        <ProductGallery
+          key={product.id}
+          images={product.images.nodes}
+          variantImage={selectedVariant?.image}
+          title={product.title}
+          model={model}
+          onMainImageReady={markMainImageReady}
+        />
 
-        <div className="min-w-0">
-          {/* Sticky on desktop; scrolls inside itself when taller than the
-              viewport (minus the compact bar when it shows), so every control
-              stays reachable. */}
-          <div
-            data-purchase-panel=""
-            data-selected-variant-id={selectedVariant?.id}
-            className="lg:sticky lg:top-[90px] lg:max-h-[calc(100svh-90px-var(--pdp-bar-h,0px)-12px)] lg:overflow-y-auto lg:px-1 lg:pb-6 [scrollbar-width:thin]"
-          >
-            <AllergenBadge allergens={product.allergens} className="mb-4" />
+        <div
+          className="lg:sticky lg:top-24 lg:self-start"
+          data-selected-variant-id={selectedVariant?.id}
+        >
+          <AllergenBadge allergens={product.allergens} className="mb-3" />
 
-            {product.category?.name ? (
-              <p className="text-[11px] uppercase tracking-[0.2em] text-primary">
-                {product.category.name}
-              </p>
-            ) : null}
-            <h1 className="mt-2 font-display text-[clamp(1.9rem,2.6vw,2.6rem)] leading-[1.1]">
+          <div className="mt-3 flex items-start justify-between gap-4">
+            <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight">
               {product.title}
             </h1>
-            {visibleMaterials.length > 0 ? (
-              <p className="mt-2 text-sm text-primary">
-                {visibleMaterials.map((material) => material.label).join(' · ')}
-              </p>
+            <div className="flex items-center gap-2">
+              <FavoriteButton productId={product.id} title={product.title} />
+              <FittingRoomButton
+                canTryOn={tryOn !== null}
+                title={product.title}
+                variantId={selectedVariant.id}
+              />
+            </div>
+          </div>
+
+          <div className="mt-3 text-lg">
+            <ProductPrice
+              price={selectedVariant?.price}
+              compareAtPrice={selectedVariant?.compareAtPrice}
+            />
+          </div>
+
+          <div className="mt-8">
+            {/* Keyed by product so the customization choice resets on another product. */}
+            <ProductForm
+              key={product.id}
+              allergens={product.allergens}
+              productOptions={productOptions}
+              selectedVariant={selectedVariant}
+              isRing={isRingProduct(product)}
+              customization={customization}
+            />
+          </div>
+
+          {tryOn ? (
+            <TryOnSection
+              isMobile={isMobile}
+              piece={tryOn}
+              title={product.title}
+            />
+          ) : null}
+
+          <div className="mt-10 divide-y divide-line border-y border-line text-sm">
+            {hasDescription ? (
+              <details open className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+                  {t('product.description')}
+                  <span aria-hidden="true" className="group-open:hidden">
+                    +
+                  </span>
+                  <span aria-hidden="true" className="hidden group-open:inline">
+                    −
+                  </span>
+                </summary>
+                <div
+                  className="prose-sm mt-4 leading-7 text-primary [&_p]:mb-3"
+                  dangerouslySetInnerHTML={{__html: product.descriptionHtml}}
+                />
+              </details>
             ) : null}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-              <div className="text-xl">
-                <ProductPrice
-                  price={selectedVariant?.price}
-                  compareAtPrice={selectedVariant?.compareAtPrice}
-                />
-              </div>
-              <Suspense fallback={null}>
-                <Await resolve={reviews}>
-                  {(view) => <ProductRatingLink view={view} href="#reviews" />}
-                </Await>
-              </Suspense>
-            </div>
-            <p
-              className="mt-1 text-sm text-primary"
-              data-availability={
-                selectedVariant?.availableForSale ? 'in-stock' : 'sold-out'
-              }
-            >
-              {selectedVariant?.availableForSale
-                ? t('product.inStock')
-                : t('product.soldOut')}
-            </p>
+            {productDetails.length > 0 ? (
+              <details className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-xs uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+                  {t('product.details')}
+                  <span aria-hidden="true" className="group-open:hidden">
+                    +
+                  </span>
+                  <span aria-hidden="true" className="hidden group-open:inline">
+                    −
+                  </span>
+                </summary>
 
-            <div className="mt-5 border-t border-line pt-5">
-              {/* Keyed by product so the customization choice resets on another product. */}
-              <ProductForm
-                key={product.id}
-                allergens={product.allergens}
-                productOptions={productOptions}
-                selectedVariant={selectedVariant}
-                knownVariants={knownVariants}
-                isRing={isRingProduct(product)}
-                customization={customization}
-                addButtonRef={addButtonRef}
-                besideAdd={
-                  <FavoriteButton
-                    productId={product.id}
-                    title={product.title}
-                    shape="square"
-                  />
-                }
-                secondaryActions={
-                  tryOn
-                    ? [
-                        {
-                          key: 'try-on',
-                          node: (
-                            <TryOnButton
-                              isMobile={isMobile}
-                              piece={tryOn}
-                              title={product.title}
-                              className={PRODUCT_SECONDARY_ACTION}
-                            />
-                          ),
-                        },
-                        {
-                          key: 'fitting-room',
-                          node: (
-                            <FittingRoomButton
-                              variant="action"
-                              canTryOn
-                              title={product.title}
-                              variantId={selectedVariant.id}
-                            />
-                          ),
-                        },
-                      ]
-                    : []
-                }
-              />
-            </div>
+                <dl className="mt-5 space-y-3 text-sm">
+                  {productDetails.map(({label, value}) => (
+                    <div
+                      key={label}
+                      className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4"
+                    >
+                      <dt className="text-primary">{label}</dt>
+                      <dd className="break-words text-ink">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            ) : null}
 
-            <div className="mt-7">
-              <ProductInfoPanel
-                facts={productDetails}
-                materials={visibleMaterials.map((material) => material.label)}
-                care={care}
-              />
-            </div>
+            <details className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+                {t('product.shipping')}
+                <span aria-hidden="true" className="group-open:hidden">
+                  +
+                </span>
+                <span aria-hidden="true" className="hidden group-open:inline">
+                  −
+                </span>
+              </summary>
+              <p className="mt-4 leading-7 text-primary">
+                {t('product.shippingText')}
+              </p>
+            </details>
+
+            {visibleMaterials.length > 0 ? (
+              <details className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-widest [&::-webkit-details-marker]:hidden">
+                  {t('product.materials')}
+                  <span aria-hidden="true" className="group-open:hidden">
+                    +
+                  </span>
+                  <span aria-hidden="true" className="hidden group-open:inline">
+                    −
+                  </span>
+                </summary>
+                <ul className="mt-4 space-y-1 leading-7 text-primary">
+                  {visibleMaterials.map((material) => (
+                    <li key={material.handle}>{material.label}</li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+
+            <CareInstructions care={care} />
           </div>
         </div>
       </div>
 
-      <ProductAbout description={description} />
-
-      <div id="reviews">
-        <Suspense fallback={<ProductReviewsLoading />}>
-          <Await resolve={reviews}>
-            {(view) => <ProductReviews view={view} />}
-          </Await>
-        </Suspense>
-      </div>
+      <Suspense fallback={<ProductReviewsLoading />}>
+        <Await resolve={reviews}>
+          {(view) => <ProductReviews view={view} />}
+        </Await>
+      </Suspense>
 
       <Suspense fallback={null}>
         <Await resolve={recommendations}>
@@ -381,34 +363,6 @@ export default function Product() {
           }
         </Await>
       </Suspense>
-
-      <CompactPurchaseBar
-        addButtonRef={addButtonRef}
-        title={product.title}
-        variantTitle={
-          selectedVariant?.title && selectedVariant.title !== 'Default Title'
-            ? selectedVariant.title
-            : null
-        }
-        price={selectedVariant?.price}
-        compareAtPrice={selectedVariant?.compareAtPrice}
-        available={Boolean(selectedVariant?.availableForSale)}
-        selectors={
-          barOptions.length ? (
-            <div className="flex gap-4">
-              {barOptions.map((option) => (
-                <ProductOptionSelector
-                  key={option.name}
-                  option={option}
-                  selectedOptions={selectedVariant?.selectedOptions ?? []}
-                  knownVariants={knownVariants}
-                  compact
-                />
-              ))}
-            </div>
-          ) : null
-        }
-      />
 
       <Analytics.ProductView
         data={{

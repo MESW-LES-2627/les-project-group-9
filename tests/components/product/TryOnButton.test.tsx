@@ -79,21 +79,6 @@ describe('TryOnButton', () => {
     );
   });
 
-  it('takes the secondary action style from the product page (US-079)', () => {
-    render(
-      <TryOnButton
-        isMobile={false}
-        piece={PIECE}
-        title="Aura Earrings"
-        className="secondary-action"
-      />,
-    );
-
-    expect(screen.getByRole('button', {name: 'Try on'})).toHaveClass(
-      'secondary-action',
-    );
-  });
-
   it('opens the QR code on a computer without requesting the camera', async () => {
     const user = userEvent.setup();
     renderButton();
