@@ -40,6 +40,8 @@ import {
 import {materialsForColor, parseProductMaterials} from '~/lib/materials';
 import {pick3dModel} from '~/lib/model3d';
 import {hasHtmlContent} from '~/lib/html';
+import {parseSafeHtml} from '~/lib/safe-html';
+import {SafeNodes} from '~/components/shared/SafeNodes';
 import {isColorOption} from '~/lib/options';
 import {isRingProduct} from '~/lib/profile/ringCategory';
 import {
@@ -85,6 +87,11 @@ export async function loader(args: Route.LoaderArgs) {
 
   return {
     product,
+    // Sanitized on the server (allow list in lib/safe-html), so the page renders
+    // nodes, never raw HTML, and does not ship the parser.
+    description: hasHtmlContent(product.descriptionHtml)
+      ? parseSafeHtml(product.descriptionHtml)
+      : [],
     care,
     customization: parseProductCustomization(product),
     recommendations,
@@ -111,8 +118,15 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product, care, customization, recommendations, reviews, isMobile} =
-    useLoaderData<typeof loader>();
+  const {
+    product,
+    description,
+    care,
+    customization,
+    recommendations,
+    reviews,
+    isMobile,
+  } = useLoaderData<typeof loader>();
   const t = useTranslation();
   const [readyProductId, setReadyProductId] = useState<string | null>(null);
   const markMainImageReady = useCallback(
@@ -164,7 +178,7 @@ export default function Product() {
     }))
     .filter((item) => item.value !== '');
 
-  const hasDescription = hasHtmlContent(product.descriptionHtml);
+  const hasDescription = description.length > 0;
 
   return (
     <ProductMediaGate
@@ -267,10 +281,9 @@ export default function Product() {
                     −
                   </span>
                 </summary>
-                <div
-                  className="prose-sm mt-4 leading-7 text-primary [&_p]:mb-3"
-                  dangerouslySetInnerHTML={{__html: product.descriptionHtml}}
-                />
+                <div className="prose-sm mt-4 leading-7 text-primary [&_p]:mb-3">
+                  <SafeNodes nodes={description} />
+                </div>
               </details>
             ) : null}
 
