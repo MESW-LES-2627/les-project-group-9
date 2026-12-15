@@ -397,7 +397,7 @@ describe('ProductMediaGallery with a 3D model', () => {
     ).toBeInTheDocument();
   });
 
-  it('loads the viewer with wheel zoom off, so the wheel keeps scrolling the page', async () => {
+  it('loads the viewer with wheel zoom blocked and touch zoom enabled', async () => {
     const {container} = render(
       <ProductMediaGallery images={images(1)} title="Ring" model={model} />,
     );
@@ -407,7 +407,7 @@ describe('ProductMediaGallery with a 3D model', () => {
       expect(element).not.toBeNull();
       return element as HTMLElement;
     });
-    expect(viewer).toHaveAttribute('disable-zoom');
+    expect(viewer).not.toHaveAttribute('disable-zoom');
     expect(viewer).toHaveAttribute('touch-action', 'pan-y');
     expect(viewer).toHaveAttribute('alt', model.altText);
   });

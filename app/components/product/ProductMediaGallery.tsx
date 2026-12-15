@@ -497,8 +497,8 @@ function ZoomableImage({
 
 /**
  * The 3D tile: the model's poster until the shopper asks for it, so the
- * viewer script still loads only on demand. In the page the viewer's wheel
- * zoom is off, so the wheel always scrolls the page.
+ * viewer script still loads only on demand. Wheel events scroll the page;
+ * touch drag rotates and pinch zooms the model.
  */
 function ModelTile({
   model,
@@ -520,7 +520,7 @@ function ModelTile({
             model={model}
             title={title}
             onError={onError}
-            disableZoom
+            disableWheelZoom
           />
           <p className="pointer-events-none absolute left-3 top-3 text-[11px] uppercase tracking-widest text-primary">
             {t('product.rotate3dHint')}
