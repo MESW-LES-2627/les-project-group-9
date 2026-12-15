@@ -65,7 +65,7 @@ export function Product3dViewer({
 
   useEffect(() => {
     const viewer = containerRef.current?.querySelector('model-viewer') as
-      | (Element & {loaded?: boolean})
+      | (HTMLElement & {loaded?: boolean})
       | null;
     if (!viewer || !scriptReady) return;
     const handleLoad = () => setModelReady(true);
