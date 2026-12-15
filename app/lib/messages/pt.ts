@@ -207,6 +207,7 @@ export const pt: Messages = {
   'product.previousImage': 'Imagem anterior',
   'product.nextImage': 'Imagem seguinte',
   'product.rotate3d': 'Rodar em 3D',
+  'product.loading3d': 'A carregar a vista 3D…',
   'product.rotate3dHint': 'Arraste para rodar a peça',
   'product.price': 'Preço',
   'product.allergenBadge': 'Alergénio',

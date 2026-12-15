@@ -212,6 +212,7 @@ export const fr: Messages = {
   'product.previousImage': 'Image précédente',
   'product.nextImage': 'Image suivante',
   'product.rotate3d': 'Tourner en 3D',
+  'product.loading3d': 'Chargement de la vue 3D…',
   'product.rotate3dHint': 'Faites glisser pour tourner la pièce',
   'product.price': 'Prix',
   'product.allergenBadge': 'Allergène',

@@ -41,28 +41,47 @@ function viewerIn(container: HTMLElement) {
 }
 
 describe('Product3dViewer', () => {
-  it('shows the poster while the viewer script loads, then the viewer', async () => {
+  it('shows the poster and a loading indicator while the viewer script loads, then the viewer', async () => {
     const Product3dViewer = await loadViewer();
     const {container} = render(<Product3dViewer model={model} title="Ring" />);
 
     expect(
       screen.getByRole('img', {name: 'Round Signet Ring 3D model'}),
     ).toHaveAttribute('src', 'https://cdn.example/poster.jpg');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Loading the 3D view…',
+    );
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'true');
     expect(viewerIn(container)).toBeNull();
 
     releaseScript();
 
-    await waitFor(() => expect(viewerIn(container)).not.toBeNull());
+    const viewer = await waitFor(() => {
+      const element = viewerIn(container);
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeInTheDocument();
+
+    fireEvent(viewer, new Event('load'));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('status')).not.toBeInTheDocument(),
+    );
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'false');
   });
 
-  it('renders nothing while loading when the model has no poster', async () => {
+  it('shows a loading indicator even when the model has no poster', async () => {
     const Product3dViewer = await loadViewer();
     const {container} = render(
       <Product3dViewer model={{...model, previewImageUrl: null}} title="Ring" />,
     );
 
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Loading the 3D view…',
+    );
 
     releaseScript();
     const viewer = await waitFor(() => {
