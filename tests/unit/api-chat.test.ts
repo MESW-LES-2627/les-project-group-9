@@ -47,8 +47,10 @@ function contextWith({
   country?: string;
   failQuery?: boolean;
 } = {}) {
-  const query = vi.fn(async () => {
-    if (failQuery) throw new Error('storefront down');
+  const query = vi.fn(async (_document: string, options: unknown) => {
+    // Echoes the search like a real GraphQL error can, so the log test below
+    // proves that error messages stay out of the logs.
+    if (failQuery) throw new Error(`storefront down ${JSON.stringify(options)}`);
     return {products: {nodes}};
   });
   const cacheShort = vi.fn(() => 'short-cache');
@@ -72,7 +74,7 @@ function callAction(
     request: new Request('http://localhost/api/chat', {
       method,
       headers: {'Content-Type': 'application/json'},
-      body: method === 'GET' ? undefined : raw ?? JSON.stringify(body),
+      body: raw ?? JSON.stringify(body),
     }),
     context,
     params: {},
@@ -112,7 +114,8 @@ describe('POST /api/chat', () => {
 
   it('rejects non-POST requests with 405 and no-store headers', async () => {
     const {context} = contextWith();
-    const result = await callAction(context, null, {method: 'GET'});
+    // React Router never sends GET to an action; chatbot.spec.ts covers it.
+    const result = await callAction(context, null, {method: 'PUT'});
     expect(initOf(result)?.status).toBe(405);
     expect(initOf(result)?.headers).toMatchObject({
       Allow: 'POST',
@@ -176,6 +179,7 @@ describe('POST /api/chat', () => {
         cache: 'short-cache',
       },
     );
+    expect(query.mock.calls[0]![0]).toContain('unavailableProducts: SHOW');
     expect(cacheShort).toHaveBeenCalled();
     expect(dataOf(result)).toEqual({
       kind: 'answer',
@@ -231,6 +235,7 @@ describe('POST /api/chat', () => {
         cache: 'short-cache',
       },
     );
+    expect(query.mock.calls[0]![0]).toContain('sortKey: BEST_SELLING');
     expect(cacheShort).toHaveBeenCalled();
     expect(dataOf(result)).toMatchObject({
       kind: 'answer',
@@ -286,6 +291,50 @@ describe('POST /api/chat', () => {
       {bestSellerRank: 1, handle: 'aura-bracelet'},
       {bestSellerRank: 2, handle: 'moonlight-bangle'},
     ]);
+  });
+
+  it('sends at most six best sellers to Gemini, without the personalization charge', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      geminiResponse({answer: '', productHandles: [], insufficient: true}),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const {context} = contextWith({
+      nodes: [
+        productNode({handle: 'charge', tags: [PERSONALIZATION_ADDON_TAG]}),
+        ...Array.from({length: 7}, (_, index) =>
+          productNode({handle: `piece-${index + 1}`}),
+        ),
+      ],
+      env: {CHAT_LLM_API_KEY: 'key'},
+    });
+
+    await callAction(context, {message: 'best sellers'});
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body)) as {
+      input: string;
+    };
+    const {products} = JSON.parse(body.input) as {
+      products: Array<{handle: string}>;
+    };
+    expect(products.map((product) => product.handle)).toEqual([
+      'piece-1',
+      'piece-2',
+      'piece-3',
+      'piece-4',
+      'piece-5',
+      'piece-6',
+    ]);
+  });
+
+  it('returns a null image for a product without a photo', async () => {
+    const {context} = contextWith({
+      nodes: [productNode({featuredImage: undefined})],
+    });
+    const result = await callAction(context, {message: 'Aura bracelet'});
+    expect(dataOf(result)).toMatchObject({
+      kind: 'answer',
+      products: [{handle: 'aura-bracelet', image: null}],
+    });
   });
 
   it('drops the personalization charge product and fuzzy non-matches', async () => {
@@ -374,6 +423,25 @@ describe('POST /api/chat', () => {
       ],
     });
     expect(JSON.stringify(body)).not.toContain('personalization-addon');
+  });
+
+  it.each([
+    ['EN', 'en-US'],
+    ['PT_PT', 'pt-PT'],
+    ['FR', 'fr-FR'],
+  ])('asks Gemini to reply in the active language: %s', async (language, tag) => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      geminiResponse({answer: '', productHandles: [], insufficient: true}),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const {context} = contextWith({language, env: {CHAT_LLM_API_KEY: 'key'}});
+
+    await callAction(context, {message: 'Aura bracelet'});
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body)) as {
+      input: string;
+    };
+    expect(JSON.parse(body.input)).toMatchObject({locale: tag});
   });
 
   it('returns unknown when Gemini says the supplied products are insufficient', async () => {

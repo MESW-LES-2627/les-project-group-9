@@ -130,22 +130,39 @@ calls never reach the model with raw errors shown to shoppers.
 ## Tests
 
 - `tests/unit/chat-question.test.ts` — normalization, stopwords EN/PT/FR,
-  term limits.
+  term limits, best-selling intent.
 - `tests/unit/chat-answer.test.ts` — ranking, thresholds, LLM JSON parsing and
   handle validation, fallback replies.
 - `tests/unit/chat-llm.test.ts` — prompt context (visible fields only), Gemini
-  request shape, response parsing, config, timeout/network/HTTP handling.
+  request shape, untrusted question kept out of the instructions, response
+  parsing, config, timeout/network/HTTP handling.
 - `tests/unit/api-chat.test.ts` — route validation, locale/country forwarding,
-  personalization add-on filtering, deterministic and Gemini paths, failure
-  fallbacks, 503/no-store headers.
+  reply language sent to Gemini, personalization add-on filtering, best sellers
+  (order, six-product limit), products without a photo, deterministic and Gemini
+  paths, failure fallbacks, 503/no-store headers, no question text in the logs.
 - `tests/components/chat/ChatWidget.test.tsx` — open/close/focus, POST body,
-  answer cards and product link, unknown, deterministic line, pending, retry,
-  error states, EN/PT/FR labels.
-- `tests/e2e/chatbot.spec.ts` — launcher/dialog flow, mocked `/api/chat`
-  answers and product navigation, unknown, retry, 375px touch targets/no
-  overflow, PT/FR labels, axe serious/critical scan.
+  answer cards and product link, unknown, deterministic line, pending (one
+  request at a time, closing the dialog, cancelling on unmount), scrolling,
+  retry, malformed replies, EN/PT/FR labels.
+- `tests/e2e/chatbot.spec.ts` — against the real endpoint and the active
+  store's catalog: a question about a listed product opens its page, an
+  unanswerable question gets the unknown reply, an empty question is rejected.
+  With `/api/chat` stubbed: answer card, unknown, retry, 375px touch targets/no
+  overflow, axe serious/critical scan. Also the launcher/dialog flow, the
+  launcher above the compact purchase bar and PT/FR labels.
 
-CI has no provider key: E2E stubs `/api/chat`, route tests mock the Storefront
-context and Gemini fetch. For a live staging check, set the key in Oxygen and
+Tests marked `.fails` (Vitest) or `test.fail()` (Playwright) record known bugs:
+they assert the correct behaviour and turn red once the bug is fixed, when the
+marker must be removed. Currently:
+
+- plural questions miss singular titles ("rings" / "Aura ring");
+- short terms match inside other words ("ring" / "earrings", "or" / "Corail");
+- "œ" is dropped ("cœur" is searched as "ur");
+- "Try again" adds the question to the thread a second time;
+- a reopened thread starts at the top instead of the newest message;
+- `GET /api/chat` answers 400 instead of 405.
+
+CI has no provider key: the real-catalog E2E tests use the deterministic
+fallback, and route tests mock the Storefront context and Gemini fetch. For a live staging check, set the key in Oxygen and
 ask about a catalog product (expect answer + product link) and something
 unrelated (expect the unknown reply).

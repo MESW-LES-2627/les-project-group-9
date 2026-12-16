@@ -29,6 +29,17 @@ function candidate(overrides: Partial<ChatCandidate> = {}): ChatCandidate {
   };
 }
 
+/** A candidate that can only match through its title. */
+function plainCandidate(title: string) {
+  return candidate({
+    title,
+    description: '',
+    productType: '',
+    tags: [],
+    options: [],
+  });
+}
+
 describe('toChatProduct', () => {
   it('keeps only the fields needed for a result card', () => {
     expect(toChatProduct(candidate())).toEqual({
@@ -91,6 +102,25 @@ describe('rankCandidates', () => {
     expect(rankCandidates('what is this', [candidate()])).toEqual([]);
     expect(rankCandidates('amethyst', [candidate()])).toEqual([]);
     expect(rankCandidates('', [candidate()])).toEqual([]);
+  });
+
+  // Known bugs (US-072): terms are compared as raw substrings, so plurals miss
+  // and short words match inside longer ones. Remove `.fails` when fixed.
+  it.fails.each([
+    ['en', 'Do you have rings?', 'Aura ring'],
+    ['pt', 'Têm pulseiras?', 'Pulseira Aura'],
+    ['pt (irregular)', 'Têm anéis?', 'Anel Aura'],
+    ['fr', 'Avez-vous des bagues ?', 'Bague Aura'],
+  ])('finds a singular title from a plural question: %s', (_label, question, title) => {
+    const product = plainCandidate(title);
+    expect(rankCandidates(question, [product])).toEqual([product]);
+  });
+
+  it.fails.each([
+    ['ring', 'Hoop earrings'],
+    ['or', 'Corail bracelet'],
+  ])('does not match "%s" inside another word: %s', (question, title) => {
+    expect(rankCandidates(question, [plainCandidate(title)])).toEqual([]);
   });
 
   it('caps the context size', () => {

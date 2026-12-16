@@ -1,6 +1,18 @@
 import {expect, test, type Page} from '@playwright/test';
 import {seriousViolations} from './support/a11y';
+import {postJson} from './support/api';
+import {productLinks} from './support/catalog';
 import {expectTouchTarget} from './support/layout';
+import {
+  purchaseButton,
+  purchasePanel,
+  waitForProductPage,
+} from './support/product';
+import {waitForScrollToSettle} from './support/scroll';
+
+// US-072. The "real catalog" tests go through /api/chat to the active store
+// (mock.shop in CI) and need no model key. The others stub /api/chat to reach
+// states the store cannot produce on demand.
 
 const LABELS = {
   en: {
@@ -103,7 +115,95 @@ test('opens from the launcher, focuses the input and closes with Escape or the c
   await expect(reopened).toBeHidden();
 });
 
-test('asks about a product and opens the linked product page', async ({
+test.describe('real catalog', () => {
+  test('answers about a product and opens its page', async ({page}) => {
+    test.setTimeout(60_000);
+    const [href] = await productLinks(page);
+    await page.goto(href!);
+    await waitForProductPage(page);
+    const title = await page.getByRole('heading', {level: 1}).innerText();
+
+    const dialog = await openChat(page);
+    const input = dialog.getByRole('textbox', {name: LABELS.en.inputLabel});
+    await input.fill(title);
+    await input.press('Enter');
+
+    // Longer than the server's 15s model timeout, for stores with a key set.
+    const link = dialog.getByRole('link').first();
+    await expect(link).toBeVisible({timeout: 20_000});
+    const target = await link.getAttribute('href');
+    expect(target).toMatch(/^\/products\/[^/]+$/);
+
+    await link.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL((url) => url.pathname === target);
+    await waitForProductPage(page);
+    await expect(purchasePanel(page)).toBeVisible();
+  });
+
+  test('says it does not know when the question names no product', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const dialog = await openChat(page);
+    const input = dialog.getByRole('textbox', {name: LABELS.en.inputLabel});
+    await input.fill('What is this?');
+    await input.press('Enter');
+
+    await expect(dialog.getByText(LABELS.en.unknown)).toBeVisible();
+    await expect(dialog.getByRole('link')).toHaveCount(0);
+  });
+});
+
+test.describe('chat endpoint', () => {
+  test('rejects an empty question', async ({playwright, baseURL}) => {
+    const response = await postJson(playwright, baseURL, '/api/chat', {
+      message: ' ',
+    });
+    expect(response.status).toBe(400);
+    expect(response.json).toEqual({error: 'invalid-message'});
+    expect(response.headers['cache-control']).toContain('no-store');
+  });
+
+  test('only accepts POST', async ({request}) => {
+    // Known bug (US-072): the route has no loader, so GET answers 400 "Unexpected
+    // Server Error" instead of the documented 405. Remove this line when fixed.
+    test.fail();
+    const response = await request.get('/api/chat');
+    expect(response.status()).toBe(405);
+  });
+});
+
+test('keeps the launcher above the compact purchase bar on a phone', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({width: 375, height: 812});
+  const [href] = await productLinks(page);
+  await page.goto(href!);
+  await waitForProductPage(page);
+
+  // Through the button, as a shopper scrolls: the bar follows it leaving view.
+  await purchaseButton(page).scrollIntoViewIfNeeded();
+  await waitForScrollToSettle(page);
+  await page.locator('#reviews').scrollIntoViewIfNeeded();
+  const bar = page.locator('[data-compact-bar="shown"]');
+  await expect(bar).toBeVisible();
+  // The bar slides in from below: measure only once it has arrived.
+  await expect
+    .poll(async () => {
+      const box = await bar.boundingBox();
+      return box ? Math.round(box.y + box.height) : null;
+    })
+    .toBe(812);
+
+  const launcher = page.getByRole('button', {name: LABELS.en.open});
+  const button = await launcher.boundingBox();
+  const barBox = await bar.boundingBox();
+  expect(button!.y + button!.height).toBeLessThanOrEqual(barBox!.y);
+});
+
+test('renders the answer with a card that links to the product', async ({
   page,
 }) => {
   let posted: unknown;
@@ -135,10 +235,6 @@ test('asks about a product and opens the linked product page', async ({
   await expect(link).toHaveAttribute('href', '/products/aura-bracelet');
   await expect(link.getByText('€49')).toBeVisible();
   await expect(link.getByRole('img', {name: 'Aura bracelet'})).toBeVisible();
-
-  await link.click();
-  await expect(page).toHaveURL(/\/products\/aura-bracelet(?:\?|$)/);
-  await expect(chatDialog(page)).toHaveCount(0);
 });
 
 test('shows the unknown reply when it cannot answer', async ({page}) => {

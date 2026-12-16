@@ -55,6 +55,12 @@ describe('extractSearchTerms', () => {
     expect(extractSearchTerms('gold gold or')).toEqual(['gold', 'or']);
   });
 
+  // Known bug (US-072): "œ" is dropped, so "cœur" is searched as "ur".
+  // Remove `.fails` when it is fixed.
+  it.fails('keeps French words written with "œ"', () => {
+    expect(extractSearchTerms('collier cœur')).toEqual(['collier', 'coeur']);
+  });
+
   it('returns no terms when only stopwords remain', () => {
     expect(extractSearchTerms('what is this please')).toEqual([]);
   });

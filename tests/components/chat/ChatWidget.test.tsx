@@ -55,8 +55,26 @@ function renderWidget(code: LocaleCode = 'en') {
       Component: () => <p>Product page</p>,
     },
   ]);
-  render(<Stub initialEntries={['/']} />);
-  return {t: createTranslator(code)};
+  const {unmount} = render(<Stub initialEntries={['/']} />);
+  return {t: createTranslator(code), unmount};
+}
+
+/** A fetch stub whose response arrives only when the test calls `resolve`. */
+function deferredFetch() {
+  let resolve!: (response: Response) => void;
+  const fetchMock = vi.fn<typeof fetch>(
+    () =>
+      new Promise<Response>((done) => {
+        resolve = done;
+      }),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  return {fetchMock, resolve: (response: Response) => resolve(response)};
+}
+
+/** jsdom has no layout: gives every element a content height to scroll to. */
+function stubScrollHeight(height: number) {
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(height);
 }
 
 async function openWidget(user: ReturnType<typeof userEvent.setup>, t: ReturnType<typeof createTranslator>) {
@@ -202,16 +220,7 @@ describe('ChatWidget', () => {
 
   it('shows a pending state while the request is in flight', async () => {
     const user = userEvent.setup();
-    let resolveFetch!: (response: Response) => void;
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        () =>
-          new Promise<Response>((resolve) => {
-            resolveFetch = resolve;
-          }),
-      ),
-    );
+    const {resolve} = deferredFetch();
     const {t} = renderWidget();
 
     await openWidget(user, t);
@@ -221,7 +230,7 @@ describe('ChatWidget', () => {
     expect(screen.getByRole('button', {name: t('chat.send')})).toBeDisabled();
     expect(screen.getByText('Aura bracelet')).toBeInTheDocument();
 
-    resolveFetch(jsonResponse({kind: 'unknown'}));
+    resolve(jsonResponse({kind: 'unknown'}));
     expect(await screen.findByText(t('chat.unknown'))).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByRole('button', {name: t('chat.send')})).toBeDisabled();
@@ -251,12 +260,110 @@ describe('ChatWidget', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('treats an unexpected response shape as an error', async () => {
+  // Known bug (US-072): the retry adds the question to the thread again.
+  // Remove `.fails` when it is fixed.
+  it.fails('shows the question once after a retry', async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => jsonResponse({kind: 'answer', text: 1, products: []})),
+      vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({error: 'unavailable'}, false, 503))
+        .mockResolvedValueOnce(jsonResponse({kind: 'unknown'})),
     );
+    const {t} = renderWidget();
+
+    await openWidget(user, t);
+    await submitQuestion(user, t, 'Aura bracelet');
+    await user.click(await screen.findByRole('button', {name: t('chat.retry')}));
+    await screen.findByText(t('chat.unknown'));
+
+    expect(screen.getAllByText('Aura bracelet')).toHaveLength(1);
+  });
+
+  it('ignores a second question while the first is in flight', async () => {
+    const user = userEvent.setup();
+    const {fetchMock} = deferredFetch();
+    const {t} = renderWidget();
+
+    await openWidget(user, t);
+    await submitQuestion(user, t, 'Aura bracelet');
+    await user.type(
+      screen.getByRole('textbox', {name: t('chat.inputLabel')}),
+      'Moonlight ring{Enter}',
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an answer that arrived while the dialog was closed', async () => {
+    const user = userEvent.setup();
+    const {resolve} = deferredFetch();
+    const {t} = renderWidget();
+
+    const {launcher} = await openWidget(user, t);
+    await submitQuestion(user, t, 'Aura bracelet');
+    await user.keyboard('{Escape}');
+    resolve(jsonResponse({kind: 'unknown'}));
+    await user.click(launcher);
+
+    expect(await screen.findByText(t('chat.unknown'))).toBeInTheDocument();
+    expect(screen.getByText('Aura bracelet')).toBeInTheDocument();
+  });
+
+  it('cancels the request when the widget unmounts', async () => {
+    const user = userEvent.setup();
+    const {fetchMock} = deferredFetch();
+    const {t, unmount} = renderWidget();
+
+    await openWidget(user, t);
+    await submitQuestion(user, t, 'Aura bracelet');
+    const signal = fetchMock.mock.calls[0]![1]?.signal;
+    expect(signal?.aborted).toBe(false);
+
+    unmount();
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it('scrolls to the newest message', async () => {
+    const user = userEvent.setup();
+    stubScrollHeight(900);
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({kind: 'unknown'})));
+    const {t} = renderWidget();
+
+    await openWidget(user, t);
+    await submitQuestion(user, t, 'Aura bracelet');
+    await screen.findByText(t('chat.unknown'));
+
+    expect(screen.getByRole('log').scrollTop).toBe(900);
+  });
+
+  // Known bug (US-072): the thread scrolls only when a message arrives, not
+  // when the dialog opens again. Remove `.fails` when it is fixed.
+  it.fails('shows the newest message when the dialog is reopened', async () => {
+    const user = userEvent.setup();
+    stubScrollHeight(900);
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({kind: 'unknown'})));
+    const {t} = renderWidget();
+
+    const {launcher} = await openWidget(user, t);
+    await submitQuestion(user, t, 'Aura bracelet');
+    await screen.findByText(t('chat.unknown'));
+    await user.keyboard('{Escape}');
+    await user.click(launcher);
+
+    expect(screen.getByRole('log').scrollTop).toBe(900);
+  });
+
+  it.each([
+    ['answer text', {kind: 'answer', text: 1, products: []}],
+    ['reply kind', {kind: 'other'}],
+    ['reply', null],
+    ['product', {kind: 'answer', text: null, products: [{title: 'Aura'}]}],
+    ['product price', {kind: 'answer', text: null, products: [{...PRODUCT, price: null}]}],
+  ])('treats an unexpected %s as an error', async (_label, body) => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(body)));
     const {t} = renderWidget();
 
     await openWidget(user, t);
