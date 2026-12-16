@@ -59,6 +59,30 @@ async function cameraOf(page: Page): Promise<CameraState> {
   return camera;
 }
 
+type MaterialState = {factor: number[]; textured: boolean};
+
+/** Reads the first model material's base colour, or null before it loads. */
+async function readMaterial(page: Page): Promise<MaterialState | null> {
+  return page.evaluate(() => {
+    const viewer = document.querySelector('model-viewer') as {
+      model?: {
+        materials?: Array<{
+          pbrMetallicRoughness?: {
+            baseColorFactor: ReadonlyArray<number>;
+            baseColorTexture: {texture: unknown} | null;
+          };
+        }>;
+      };
+    } | null;
+    const pbr = viewer?.model?.materials?.[0]?.pbrMetallicRoughness;
+    if (!pbr) return null;
+    return {
+      factor: [...pbr.baseColorFactor],
+      textured: Boolean(pbr.baseColorTexture?.texture),
+    };
+  });
+}
+
 test('a product with a 3D model opens on the photos and its tile loads the viewer on demand', async ({
   page,
 }) => {
@@ -137,6 +161,44 @@ test('a product with a 3D model opens on the photos and its tile loads the viewe
   await expect(
     page.getByRole('main').getByRole('img').first(),
   ).toBeAttached();
+});
+
+test('the 3D model follows the selected metal colour', async ({page}) => {
+  const href = await findProduct(page, true);
+
+  test.skip(!href, 'The active catalog has no product with a 3D model');
+  if (!href) return;
+
+  const panel = page.locator('[data-purchase-panel]');
+  const silver = panel.locator(
+    'input[type="radio"][value="Silver"]',
+  );
+  const gold = panel.locator('input[type="radio"][value="Gold"]');
+  test.skip(
+    (await silver.count()) === 0 || (await gold.count()) === 0,
+    'The 3D product has no Silver/Gold options',
+  );
+
+  await page.getByRole('button', {name: ROTATE}).click();
+  await expect(page.locator('model-viewer')).toBeAttached({timeout: 20_000});
+  await page.waitForFunction(
+    () => Boolean(document.querySelector('model-viewer')?.loaded),
+    null,
+    {timeout: 60_000},
+  );
+
+  const goldState = await readMaterial(page);
+  expect(goldState).not.toBeNull();
+  expect(goldState?.textured).toBe(true);
+
+  await silver.locator('xpath=ancestor::label[1]').click();
+  await expect
+    .poll(async () => (await readMaterial(page))?.textured)
+    .toBe(false);
+  expect((await readMaterial(page))?.factor).not.toEqual(goldState?.factor);
+
+  await gold.locator('xpath=ancestor::label[1]').click();
+  await expect.poll(async () => await readMaterial(page)).toEqual(goldState);
 });
 
 test('shows a loading indicator while the 3D view loads and keeps the page usable', async ({

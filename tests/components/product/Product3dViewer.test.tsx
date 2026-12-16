@@ -196,6 +196,48 @@ describe('Product3dViewer', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it('applies the selected metal tone and restores the default for unsupported colours', async () => {
+    const Product3dViewer = await loadViewer();
+    const originalTexture = {};
+    const setTexture = vi.fn();
+    const setBaseColorFactor = vi.fn();
+    const material = {
+      isLoaded: true,
+      pbrMetallicRoughness: {
+        baseColorFactor: [1, 1, 1, 1],
+        baseColorTexture: {texture: originalTexture, setTexture},
+        setBaseColorFactor,
+      },
+    };
+    const {container, rerender} = render(
+      <Product3dViewer model={model} title="Ring" selectedColor="Silver" />,
+    );
+    releaseScript();
+    const viewer = await waitFor(() => {
+      const element = viewerIn(container);
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    Object.assign(viewer, {model: {materials: [material]}});
+    fireEvent(viewer, new Event('load'));
+
+    await waitFor(() =>
+      expect(setBaseColorFactor).toHaveBeenCalledWith('#bfc2c5'),
+    );
+    expect(setTexture).toHaveBeenCalledWith(null);
+
+    setTexture.mockClear();
+    setBaseColorFactor.mockClear();
+    rerender(
+      <Product3dViewer model={model} title="Ring" selectedColor="Blue" />,
+    );
+
+    await waitFor(() =>
+      expect(setBaseColorFactor).toHaveBeenCalledWith([1, 1, 1, 1]),
+    );
+    expect(setTexture).toHaveBeenCalledWith(originalTexture);
+  });
+
   it('shows the viewer at once when the script was already loaded', async () => {
     const Product3dViewer = await loadViewer();
     const first = render(<Product3dViewer model={model} title="Ring" />);

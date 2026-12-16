@@ -435,6 +435,34 @@ describe('ProductMediaGallery with a 3D model', () => {
     );
   });
 
+  it('shows a clear message when the selected colour cannot be shown on the model', () => {
+    render(
+      <ProductMediaGallery
+        images={images(1)}
+        title="Ring"
+        model={model}
+        selectedColor="Blue"
+      />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'This colour cannot be previewed in 3D. Showing the default finish.',
+    );
+  });
+
+  it('has no unsupported-colour message for a supported metal colour', () => {
+    render(
+      <ProductMediaGallery
+        images={images(1)}
+        title="Ring"
+        model={model}
+        selectedColor="Silver"
+      />,
+    );
+    expect(
+      screen.queryByText(/cannot be previewed in 3D/),
+    ).not.toBeInTheDocument();
+  });
+
   it('falls back to the photos when the model fails to load', async () => {
     const {container} = render(
       <ProductMediaGallery images={images(2)} title="Ring" model={model} />,
