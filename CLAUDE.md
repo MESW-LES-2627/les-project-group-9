@@ -34,9 +34,9 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 | `npm run blog:images` | US-044 Journal image upload: dry run by default; `-- --write` uploads images and places them, only with explicit approval |
 | `npm run blog:checklist` | Regenerates the Journal image checklist from the article slots |
 | `npm run care:sync` | US-077 care profiles: dry run by default; `-- --write` creates the care definitions, missing profiles (always unapproved) and empty product assignments, only with explicit approval |
-| `npm run demo-reviews:seed` | US-061 demo reviews: dry run by default; `-- --write --store=<domain>` creates the missing ones, only after the feature is deployed and with explicit approval |
+| `npm run demo-reviews:seed` | US-061 demo reviews (seeded on 2026-12-16): dry run by default; `-- --write --store=<domain>` creates the missing ones, only after the feature is deployed and with explicit approval |
 | `npm run demo-reviews:remove` | Deletes the demo reviews of the manifest: dry run by default, same write flags and approval |
-| `npm run demo-reviews:field` | Adds (or with `--undo` deletes) the optional `submitted_at` comment field: dry run by default, same write flags and approval |
+| `npm run demo-reviews:field` | Alternative way to add (or with `--undo` delete) the `submitted_at` comment field, which the store already has: dry run by default, same write flags and approval |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store (never in CI; writes only with `RATINGS_STAGING_CONFIRM_WRITES`) |
 | `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of Google sign-in on the staging storefront (needs `STAGING_URL`; never in CI; enters no credentials) |
 

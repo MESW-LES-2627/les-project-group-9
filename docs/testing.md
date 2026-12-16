@@ -181,7 +181,7 @@ STAGING_URL=https://<staging-storefront> npm run test:staging:google-sign-in
 | Unit, with the fake Admin API | `product-reviews.test.ts` | Comments beyond the first page are read; `submitted_at` with, without and with an invalid value; equal dates by record ID; demo label without IDs; one cache entry per product for every sort, filter and page |
 | Components | `ReviewList.test.tsx` | Controls, announcements, focus, busy state and labels through a real router and the real listing, in EN, PT and FR |
 | E2E | `review-sort-filter.spec.ts` | Both acceptance criteria and the URL state on the built storefront |
-| **Not automated** | — | The `submitted_at` field in the real store and how Shopify returns it; screen reader output |
+| **Not automated** | — | The real store: the `submitted_at` field and the 121 demo comments were read back by hand on 16 December 2026 ([demo-reviews.md](demo-reviews.md)); how Shopify treats a taken handle is untested; screen reader output |
 
 ### Review fixture
 

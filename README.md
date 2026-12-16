@@ -101,9 +101,9 @@ same-origin `return_to`. See
 | `npm run blog:sync` | Syncs the local Journal articles to Shopify: creates missing ones unpublished, updates managed fields; dry run unless `-- --write` (see [docs/blog.md](docs/blog.md)) |
 | `npm run blog:images` | Uploads the Journal images in `content/blog/journal/images/` and places them in their articles; dry run unless `-- --write` |
 | `npm run care:sync` | Creates the US-077 care model, the reviewed care profiles (always unapproved) and the listed product assignments in Shopify; create-only, dry run unless `-- --write` (see [docs/care.md](docs/care.md)) |
-| `npm run demo-reviews:seed` | Creates the US-061 demo reviews; dry run by default; `-- --write --store=<domain>` creates the missing ones, only after the feature is deployed (see [docs/demo-reviews.md](docs/demo-reviews.md)) |
+| `npm run demo-reviews:seed` | Creates the US-061 demo reviews (seeded on 2026-12-16); dry run by default; `-- --write --store=<domain>` creates the missing ones, only after the feature is deployed (see [docs/demo-reviews.md](docs/demo-reviews.md)) |
 | `npm run demo-reviews:remove` | Deletes the demo reviews of the manifest: dry run by default, same write flags and approval |
-| `npm run demo-reviews:field` | Adds (or with `--undo` deletes) the optional `submitted_at` comment field: dry run by default, same write flags and approval |
+| `npm run demo-reviews:field` | Alternative way to add (or with `--undo` delete) the `submitted_at` comment field, which this store already has: dry run by default, same write flags and approval |
 | `npm run blog:checklist` | Regenerates the Journal image checklist (`content/blog/journal/images/README.md`) |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store; never in CI (see [docs/testing.md](docs/testing.md)) |
 | `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of the Google option on the staging storefront (desktop and phone); needs `STAGING_URL`; never in CI |
