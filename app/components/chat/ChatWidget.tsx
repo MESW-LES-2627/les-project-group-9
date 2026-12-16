@@ -142,8 +142,8 @@ export function ChatWidget() {
       </button>
 
       <Dialog
-        bodyClassName="mt-4 flex min-h-0 flex-col gap-3"
-        className="max-w-lg p-5 sm:p-6"
+        bodyClassName="mt-4 flex min-h-0 flex-col gap-4"
+        className="max-w-xl rounded-[4px] p-6 sm:max-w-2xl sm:p-8"
         headerAction={
           <button
             aria-label={t('chat.close')}
@@ -161,7 +161,7 @@ export function ChatWidget() {
         <div
           aria-label={t('chat.messages')}
           aria-live="polite"
-          className="max-h-[min(55dvh,420px)] min-h-32 space-y-4 overflow-y-auto border-y border-line py-4"
+          className="h-[min(60dvh,500px)] space-y-4 overflow-y-auto border-y border-line py-5"
           ref={listRef}
           role="log"
         >
