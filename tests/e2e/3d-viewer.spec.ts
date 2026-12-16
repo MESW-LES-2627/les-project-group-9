@@ -62,9 +62,22 @@ async function cameraOf(page: Page): Promise<CameraState> {
 test('a product with a 3D model opens on the photos and its tile loads the viewer on demand', async ({
   page,
 }) => {
+  let modelRequests = 0;
+  page.on('request', (request) => {
+    if (/\.(glb|gltf)(\?|$)/.test(request.url())) modelRequests += 1;
+  });
+
   const href = await findProduct(page, true);
 
   test.skip(!href, 'The active catalog has no product with a 3D model');
+
+  // US-015 (AC1): the photo, name and price are ready before any 3D work.
+  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+  await expect(page.getByRole('group', {name: 'Price'})).toBeVisible();
+  await expect(
+    page.getByRole('main').getByRole('img').first(),
+  ).toBeVisible();
+  expect(modelRequests).toBe(0);
 
   // The page opens on the photos; the viewer is opt-in (owner decision,
   // 2026-11-26) and, since US-079, lives in its own gallery tile.
@@ -123,6 +136,51 @@ test('a product with a 3D model opens on the photos and its tile loads the viewe
   await expect(
     page.getByRole('main').getByRole('img').first(),
   ).toBeAttached();
+});
+
+test('shows a loading indicator while the 3D view loads and keeps the page usable', async ({
+  page,
+}) => {
+  const href = await findProduct(page, true);
+
+  test.skip(!href, 'The active catalog has no product with a 3D model');
+  if (!href) return;
+
+  let releaseModel: () => void = () => {};
+  const modelRequested = new Promise<void>((resolve) => {
+    releaseModel = resolve;
+  });
+  await page.route(/\.(glb|gltf)(\?|$)/, async (route) => {
+    await modelRequested;
+    await route.continue();
+  });
+
+  await page.getByRole('button', {name: ROTATE}).click();
+  await expect(page.locator('model-viewer')).toBeAttached({timeout: 20_000});
+
+  // US-015 (AC2): a loading indicator stays while the model downloads.
+  const loading = page.getByRole('status', {name: 'Loading the 3D view…'});
+  await expect(loading).toBeVisible();
+
+  // The rest of the page stays visible and interactive.
+  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+  await expect(page.getByRole('group', {name: 'Price'})).toBeVisible();
+  const addToBag = page
+    .locator('[data-purchase-panel]')
+    .getByRole('button', {name: /^(Add to bag|Sold out)$/});
+  await expect(addToBag).toBeVisible();
+  if (await addToBag.isEnabled()) {
+    await addToBag.focus();
+    await expect(addToBag).toBeFocused();
+  }
+
+  releaseModel();
+  await page.waitForFunction(
+    () => Boolean(document.querySelector('model-viewer')?.loaded),
+    null,
+    {timeout: 60_000},
+  );
+  await expect(loading).toHaveCount(0);
 });
 
 test('a model that fails to load falls back to the gallery', async ({page}) => {

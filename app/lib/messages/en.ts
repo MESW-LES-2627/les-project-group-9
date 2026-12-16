@@ -218,6 +218,7 @@ export const en = {
   'product.previousImage': 'Previous image',
   'product.nextImage': 'Next image',
   'product.rotate3d': 'Rotate in 3D',
+  'product.loading3d': 'Loading the 3D view…',
   'product.rotate3dHint': 'Drag to turn the piece',
   'product.price': 'Price',
   'product.allergenBadge': 'Allergen',
