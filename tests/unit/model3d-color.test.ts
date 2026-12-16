@@ -1,33 +1,61 @@
 import {describe, expect, it} from 'vitest';
-import {modelColorOverride, modelColorTone} from '~/lib/model3d-color';
+import {
+  findModelColorOption,
+  resolveModelColor,
+} from '~/lib/model3d-color';
 
-describe('modelColorTone', () => {
-  it('maps known metals to their tone', () => {
-    expect(modelColorTone('Gold')).toBe('#c9a253');
-    expect(modelColorTone('Silver')).toBe('#bfc2c5');
-    expect(modelColorTone('Rose gold')).toBe('#d3a08a');
-    expect(modelColorTone('Platinum')).toBe('#d6d6d3');
+describe('findModelColorOption', () => {
+  it('finds colour and material options instead of sizes', () => {
+    const options = [
+      {name: 'Size', optionValues: [{name: '4'}, {name: '5'}]},
+      {name: 'Material', optionValues: [{name: 'Gold'}, {name: 'Silver'}]},
+    ];
+    expect(findModelColorOption(options)?.name).toBe('Material');
+  });
+
+  it('returns null when the product has no colour option', () => {
+    expect(findModelColorOption(null)).toBeNull();
+    expect(
+      findModelColorOption([{name: 'Size', optionValues: [{name: '4'}]}]),
+    ).toBeNull();
+  });
+});
+
+describe('resolveModelColor', () => {
+  it('keeps the original material for the default metal', () => {
+    expect(resolveModelColor('Gold', 'Gold')).toEqual({
+      kind: 'default',
+      tone: '#c9a253',
+    });
+  });
+
+  it('overrides a supported non-default metal', () => {
+    expect(resolveModelColor('Silver', 'Gold')).toEqual({
+      kind: 'override',
+      tone: '#bfc2c5',
+    });
+    expect(resolveModelColor('Rose gold', 'Gold')).toEqual({
+      kind: 'override',
+      tone: '#d3a08a',
+    });
   });
 
   it('accepts localized metal values', () => {
-    expect(modelColorTone('Prata')).toBe('#bfc2c5');
-    expect(modelColorTone('Ouro rosa')).toBe('#d3a08a');
-    expect(modelColorTone('Argent')).toBe('#bfc2c5');
+    expect(resolveModelColor('Prata', 'Ouro')).toEqual({
+      kind: 'override',
+      tone: '#bfc2c5',
+    });
+    expect(resolveModelColor('Argent', 'Or')).toEqual({
+      kind: 'override',
+      tone: '#bfc2c5',
+    });
   });
 
-  it('returns null for unsupported colours and empty values', () => {
-    expect(modelColorTone('Blue')).toBeNull();
-    expect(modelColorTone('')).toBeNull();
-    expect(modelColorTone('   ')).toBeNull();
-    expect(modelColorTone(null)).toBeNull();
-    expect(modelColorTone(undefined)).toBeNull();
-  });
-
-  it('overrides only non-default metal tones', () => {
-    expect(modelColorOverride('Gold')).toBeNull();
-    expect(modelColorOverride('Silver')).toBe('#bfc2c5');
-    expect(modelColorOverride('Rose gold')).toBe('#d3a08a');
-    expect(modelColorOverride('Blue')).toBeNull();
-    expect(modelColorOverride(null)).toBeNull();
+  it('returns unsupported for unknown colours and none for empty values', () => {
+    expect(resolveModelColor('Blue', 'Gold')).toEqual({kind: 'unsupported'});
+    expect(resolveModelColor('', 'Gold')).toEqual({kind: 'none'});
+    expect(resolveModelColor('   ', 'Gold')).toEqual({kind: 'none'});
+    expect(resolveModelColor(null, 'Gold')).toEqual({kind: 'none'});
+    expect(resolveModelColor(undefined)).toEqual({kind: 'none'});
   });
 });

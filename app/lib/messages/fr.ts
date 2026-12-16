@@ -214,7 +214,7 @@ export const fr: Messages = {
   'product.rotate3d': 'Tourner en 3D',
   'product.loading3d': 'Chargement de la vue 3D…',
   'product.modelColorUnsupported':
-    'Cette couleur ne peut pas être affichée en 3D. Affichage de la finition par défaut.',
+    'Cette option ne peut pas être affichée en 3D. Affichage de la finition par défaut.',
   'product.rotate3dHint': 'Faites glisser pour tourner la pièce',
   'product.price': 'Prix',
   'product.allergenBadge': 'Allergène',

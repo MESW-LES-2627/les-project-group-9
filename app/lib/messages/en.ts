@@ -220,7 +220,7 @@ export const en = {
   'product.rotate3d': 'Rotate in 3D',
   'product.loading3d': 'Loading the 3D view…',
   'product.modelColorUnsupported':
-    'This colour cannot be previewed in 3D. Showing the default finish.',
+    'This option cannot be previewed in 3D. Showing the default finish.',
   'product.rotate3dHint': 'Drag to turn the piece',
   'product.price': 'Price',
   'product.allergenBadge': 'Allergen',

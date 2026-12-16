@@ -210,7 +210,12 @@ describe('Product3dViewer', () => {
       },
     };
     const {container, rerender} = render(
-      <Product3dViewer model={model} title="Ring" selectedColor="Silver" />,
+      <Product3dViewer
+        model={model}
+        title="Ring"
+        selectedColor="Silver"
+        defaultColor="Gold"
+      />,
     );
     releaseScript();
     const viewer = await waitFor(() => {
@@ -229,7 +234,12 @@ describe('Product3dViewer', () => {
     setTexture.mockClear();
     setBaseColorFactor.mockClear();
     rerender(
-      <Product3dViewer model={model} title="Ring" selectedColor="Blue" />,
+      <Product3dViewer
+        model={model}
+        title="Ring"
+        selectedColor="Blue"
+        defaultColor="Gold"
+      />,
     );
 
     await waitFor(() =>

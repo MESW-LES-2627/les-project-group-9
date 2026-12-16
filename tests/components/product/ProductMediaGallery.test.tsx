@@ -435,27 +435,29 @@ describe('ProductMediaGallery with a 3D model', () => {
     );
   });
 
-  it('shows a clear message when the selected colour cannot be shown on the model', () => {
+  it('shows a clear message when the selected option cannot be shown on the model', () => {
     render(
       <ProductMediaGallery
         images={images(1)}
         title="Ring"
         model={model}
         selectedColor="Blue"
+        defaultColor="Gold"
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent(
-      'This colour cannot be previewed in 3D. Showing the default finish.',
+      'This option cannot be previewed in 3D. Showing the default finish.',
     );
   });
 
-  it('has no unsupported-colour message for a supported metal colour', () => {
+  it('has no unsupported message for a supported metal colour', () => {
     render(
       <ProductMediaGallery
         images={images(1)}
         title="Ring"
         model={model}
         selectedColor="Silver"
+        defaultColor="Gold"
       />,
     );
     expect(

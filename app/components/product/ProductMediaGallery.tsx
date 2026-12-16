@@ -2,7 +2,7 @@ import {lazy, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {Image} from '@shopify/hydrogen';
 import type {CatalogImage} from '~/lib/jeweliette-catalog';
 import type {Product3dModel} from '~/lib/model3d';
-import {modelColorTone} from '~/lib/model3d-color';
+import {resolveModelColor} from '~/lib/model3d-color';
 import {useTranslation} from '~/lib/i18n';
 import {MEDIA, mediaMatches} from '~/lib/media-query';
 import {Icon} from '~/components/shared/Icon';
@@ -29,6 +29,7 @@ type Props = {
   images: CatalogImage[];
   model?: Product3dModel | null;
   selectedColor?: string | null;
+  defaultColor?: string | null;
   title: string;
   /** Called once the lead image has loaded and decoded (the page's loading gate). */
   onLeadReady?: () => void;
@@ -67,6 +68,7 @@ export function ProductMediaGallery({
   images,
   model,
   selectedColor,
+  defaultColor,
   title,
   onLeadReady,
 }: Props) {
@@ -178,6 +180,7 @@ export function ProductMediaGallery({
               title={title}
               model={usableModel}
               selectedColor={selectedColor}
+              defaultColor={defaultColor}
               onZoom={() => openZoom(cell.item)}
               onLeadReady={index === 0 ? onLeadReady : undefined}
               onImageError={(image) =>
@@ -296,6 +299,7 @@ function GalleryFrame({
   title,
   model,
   selectedColor,
+  defaultColor,
   onZoom,
   onLeadReady,
   onImageError,
@@ -308,6 +312,7 @@ function GalleryFrame({
   title: string;
   model: Product3dModel | null;
   selectedColor?: string | null;
+  defaultColor?: string | null;
   onZoom: () => void;
   onLeadReady?: () => void;
   onImageError: (image: CatalogImage) => void;
@@ -350,6 +355,7 @@ function GalleryFrame({
           model={model}
           title={title}
           selectedColor={selectedColor}
+          defaultColor={defaultColor}
           onError={onModelError}
         />
       ) : null}
@@ -515,17 +521,19 @@ function ModelTile({
   model,
   title,
   selectedColor,
+  defaultColor,
   onError,
 }: {
   model: Product3dModel;
   title: string;
   selectedColor?: string | null;
+  defaultColor?: string | null;
   onError: () => void;
 }) {
   const t = useTranslation();
   const [on, setOn] = useState(false);
   const unsupportedColor =
-    Boolean(selectedColor?.trim()) && !modelColorTone(selectedColor);
+    resolveModelColor(selectedColor, defaultColor).kind === 'unsupported';
 
   return (
     <div className="relative h-full w-full bg-[#f4f4f2]">
@@ -543,6 +551,7 @@ function ModelTile({
             model={model}
             title={title}
             selectedColor={selectedColor}
+            defaultColor={defaultColor}
             onError={onError}
             disableWheelZoom
           />

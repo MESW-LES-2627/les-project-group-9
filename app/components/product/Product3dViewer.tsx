@@ -1,12 +1,13 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import type {Product3dModel} from '~/lib/model3d';
-import {modelColorOverride} from '~/lib/model3d-color';
+import {resolveModelColor} from '~/lib/model3d-color';
 import {useTranslation} from '~/lib/i18n';
 
 type Props = {
   model: Product3dModel;
   title: string;
   selectedColor?: string | null;
+  defaultColor?: string | null;
   /**
    * Notified when the viewer script or the model itself fails to load, so the gallery can fall back to the images.
    */
@@ -65,6 +66,7 @@ export function Product3dViewer({
   model,
   title,
   selectedColor,
+  defaultColor,
   onError,
   disableWheelZoom = false,
 }: Props) {
@@ -129,31 +131,36 @@ export function Product3dViewer({
     ) as ModelViewerElement | null;
     const materials = viewer?.model?.materials ?? [];
     if (materials.length === 0) return;
-    const tone = modelColorOverride(selectedColor);
+    const color = resolveModelColor(selectedColor, defaultColor);
+    const tone = color.kind === 'override' ? color.tone : null;
     const originals =
       originalMaterialsRef.current ??
       (originalMaterialsRef.current = new WeakMap());
     for (const material of materials) {
       if (material.isLoaded === false) continue;
-      const pbr = material.pbrMetallicRoughness;
-      if (!pbr) continue;
-      let original = originals.get(material);
-      if (!original) {
-        original = {
-          factor: [...pbr.baseColorFactor],
-          texture: pbr.baseColorTexture?.texture ?? null,
-        };
-        originals.set(material, original);
-      }
-      if (tone) {
-        pbr.baseColorTexture?.setTexture(null);
-        pbr.setBaseColorFactor(tone);
-      } else {
-        pbr.baseColorTexture?.setTexture(original.texture);
-        pbr.setBaseColorFactor(original.factor);
+      try {
+        const pbr = material.pbrMetallicRoughness;
+        if (!pbr) continue;
+        let original = originals.get(material);
+        if (!original) {
+          original = {
+            factor: [...pbr.baseColorFactor],
+            texture: pbr.baseColorTexture?.texture ?? null,
+          };
+          originals.set(material, original);
+        }
+        if (tone) {
+          pbr.baseColorTexture?.setTexture(null);
+          pbr.setBaseColorFactor(tone);
+        } else {
+          pbr.baseColorTexture?.setTexture(original.texture);
+          pbr.setBaseColorFactor(original.factor);
+        }
+      } catch {
+        // Keep the material untouched if the viewer scene graph is unavailable.
       }
     }
-  }, [modelReady, selectedColor]);
+  }, [modelReady, selectedColor, defaultColor]);
 
   const altText = model.altText || title;
 
