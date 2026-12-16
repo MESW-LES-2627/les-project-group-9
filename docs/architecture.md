@@ -1165,7 +1165,7 @@ lowest rating, shows only one star rating, and loads ten more at a time.
   order between equal ratings. The record ID is used on the server only.
 - **Date:** the comment's `submitted_at` field when it is present and valid, otherwise
   Shopify's `updatedAt`. The field is optional and the storefront never writes it: real
-  comments keep the date of their last edit. Only demo reviews use it.
+  comments keep the date of their last edit. Only [demo reviews](demo-reviews.md) use it.
 - **Average and total** always cover every rating. The **counts per star** and "Showing X of
   Y" cover written reviews only: a rating without a comment has nothing to list.
 - **History:** each choice is a history entry, so Back undoes it; none scrolls the page.
