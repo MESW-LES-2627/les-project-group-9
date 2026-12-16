@@ -104,9 +104,7 @@ describe('rankCandidates', () => {
     expect(rankCandidates('', [candidate()])).toEqual([]);
   });
 
-  // Known bugs (US-072): terms are compared as raw substrings, so plurals miss
-  // and short words match inside longer ones. Remove `.fails` when fixed.
-  it.fails.each([
+  it.each([
     ['en', 'Do you have rings?', 'Aura ring'],
     ['pt', 'Têm pulseiras?', 'Pulseira Aura'],
     ['pt (irregular)', 'Têm anéis?', 'Anel Aura'],
@@ -116,9 +114,18 @@ describe('rankCandidates', () => {
     expect(rankCandidates(question, [product])).toEqual([product]);
   });
 
-  it.fails.each([
+  it.each([
+    ['ring', 'Aura rings'],
+    ['gold', 'Golden hoops'],
+  ])('finds "%s" at the start of a longer word: %s', (question, title) => {
+    const product = plainCandidate(title);
+    expect(rankCandidates(question, [product])).toEqual([product]);
+  });
+
+  it.each([
     ['ring', 'Hoop earrings'],
     ['or', 'Corail bracelet'],
+    ['or', 'Orchid bracelet'],
   ])('does not match "%s" inside another word: %s', (question, title) => {
     expect(rankCandidates(question, [plainCandidate(title)])).toEqual([]);
   });

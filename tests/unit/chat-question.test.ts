@@ -6,6 +6,7 @@ import {
   MAX_SEARCH_TERMS,
   normalizeQuestion,
   normalizeText,
+  wordForms,
 } from '../../app/lib/chat/question';
 
 describe('normalizeQuestion', () => {
@@ -55,9 +56,7 @@ describe('extractSearchTerms', () => {
     expect(extractSearchTerms('gold gold or')).toEqual(['gold', 'or']);
   });
 
-  // Known bug (US-072): "œ" is dropped, so "cœur" is searched as "ur".
-  // Remove `.fails` when it is fixed.
-  it.fails('keeps French words written with "œ"', () => {
+  it('keeps French words written with "œ"', () => {
     expect(extractSearchTerms('collier cœur')).toEqual(['collier', 'coeur']);
   });
 
@@ -68,6 +67,32 @@ describe('extractSearchTerms', () => {
   it('bounds the number of terms', () => {
     const words = Array.from({length: 30}, (_, index) => `term${index}`);
     expect(extractSearchTerms(words.join(' '))).toHaveLength(MAX_SEARCH_TERMS);
+  });
+});
+
+describe('wordForms', () => {
+  it.each([
+    ['rings', 'ring'],
+    ['brooches', 'brooch'],
+    ['rubies', 'ruby'],
+    ['pulseiras', 'pulseira'],
+    ['colares', 'colar'],
+    ['aneis', 'anel'],
+    ['cristais', 'cristal'],
+    ['coracoes', 'coracao'],
+    ['nuvens', 'nuvem'],
+    ['bagues', 'bague'],
+    ['bijoux', 'bijou'],
+    ['cristaux', 'cristal'],
+  ])('includes the singular of %s', (plural, singular) => {
+    expect(wordForms(plural)).toContain(plural);
+    expect(wordForms(plural)).toContain(singular);
+  });
+
+  it('leaves singular and very short words alone', () => {
+    expect(wordForms('ring')).toEqual(['ring']);
+    expect(wordForms('or')).toEqual(['or']);
+    expect(wordForms('gas')).toEqual(['gas']);
   });
 });
 

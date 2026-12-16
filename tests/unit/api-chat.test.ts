@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {action} from '../../app/routes/api.chat';
+import {action, loader} from '../../app/routes/api.chat';
 import {GEMINI_INTERACTIONS_URL} from '../../app/lib/chat/llm.server';
 import {PERSONALIZATION_ADDON_TAG} from '../../app/lib/personalization-addon';
 
@@ -114,14 +114,18 @@ describe('POST /api/chat', () => {
 
   it('rejects non-POST requests with 405 and no-store headers', async () => {
     const {context} = contextWith();
-    // React Router never sends GET to an action; chatbot.spec.ts covers it.
-    const result = await callAction(context, null, {method: 'PUT'});
-    expect(initOf(result)?.status).toBe(405);
-    expect(initOf(result)?.headers).toMatchObject({
-      Allow: 'POST',
-      'Cache-Control': 'private, no-store',
-    });
-    expect(dataOf(result)).toEqual({error: 'method-not-allowed'});
+    // React Router sends GET to the loader and every other method to the action.
+    for (const result of [
+      loader(),
+      await callAction(context, null, {method: 'PUT'}),
+    ]) {
+      expect(initOf(result)?.status).toBe(405);
+      expect(initOf(result)?.headers).toMatchObject({
+        Allow: 'POST',
+        'Cache-Control': 'private, no-store',
+      });
+      expect(dataOf(result)).toEqual({error: 'method-not-allowed'});
+    }
   });
 
   it.each([

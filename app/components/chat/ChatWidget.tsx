@@ -51,7 +51,8 @@ export function ChatWidget() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
+  /** The question whose request failed; it is already in the thread. */
+  const [failedQuestion, setFailedQuestion] = useState<string | null>(null);
   const nextId = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -64,7 +65,7 @@ export function ChatWidget() {
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [messages, pending]);
+  }, [messages, pending, open]);
 
   useEffect(
     () => () => {
@@ -85,12 +86,14 @@ export function ChatWidget() {
     const controller = new AbortController();
     requestRef.current = controller;
 
-    setError(false);
+    setFailedQuestion(null);
     setPending(true);
-    setMessages((previous) => [
-      ...previous,
-      {id: nextId.current++, role: 'user', text: question},
-    ]);
+    if (question !== failedQuestion) {
+      setMessages((previous) => [
+        ...previous,
+        {id: nextId.current++, role: 'user', text: question},
+      ]);
+    }
     setInput('');
 
     try {
@@ -113,7 +116,7 @@ export function ChatWidget() {
         '[chat] Widget request failed:',
         cause instanceof Error ? cause.name : 'unknown',
       );
-      setError(true);
+      setFailedQuestion(question);
       setInput(question);
     } finally {
       if (requestRef.current === controller) {
@@ -198,7 +201,7 @@ export function ChatWidget() {
           ) : null}
         </div>
 
-        {error ? (
+        {failedQuestion !== null ? (
           <div
             className="flex flex-wrap items-center justify-between gap-2 text-sm text-red-800"
             role="alert"

@@ -18,13 +18,20 @@ function invalid(error: string, status = 400) {
   return data({error}, {status, headers: NO_STORE});
 }
 
+function methodNotAllowed() {
+  return data(
+    {error: 'method-not-allowed'},
+    {status: 405, headers: {...NO_STORE, Allow: 'POST'}},
+  );
+}
+
+/** Questions are sent with POST only; there is nothing to read here. */
+export function loader() {
+  return methodNotAllowed();
+}
+
 export async function action({request, context}: Route.ActionArgs) {
-  if (request.method !== 'POST') {
-    return data(
-      {error: 'method-not-allowed'},
-      {status: 405, headers: {...NO_STORE, Allow: 'POST'}},
-    );
-  }
+  if (request.method !== 'POST') return methodNotAllowed();
 
   const raw = await request.text().catch(() => '');
   if (!raw || raw.length > MAX_BODY_LENGTH) return invalid('invalid-message');
