@@ -140,10 +140,14 @@ describe('Homepage', () => {
 
     render(<Homepage />);
 
-    expect(screen.getByRole('link', {name: t('home.exploreTitle', {title: 'Title hero'})})).toHaveAttribute(
-      'href',
-      '/collections/hero',
-    );
+    const heroLink = screen.getByRole('link', {name: t('home.exploreTitle', {title: 'Title hero'})});
+    expect(heroLink).toHaveAttribute('href', '/collections/hero');
+    expect(heroLink).toHaveClass('order-2');
+    const heroSection = heroLink.closest('section');
+    expect(heroSection).not.toBeNull();
+    expect(
+      within(heroSection as HTMLElement).getByRole('link', {name: t('home.viewAll')}),
+    ).toHaveAttribute('href', '/collections/picks');
     expect(screen.getByRole('img', {name: 'Hero photo'})).toBeInTheDocument();
     // The story has no image of its own: its first product's image is used.
     expect(screen.getByRole('img', {name: 'product story-1'})).toBeInTheDocument();

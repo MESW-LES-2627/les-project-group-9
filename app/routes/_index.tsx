@@ -5,6 +5,7 @@ import {translatorFromMatches, useTranslation} from '~/lib/i18n';
 import {ProductItem} from '~/components/product/ProductItem';
 import {ProductSlideshow} from '~/components/product/ProductSlideshow';
 import {RecommendedProducts} from '~/components/product/RecommendedProducts';
+import {HeroEnhancer} from '~/components/home/HeroEnhancer';
 import {
   JEWELIETTE_PRODUCT_CARD_FRAGMENT,
 } from '~/lib/jeweliette-catalog';
@@ -86,29 +87,45 @@ export default function Homepage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="grid bg-secondary tablet:min-h-[min(620px,calc(100svh-90px))] tablet:grid-cols-[43%_57%]">
-        <div className="order-2 flex flex-col items-start justify-center px-[5vw] py-16 tablet:order-1 tablet:py-24">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
+      <section
+        data-hero=""
+        className="grid bg-secondary tablet:min-h-[min(620px,calc(100svh-90px))] tablet:grid-cols-[43%_57%]"
+      >
+        <HeroEnhancer />
+
+        <div className="order-1 flex flex-col items-start justify-center px-[5vw] py-14 tablet:py-24">
+          <p className="hero-rise text-xs font-medium uppercase tracking-[0.2em] text-bark">
             {t('home.eyebrow')}
           </p>
 
-          <h1 className="mt-6 max-w-[8ch] font-display text-[clamp(2.75rem,5vw,4.5rem)] font-medium leading-[0.9] tracking-[-0.05em] text-ink">
+          <h1 className="hero-rise hero-rise-1 mt-6 max-w-[8ch] font-display text-[clamp(2.75rem,5vw,4.5rem)] font-medium leading-[0.9] tracking-[-0.05em] text-ink">
             {t('home.titleStart')}{' '}
             <em className="text-primary">{t('home.titleEmphasis')}</em>
           </h1>
 
-          <p className="mt-8 max-w-[38ch] text-base leading-7 text-primary">
+          <p className="hero-rise hero-rise-2 mt-8 max-w-[38ch] text-base leading-7 text-bark">
             {t('home.intro')}
           </p>
 
-          <Link
-            to={heroUrl}
-            prefetch="intent"
-            className="mt-9 inline-flex min-h-[50px] items-center justify-between gap-10 bg-primary px-6 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark"
-          >
-            {t('home.exploreCollection')}
-            <span aria-hidden="true">↗</span>
-          </Link>
+          <div className="hero-rise hero-rise-3 mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link
+              to={heroUrl}
+              prefetch="intent"
+              className="inline-flex min-h-[50px] items-center justify-between gap-10 bg-primary px-6 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-bark"
+            >
+              {t('home.exploreCollection')}
+              <span aria-hidden="true">↗</span>
+            </Link>
+
+            <Link
+              to={featuredUrl}
+              prefetch="intent"
+              className="inline-flex min-h-11 items-center gap-2 border-b border-ink text-xs uppercase tracking-widest text-ink transition-colors hover:text-bark"
+            >
+              {t('home.viewAll')}
+              <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
         </div>
 
         {topSellingProducts.length ? (
@@ -122,31 +139,39 @@ export default function Homepage() {
                 ? t('home.exploreTitle', {title: hero.title})
                 : t('home.exploreAll')
             }
-            className="group relative order-1 block min-h-[max(72svh,520px)] overflow-hidden bg-primary/10 tablet:order-2 tablet:min-h-0"
+            className="group relative order-2 block min-h-[max(72svh,520px)] overflow-hidden bg-primary/10 tablet:min-h-0"
           >
             {heroImage ? (
-              <Image
-                data={heroImage}
-                alt={
-                  heroImage.altText ||
-                  hero?.title ||
-                  t('home.heroAlt')
-                }
-                loading="eager"
-                sizes="(min-width: 800px) 57vw, 100vw"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-[1.025]"
-              />
+              <span data-hero-media="" className="absolute inset-0 block overflow-hidden">
+                <Image
+                  data={heroImage}
+                  alt={
+                    heroImage.altText ||
+                    hero?.title ||
+                    t('home.heroAlt')
+                  }
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(min-width: 800px) 57vw, 100vw"
+                  className="animate-hero-reveal absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-[1.025]"
+                />
+              </span>
             ) : null}
 
-            <div className="absolute bottom-6 left-6 max-w-[80%] bg-paper/90 px-6 py-5 text-primary backdrop-blur-md">
-              <p className="text-xs uppercase tracking-widest">
-                {t('home.edit')}
-              </p>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-ink/45 to-transparent"
+            />
 
-              <p className="mt-2 font-display text-2xl">
+            <span className="absolute bottom-6 left-6 block max-w-[80%] border border-white/40 bg-paper/[0.92] px-6 py-5 text-primary shadow-stack backdrop-blur-md">
+              <span className="block text-[10px] font-medium uppercase tracking-[0.18em]">
+                {t('home.edit')}
+              </span>
+
+              <span className="mt-2 block font-display text-2xl text-ink">
                 {hero?.title || t('home.editFallback')}
-              </p>
-            </div>
+              </span>
+            </span>
           </Link>
         )}
       </section>
