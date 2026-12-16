@@ -57,6 +57,57 @@ export function normalizeQuestion(value: unknown): string | null {
   return question;
 }
 
+export type ChatIntent = 'best-selling' | 'product-search';
+
+const BEST_SELLING_PHRASES = [
+  // English
+  'best selling',
+  'bestselling',
+  'best seller',
+  'bestseller',
+  'best sellers',
+  'bestsellers',
+  'top selling',
+  'top seller',
+  'top sellers',
+  'most popular',
+  'most loved',
+  // Portuguese
+  'mais vendido',
+  'mais vendida',
+  'mais vendidos',
+  'mais vendidas',
+  'melhor venda',
+  'melhores vendas',
+  'mais popular',
+  'mais populares',
+  'mais procurado',
+  'mais procurada',
+  // French
+  'meilleure vente',
+  'meilleures ventes',
+  'plus vendu',
+  'plus vendue',
+  'plus vendus',
+  'plus vendues',
+  'plus populaire',
+  'plus populaires',
+] as const;
+
+/**
+ * Recognizes catalog questions that ask for ranking rather than a named
+ * product (for example "what's the top selling item?"). Those retrieve the
+ * store's best-selling products directly instead of running a product search.
+ */
+export function detectChatIntent(question: string): ChatIntent {
+  const text = ` ${normalizeText(question)} `;
+  return BEST_SELLING_PHRASES.some((phrase) =>
+    text.includes(` ${phrase} `),
+  )
+    ? 'best-selling'
+    : 'product-search';
+}
+
 /** Lowercases, strips accents and turns anything non-alphanumeric into spaces. */
 export function normalizeText(text: string): string {
   return text

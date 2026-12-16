@@ -69,6 +69,33 @@ describe('prompt context', () => {
     expect(input.question).toBe('Is it gold?');
     expect(input.products).toHaveLength(1);
   });
+
+  it('adds best-selling order metadata only for best-selling questions', () => {
+    const normal = JSON.parse(
+      buildPromptInput('Is it gold?', 'en-US', [candidate]),
+    ) as Record<string, unknown>;
+    expect(normal).not.toHaveProperty('bestSelling');
+
+    const ranked = JSON.parse(
+      buildPromptInput("what's the top selling item?", 'en-US', [
+        candidate,
+        {...candidate, handle: 'second', id: 'second'},
+      ], true),
+    ) as {
+      bestSelling: boolean;
+      products: Array<{bestSellerRank: number; handle: string}>;
+    };
+    expect(ranked.bestSelling).toBe(true);
+    expect(
+      ranked.products.map((product) => [
+        product.bestSellerRank,
+        product.handle,
+      ]),
+    ).toEqual([
+      [1, 'aura-bracelet'],
+      [2, 'second'],
+    ]);
+  });
 });
 
 describe('readGeminiConfig', () => {
@@ -123,6 +150,27 @@ describe('buildGeminiRequest', () => {
       'productHandles',
       'insufficient',
     ]);
+  });
+
+  it('marks best-selling candidates with their rank in the request', () => {
+    const body = buildGeminiRequest(
+      {apiKey: 'key', model: 'gemini-3.5-flash-lite'},
+      {
+        question: "what's the top selling item?",
+        localeTag: 'en-US',
+        candidates: [candidate, {...candidate, handle: 'second', id: '2'}],
+        bestSelling: true,
+      },
+    );
+    const input = JSON.parse(String(body.input)) as {
+      bestSelling: boolean;
+      products: Array<{bestSellerRank: number; handle: string}>;
+    };
+    expect(input.bestSelling).toBe(true);
+    expect(input.products.map((product) => product.bestSellerRank)).toEqual([
+      1, 2,
+    ]);
+    expect(body.system_instruction).toContain('bestSellerRank');
   });
 });
 

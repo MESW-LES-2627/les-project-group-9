@@ -40,17 +40,18 @@ export type GeminiRequestOptions = {
   question: string;
   localeTag: string;
   candidates: readonly ChatCandidate[];
+  bestSelling?: boolean;
 };
 
 export function buildGeminiRequest(
   config: GeminiConfig,
-  {question, localeTag, candidates}: GeminiRequestOptions,
+  {question, localeTag, candidates, bestSelling = false}: GeminiRequestOptions,
 ) {
   return {
     model: config.model,
     store: false,
     system_instruction: SYSTEM_INSTRUCTION,
-    input: buildPromptInput(question, localeTag, candidates),
+    input: buildPromptInput(question, localeTag, candidates, bestSelling),
     response_format: {
       type: 'text',
       mime_type: 'application/json',

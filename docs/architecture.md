@@ -630,10 +630,12 @@ surface placement: the piece is drawn on a live selfie face.
 ## Product chatbot (US-072)
 
 `POST /api/chat` (`app/routes/api.chat.tsx`) answers product questions. It extracts
-search terms (`app/lib/chat/question.ts`, EN/PT/FR stopwords), retrieves up to 8
-Shopify products with `search(types: [PRODUCT], unavailableProducts: SHOW)` in the active
-language/country (`retrieval.server.ts`, personalization charge hidden), ranks locally
-(`answer.ts`), then either asks Gemini for a grounded answer from the top 6 records
+search terms (`app/lib/chat/question.ts`, EN/PT/FR stopwords) and detects best-selling
+questions (ranked via `products(sortKey: BEST_SELLING)`), retrieves up to 8 Shopify products
+(`search(types: [PRODUCT], unavailableProducts: SHOW)` in the active language/country, or the
+best-selling list), ranks named-product matches locally (`answer.ts`), then either asks
+Gemini for a grounded answer from the top 6 records (with `bestSellerRank` for best-selling
+questions)
 (`llm.server.ts`, only if `CHAT_LLM_API_KEY` is set) or uses the deterministic top-3
 product fallback. Model JSON is validated and handles are mapped back to trusted Shopify
 records; unknown/malformed/insufficient answers become `{kind: 'unknown'}`, provider

@@ -19,12 +19,17 @@ app/routes/api.chat.tsx
   │ validates JSON and message length (≤ 300 chars, body ≤ 4096 bytes)
   ▼
 app/lib/chat/chat.server.ts   answerProductQuestion()
-  ├─ question.ts      trim, tokenize, strip EN/PT/FR stopwords
-  ├─ retrieval.server.ts  Storefront search(types: [PRODUCT], first: 8)
+  ├─ question.ts      trim, tokenize, strip EN/PT/FR stopwords;
+  │      detect best-selling/ranking questions (EN/PT/FR phrases)
+  ├─ retrieval.server.ts
+  │      named-product questions: Storefront search(types: [PRODUCT], first: 8)
+  │      best-selling questions: products(sortKey: BEST_SELLING) in order
   │      active @inContext language/country, SHOW sold-out products,
   │      personalization charge hidden (withoutPersonalizationAddon)
-  ├─ answer.ts        local ranking against title/type/vendor/tags/options/description
-  │      → top 6 context candidates; no match → {kind: 'unknown'}
+  ├─ answer.ts        named products ranked locally against
+  │      title/type/vendor/tags/options/description → top 6 context candidates;
+  │      best-selling products keep Shopify's order and get bestSellerRank;
+  │      no match → {kind: 'unknown'}
   ├─ llm.server.ts    Gemini Interactions API, only if CHAT_LLM_API_KEY is set
   │      store:false, strict system instruction, JSON response schema
   ├─ answer.ts        parse + validate JSON, accept only handles actually supplied
@@ -39,7 +44,10 @@ or {kind: 'unknown'}
 The model is never sent the whole catalog, ids or customer data: only the
 current question, the locale tag and up to six retrieved product records with
 visible fields (title, handle, type, vendor, plain-text description truncated to
-400 chars, price range, availability, option names/values). Tags are not sent.
+400 chars, price range, availability, option names/values). For best-selling
+questions the input also has `bestSelling: true` and each product its
+`bestSellerRank` (1 = top seller) so the model can answer "what's the top
+selling item?" from the store's best-selling order. Tags are not sent.
 Links and cards are built from the trusted Shopify data returned by the Storefront
 API after checking the model's handles against the supplied set, so the model
 cannot invent a link or product.

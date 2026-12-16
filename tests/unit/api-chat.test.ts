@@ -199,6 +199,95 @@ describe('POST /api/chat', () => {
     });
   });
 
+  it('answers best-selling questions from the store best-selling order', async () => {
+    const {context, query, cacheShort} = contextWith({
+      nodes: [
+        productNode({
+          id: 'gid://shopify/Product/10',
+          title: 'Aura bracelet',
+          handle: 'aura-bracelet',
+        }),
+        productNode({
+          id: 'gid://shopify/Product/11',
+          title: 'Moonlight bangle',
+          handle: 'moonlight-bangle',
+        }),
+      ],
+    });
+
+    const result = await callAction(context, {
+      message: "what's the top selling item?",
+    });
+
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('query JewelietteBestSellingChatProducts'),
+      {
+        variables: {
+          first: 8,
+          productQuery: 'tag_not:personalization-addon',
+          country: 'US',
+          language: 'EN',
+        },
+        cache: 'short-cache',
+      },
+    );
+    expect(cacheShort).toHaveBeenCalled();
+    expect(dataOf(result)).toMatchObject({
+      kind: 'answer',
+      text: null,
+      products: [
+        {handle: 'aura-bracelet', title: 'Aura bracelet'},
+        {handle: 'moonlight-bangle', title: 'Moonlight bangle'},
+      ],
+    });
+  });
+
+  it('sends best-selling rank context to Gemini and returns its top pick', async () => {
+    const fetchMock = vi.fn(async () =>
+      geminiResponse({
+        answer: 'The Aura bracelet is our top selling item.',
+        productHandles: ['aura-bracelet'],
+        insufficient: false,
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const {context} = contextWith({
+      nodes: [
+        productNode({id: 'gid://shopify/Product/10', handle: 'aura-bracelet'}),
+        productNode({
+          id: 'gid://shopify/Product/11',
+          title: 'Moonlight bangle',
+          handle: 'moonlight-bangle',
+        }),
+      ],
+      env: {CHAT_LLM_API_KEY: 'key'},
+    });
+
+    const result = await callAction(context, {
+      message: "what's the top selling item?",
+    });
+
+    expect(dataOf(result)).toMatchObject({
+      kind: 'answer',
+      text: 'The Aura bracelet is our top selling item.',
+      products: [{handle: 'aura-bracelet'}],
+    });
+    const [url, init] = (fetchMock as unknown as {
+      mock: {calls: Array<[string, RequestInit]>};
+    }).mock.calls[0]!;
+    expect(url).toBe(GEMINI_INTERACTIONS_URL);
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+    const input = JSON.parse(String(body.input)) as {
+      bestSelling: boolean;
+      products: Array<{bestSellerRank: number; handle: string}>;
+    };
+    expect(input.bestSelling).toBe(true);
+    expect(input.products).toMatchObject([
+      {bestSellerRank: 1, handle: 'aura-bracelet'},
+      {bestSellerRank: 2, handle: 'moonlight-bangle'},
+    ]);
+  });
+
   it('drops the personalization charge product and fuzzy non-matches', async () => {
     const addon = productNode({
       id: 'gid://shopify/Product/2',

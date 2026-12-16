@@ -24,7 +24,7 @@ export type ChatCandidate = ChatProduct & {
   description: string;
   productType: string;
   vendor: string;
-  tags: string[];
+  tags: readonly string[];
   priceMax: ChatMoney;
   options: ChatOption[];
 };

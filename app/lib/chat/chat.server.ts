@@ -2,14 +2,21 @@ import type {HydrogenRouterContextProvider} from '@shopify/hydrogen';
 import {toAppLocale} from '~/lib/i18n';
 import {
   buildFallbackReply,
+  MAX_CONTEXT_PRODUCTS,
   parseLlmAnswer,
   rankCandidates,
   resolveLlmAnswer,
 } from './answer';
 import {readGeminiConfig, requestGeminiAnswer} from './llm.server';
-import {extractSearchTerms} from './question';
-import {searchChatProducts} from './retrieval.server';
-import type {ChatReply} from './types';
+import {
+  detectChatIntent,
+  extractSearchTerms,
+} from './question';
+import {
+  getBestSellingChatProducts,
+  searchChatProducts,
+} from './retrieval.server';
+import type {ChatCandidate, ChatReply} from './types';
 
 type ChatContext = Pick<HydrogenRouterContextProvider, 'storefront' | 'env'>;
 
@@ -42,12 +49,19 @@ export async function answerProductQuestion({
   fetchImpl,
   timeoutMs,
 }: AnswerChatOptions): Promise<ChatReply> {
-  const terms = extractSearchTerms(question);
-  if (!terms.length) return {kind: 'unknown'};
+  const intent = detectChatIntent(question);
+  let candidates: ChatCandidate[];
 
-  let products;
   try {
-    products = await searchChatProducts(context, terms.join(' '));
+    if (intent === 'best-selling') {
+      const products = await getBestSellingChatProducts(context);
+      candidates = products.slice(0, MAX_CONTEXT_PRODUCTS);
+    } else {
+      const terms = extractSearchTerms(question);
+      if (!terms.length) return {kind: 'unknown'};
+      const products = await searchChatProducts(context, terms.join(' '));
+      candidates = rankCandidates(question, products);
+    }
   } catch (error) {
     console.error(
       '[chat] Catalog search failed:',
@@ -56,7 +70,6 @@ export async function answerProductQuestion({
     throw new ChatUnavailableError();
   }
 
-  const candidates = rankCandidates(question, products);
   if (!candidates.length) return {kind: 'unknown'};
 
   const config = readGeminiConfig(context.env);
@@ -68,6 +81,7 @@ export async function answerProductQuestion({
       question,
       localeTag: toAppLocale(context.storefront.i18n).tag,
       candidates,
+      bestSelling: intent === 'best-selling',
     },
     ...(fetchImpl ? {fetchImpl} : {}),
     ...(timeoutMs ? {timeoutMs} : {}),
