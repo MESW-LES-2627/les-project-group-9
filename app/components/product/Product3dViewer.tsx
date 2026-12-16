@@ -1,10 +1,12 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import type {Product3dModel} from '~/lib/model3d';
+import {modelColorOverride} from '~/lib/model3d-color';
 import {useTranslation} from '~/lib/i18n';
 
 type Props = {
   model: Product3dModel;
   title: string;
+  selectedColor?: string | null;
   /**
    * Notified when the viewer script or the model itself fails to load, so the gallery can fall back to the images.
    */
@@ -13,6 +15,30 @@ type Props = {
    * Keeps the wheel scrolling the page while touch pinch still zooms the model.
    */
   disableWheelZoom?: boolean;
+};
+
+type ModelViewerPbr = {
+  baseColorFactor: ReadonlyArray<number>;
+  baseColorTexture: {
+    texture: unknown;
+    setTexture: (texture: unknown) => void;
+  } | null;
+  setBaseColorFactor: (rgba: string | number[]) => void;
+};
+
+type ModelViewerMaterial = {
+  isLoaded?: boolean;
+  pbrMetallicRoughness?: ModelViewerPbr | null;
+};
+
+type ModelViewerElement = HTMLElement & {
+  loaded?: boolean;
+  model?: {materials?: ReadonlyArray<ModelViewerMaterial>} | null;
+};
+
+type MaterialSnapshot = {
+  factor: number[];
+  texture: unknown;
 };
 
 const ModelViewer = 'model-viewer' as unknown as React.FC<{
@@ -38,12 +64,17 @@ async function loadModelViewer(): Promise<void> {
 export function Product3dViewer({
   model,
   title,
+  selectedColor,
   onError,
   disableWheelZoom = false,
 }: Props) {
   const [scriptReady, setScriptReady] = useState(viewerLoaded);
   const [modelReady, setModelReady] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const originalMaterialsRef = useRef<WeakMap<
+    ModelViewerMaterial,
+    MaterialSnapshot
+  > | null>(null);
 
   // Load the viewer lazily
   useEffect(() => {
@@ -64,9 +95,9 @@ export function Product3dViewer({
   }, [onError]);
 
   useEffect(() => {
-    const viewer = containerRef.current?.querySelector('model-viewer') as
-      | (HTMLElement & {loaded?: boolean})
-      | null;
+    const viewer = containerRef.current?.querySelector(
+      'model-viewer',
+    ) as ModelViewerElement | null;
     if (!viewer || !scriptReady) return;
     const handleLoad = () => setModelReady(true);
     const handleError = () => onError?.();
@@ -90,6 +121,39 @@ export function Product3dViewer({
       }
     };
   }, [scriptReady, onError, disableWheelZoom]);
+
+  useEffect(() => {
+    if (!modelReady) return;
+    const viewer = containerRef.current?.querySelector(
+      'model-viewer',
+    ) as ModelViewerElement | null;
+    const materials = viewer?.model?.materials ?? [];
+    if (materials.length === 0) return;
+    const tone = modelColorOverride(selectedColor);
+    const originals =
+      originalMaterialsRef.current ??
+      (originalMaterialsRef.current = new WeakMap());
+    for (const material of materials) {
+      if (material.isLoaded === false) continue;
+      const pbr = material.pbrMetallicRoughness;
+      if (!pbr) continue;
+      let original = originals.get(material);
+      if (!original) {
+        original = {
+          factor: [...pbr.baseColorFactor],
+          texture: pbr.baseColorTexture?.texture ?? null,
+        };
+        originals.set(material, original);
+      }
+      if (tone) {
+        pbr.baseColorTexture?.setTexture(null);
+        pbr.setBaseColorFactor(tone);
+      } else {
+        pbr.baseColorTexture?.setTexture(original.texture);
+        pbr.setBaseColorFactor(original.factor);
+      }
+    }
+  }, [modelReady, selectedColor]);
 
   const altText = model.altText || title;
 

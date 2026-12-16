@@ -2,6 +2,7 @@ import {lazy, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {Image} from '@shopify/hydrogen';
 import type {CatalogImage} from '~/lib/jeweliette-catalog';
 import type {Product3dModel} from '~/lib/model3d';
+import {modelColorTone} from '~/lib/model3d-color';
 import {useTranslation} from '~/lib/i18n';
 import {MEDIA, mediaMatches} from '~/lib/media-query';
 import {Icon} from '~/components/shared/Icon';
@@ -27,6 +28,7 @@ type Props = {
   /** Product images in display order (selected variant image first). */
   images: CatalogImage[];
   model?: Product3dModel | null;
+  selectedColor?: string | null;
   title: string;
   /** Called once the lead image has loaded and decoded (the page's loading gate). */
   onLeadReady?: () => void;
@@ -64,6 +66,7 @@ const RAIL_THUMB = 44;
 export function ProductMediaGallery({
   images,
   model,
+  selectedColor,
   title,
   onLeadReady,
 }: Props) {
@@ -174,6 +177,7 @@ export function ProductMediaGallery({
               single={total === 1}
               title={title}
               model={usableModel}
+              selectedColor={selectedColor}
               onZoom={() => openZoom(cell.item)}
               onLeadReady={index === 0 ? onLeadReady : undefined}
               onImageError={(image) =>
@@ -291,6 +295,7 @@ function GalleryFrame({
   single,
   title,
   model,
+  selectedColor,
   onZoom,
   onLeadReady,
   onImageError,
@@ -302,6 +307,7 @@ function GalleryFrame({
   single: boolean;
   title: string;
   model: Product3dModel | null;
+  selectedColor?: string | null;
   onZoom: () => void;
   onLeadReady?: () => void;
   onImageError: (image: CatalogImage) => void;
@@ -340,7 +346,12 @@ function GalleryFrame({
           }}
         />
       ) : model ? (
-        <ModelTile model={model} title={title} onError={onModelError} />
+        <ModelTile
+          model={model}
+          title={title}
+          selectedColor={selectedColor}
+          onError={onModelError}
+        />
       ) : null}
     </div>
   );
@@ -503,28 +514,43 @@ function ZoomableImage({
 function ModelTile({
   model,
   title,
+  selectedColor,
   onError,
 }: {
   model: Product3dModel;
   title: string;
+  selectedColor?: string | null;
   onError: () => void;
 }) {
   const t = useTranslation();
   const [on, setOn] = useState(false);
+  const unsupportedColor =
+    Boolean(selectedColor?.trim()) && !modelColorTone(selectedColor);
 
   return (
     <div className="relative h-full w-full bg-[#f4f4f2]">
+      {unsupportedColor ? (
+        <p
+          role="status"
+          className="pointer-events-none absolute inset-x-3 top-3 z-10 rounded-[4px] bg-paper/95 px-3 py-2 text-xs leading-snug text-ink shadow-sm"
+        >
+          {t('product.modelColorUnsupported')}
+        </p>
+      ) : null}
       {on ? (
         <>
           <Product3dViewer
             model={model}
             title={title}
+            selectedColor={selectedColor}
             onError={onError}
             disableWheelZoom
           />
-          <p className="pointer-events-none absolute left-3 top-3 text-[11px] uppercase tracking-widest text-primary">
-            {t('product.rotate3dHint')}
-          </p>
+          {unsupportedColor ? null : (
+            <p className="pointer-events-none absolute left-3 top-3 text-[11px] uppercase tracking-widest text-primary">
+              {t('product.rotate3dHint')}
+            </p>
+          )}
         </>
       ) : (
         <>

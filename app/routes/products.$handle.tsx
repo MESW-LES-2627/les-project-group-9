@@ -240,6 +240,7 @@ export default function Product() {
             images={orderImages(product.images.nodes, selectedVariant?.image)}
             title={product.title}
             model={model}
+            selectedColor={selectedColor}
             onLeadReady={markMainImageReady}
           />
         </div>
