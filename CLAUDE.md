@@ -67,9 +67,10 @@ app/lib/                   Domain logic and utilities (pure where possible)
   catalog-sort.ts                     Collection sort options shared by collections and Trending
   trending.ts                         Trending collection handle, sorts and page states (US-076)
   ratings/                            Order ratings, comments and product reviews
-                                      (US-058 to US-060): delivery rule, validation,
+                                      (US-058 to US-061): delivery rule, validation,
                                       eligibility loader, shared Admin API client,
-                                      rating and comment stores, public reviews loader
+                                      rating and comment stores, public reviews loader,
+                                      review sort, filter and paging (review-listing.ts)
   request-origin.server.ts            Same-origin check for cookie-authenticated writes
   safe-html.ts                        Allow-list HTML parser for article bodies and product descriptions
                                       (no dangerouslySetInnerHTML; SafeNodes renders parsed nodes)

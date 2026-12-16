@@ -8,14 +8,17 @@ import {
 } from './admin-client.server';
 import {ShopifyCommentStore, type PublicComment} from './comment-store.server';
 import {listProductRatingValues} from './rating-store.server';
+import {listReviews, type ReviewList, type ReviewQuery} from './review-listing';
 import {summarizeRatings, type RatingSummary} from './reviews';
-
-/** Published comments shown on a product page, newest first. */
-export const COMMENTS_PER_PRODUCT = 20;
 
 /** What the product page shows in its reviews section. Codes, not text. */
 export type ProductReviewsView =
   | {status: 'unavailable'}
+  | {status: 'error'}
+  | {status: 'ready'; summary: RatingSummary; reviews: ReviewList};
+
+/** What is read from Shopify and cached: every published comment, unfiltered. */
+type ProductReviewsData =
   | {status: 'error'}
   | {status: 'ready'; summary: RatingSummary; comments: PublicComment[]};
 
@@ -31,20 +34,25 @@ const REVIEWS_CACHE = CacheCustom({
 
 /**
  * Loads a product's public reviews (US-060): the average and number of all
- * verified ratings, and the published comments. Customer and order IDs never
- * leave this function. It never throws, so the product page always renders.
+ * ratings, and the published comments that `query` asks for (US-061). Customer
+ * and order IDs never leave this function. It never throws, so the product
+ * page always renders.
  *
- * With `withCache` (the worker cache), only complete results are cached.
+ * With `withCache` (the worker cache), only complete results are cached. One
+ * entry per product holds every comment, so sorting, filtering and paging do
+ * not read Shopify again.
  */
 export async function loadProductReviews({
   env,
   productId,
+  query,
   withCache,
   fetchImpl = fetch,
   tokenCache,
 }: {
   env: RatingStoreEnv;
   productId: string;
+  query: ReviewQuery;
   withCache?: WithCache;
   fetchImpl?: typeof fetch;
   tokenCache?: AccessTokenCache;
@@ -52,11 +60,11 @@ export async function loadProductReviews({
   const client = createAdminClient(env, fetchImpl, tokenCache);
   if (!client) return {status: 'unavailable'};
 
-  const load = async (): Promise<ProductReviewsView> => {
+  const load = async (): Promise<ProductReviewsData> => {
     try {
       const [values, comments] = await Promise.all([
         listProductRatingValues(client, productId),
-        new ShopifyCommentStore(client).listPublished(productId, COMMENTS_PER_PRODUCT),
+        new ShopifyCommentStore(client).listPublished(productId),
       ]);
       return {status: 'ready', summary: summarizeRatings(values), comments};
     } catch (error) {
@@ -69,15 +77,27 @@ export async function loadProductReviews({
   };
 
   try {
-    if (!withCache) return await load();
-    return await withCache.run(
-      {
-        cacheKey: ['product-reviews', readAdminConfig(env)?.domain ?? '', productId],
-        cacheStrategy: REVIEWS_CACHE,
-        shouldCacheResult: (view) => view.status === 'ready',
-      },
-      load,
-    );
+    const data = withCache
+      ? await withCache.run(
+          {
+            // v2: the cached value changed in US-061 (every comment, with its source).
+            cacheKey: [
+              'product-reviews-v2',
+              readAdminConfig(env)?.domain ?? '',
+              productId,
+            ],
+            cacheStrategy: REVIEWS_CACHE,
+            shouldCacheResult: (result) => result.status === 'ready',
+          },
+          load,
+        )
+      : await load();
+    if (data.status !== 'ready') return data;
+    return {
+      status: 'ready',
+      summary: data.summary,
+      reviews: listReviews(data.comments, query),
+    };
   } catch (error) {
     console.error(
       '[ratings] unexpected error loading product reviews:',

@@ -17,6 +17,7 @@ import {
   type RatingStoreEnv,
 } from './admin-client.server';
 import {isRatingValue, ratingHandle, type RatingKey} from './rating';
+import {RATING_METAOBJECT_TYPE} from './review-model';
 
 export {
   ADMIN_API_VERSION,
@@ -24,9 +25,7 @@ export {
   readAdminConfig,
   type RatingStoreEnv,
 } from './admin-client.server';
-
-/** Metaobject definition type that holds rating records (see docs/architecture.md → Order ratings). */
-export const RATING_METAOBJECT_TYPE = 'product_rating';
+export {RATING_METAOBJECT_TYPE} from './review-model';
 
 /** Pages of 250 ratings read for one product before failing closed (US-060). */
 export const MAX_RATING_PAGES = 20;

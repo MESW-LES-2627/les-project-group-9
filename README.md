@@ -21,9 +21,10 @@ code offers:
   allowed list and an engraving up to a set length, both chosen in a Personalize
   dialog, with a live engraving preview and character validation; personalization adds a
   charge (a Shopify variant, added as a child cart line)
-- **Order ratings and reviews** (US-058 to US-060): 1–5 stars per product of a fully
+- **Order ratings and reviews** (US-058 to US-061): 1–5 stars per product of a fully
   delivered order, plus an optional comment published after review in the Shopify admin;
-  the product page shows the average, the count and the published comments
+  the product page shows the average, the count and the published comments,
+  which shoppers sort and filter by stars
 - A **3D product viewer** for products with a 3D model in Shopify, falling back to the
   image gallery (US-011, US-013)
 - A **Trending** page (`/trending`) showing the editorial `trending` collection managed in

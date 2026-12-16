@@ -1,5 +1,7 @@
 import {isProductGid} from '~/lib/profile/list-schema';
 
+export {commentHandle, ratingHandle, type RatingKey} from './review-model';
+
 /** Lowest and highest star values a shopper can give (US-058). */
 export const MIN_RATING = 1;
 export const MAX_RATING = 5;
@@ -102,42 +104,4 @@ export function productsInOrder(
     });
   }
   return [...products.values()];
-}
-
-/** Identifies one rating: a customer's rating of a product within one order. */
-export type RatingKey = {
-  customerId: string;
-  orderId: string;
-  productId: string;
-};
-
-/**
- * Deterministic storage key (metaobject handle) for a rating key: the same
- * customer, order and product always give the same handle, which is how the
- * store asks Shopify for one record per key (whether Shopify enforces that for
- * explicit handles is covered in docs/architecture.md → Storage). The SHA-256
- * only gives a fixed-length, handle-safe key; it is not a privacy measure, as
- * the record's fields store the IDs and the hash of known IDs can be recomputed.
- */
-export async function ratingHandle(key: RatingKey): Promise<string> {
-  return `rating-${await keyDigest(key)}`;
-}
-
-/**
- * Handle of the comment that belongs to a rating (US-059): the same digest as
- * {@link ratingHandle}, so there is at most one comment per rating.
- */
-export async function commentHandle(key: RatingKey): Promise<string> {
-  return `comment-${await keyDigest(key)}`;
-}
-
-// Changing this input orphans every saved rating: tests pin known handles.
-async function keyDigest(key: RatingKey): Promise<string> {
-  const input = new TextEncoder().encode(
-    `${key.customerId}|${key.orderId}|${key.productId}`,
-  );
-  const digest = await crypto.subtle.digest('SHA-256', input);
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
 }

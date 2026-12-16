@@ -35,6 +35,7 @@ import {
   ProductReviewsLoading,
 } from '~/components/product/ProductReviews';
 import {loadProductReviews} from '~/lib/ratings/product-reviews.server';
+import {isReviewParam, parseReviewQuery} from '~/lib/ratings/review-listing';
 import {loadProductCare} from '~/lib/care/care.server';
 import {JEWELIETTE_CARE_PROFILE_FRAGMENT} from '~/lib/care/care';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -88,6 +89,7 @@ export async function loader(args: Route.LoaderArgs) {
   const reviews = loadProductReviews({
     env: args.context.env,
     productId: product.id,
+    query: parseReviewQuery(new URL(args.request.url).searchParams),
     withCache: args.context.withCache,
   });
 
@@ -116,7 +118,10 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {product} = await context.storefront.query(PRODUCT_QUERY, {
     variables: {
       handle,
-      selectedOptions: getSelectedProductOptions(request),
+      // Every URL parameter counts as an option; the review list's are not.
+      selectedOptions: getSelectedProductOptions(request).filter(
+        (option) => !isReviewParam(option.name),
+      ),
     },
   });
 
