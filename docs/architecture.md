@@ -19,6 +19,7 @@ the code; anything that was not is marked **unverified**.
 - [Front-camera try-on](#front-camera-try-on)
 - [Recommendation engine](#recommendation-engine)
 - [Search and filters](#search-and-filters)
+- [Product chatbot (US-072)](#product-chatbot-us-072)
 - [Trending page (US-076)](#trending-page-us-076)
 - [Internationalisation](#internationalisation)
 - [Styling](#styling)
@@ -100,7 +101,7 @@ Request
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
 | Personal | `favorites`, `fitting-room` |
 | Language | `locale` (POST only: sets the language cookie and redirects back) |
-| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
+| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.chat` (POST only, product chatbot, US-072), `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
 | Content | `pages.$handle`, `policies._index`, `policies.$handle`, `blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle` |
 | SEO | `[robots.txt]`, `[sitemap.xml]`, `sitemap.$type.$page[.xml]` |
 | Fallback | `$` (404) |
@@ -625,6 +626,23 @@ surface placement: the piece is drawn on a live selfie face.
   and `/trending`. Collection sort options are `CATALOG_SORT_OPTIONS` in
   `app/lib/catalog-sort.ts`; `resolveCatalogSort()` falls back to `featured` (the
   collection's default order in the admin) for unknown or disallowed values.
+
+## Product chatbot (US-072)
+
+`POST /api/chat` (`app/routes/api.chat.tsx`) answers product questions. It extracts
+search terms (`app/lib/chat/question.ts`, EN/PT/FR stopwords) and detects best-selling
+questions (ranked via `products(sortKey: BEST_SELLING)`), retrieves up to 8 Shopify products
+(`search(types: [PRODUCT], unavailableProducts: SHOW)` in the active language/country, or the
+best-selling list), ranks named-product matches locally (`answer.ts`), then either asks
+Gemini for a grounded answer from the top 6 records (with `bestSellerRank` for best-selling
+questions)
+(`llm.server.ts`, only if `CHAT_LLM_API_KEY` is set) or uses the deterministic top-3
+product fallback. Model JSON is validated and handles are mapped back to trusted Shopify
+records; unknown/malformed/insufficient answers become `{kind: 'unknown'}`, provider
+failures fall back to product cards. Bodies are capped at 4096 bytes, messages at 300
+characters; responses are `private, no-store`. `ChatWidget`
+(`app/components/chat/ChatWidget.tsx`) is mounted in `PageLayout` and uses the shared
+`Dialog`. See [chatbot.md](chatbot.md).
 
 ## Trending page (US-076)
 
@@ -1194,6 +1212,7 @@ See [testing.md](testing.md). In short:
 | Change header/footer navigation | Shopify admin menus `main-menu` / `footer`. The code fallback is `fallbackHeaderMenu()` in `Header.tsx` (footer: `fallbackFooterMenu()` in `Footer.tsx`). Layout is in `components/layout/`. Menu URLs become app paths in `toMenuPath()` (`app/lib/menu.ts`). |
 | Add a test | Unit: `tests/unit/<module>.test.ts`. Component: `tests/components/<group>/<Component>.test.tsx`. E2E: `tests/e2e/<flow>.spec.ts`. See [testing.md](testing.md). |
 | Add an environment variable | `.env.example` (no real secrets), `env.d.ts` if it needs typing (`interface Env`, as for `PRIVATE_ADMIN_API_TOKEN`), and the Oxygen environment. |
+| Change the product chatbot | Questions/stopwords: `app/lib/chat/question.ts`; ranking and answer validation: `answer.ts`; retrieval: `retrieval.server.ts`; Gemini prompt/config/API: `prompt.ts`, `llm.server.ts`; endpoint: `routes/api.chat.tsx`; UI: `components/chat/ChatWidget.tsx`; strings: `chat.*`. Env: `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL`. See [chatbot.md](chatbot.md). |
 
 ## Known issues
 

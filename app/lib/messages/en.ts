@@ -93,6 +93,24 @@ export const en = {
     other: 'View all {count} results',
   },
 
+  // Product chatbot (US-072)
+  'chat.open': 'Ask the assistant',
+  'chat.title': 'Shopping assistant',
+  'chat.close': 'Close assistant',
+  'chat.messages': 'Assistant conversation',
+  'chat.intro':
+    'Ask me about a piece, material or colour and I will point you to it.',
+  'chat.inputLabel': 'Ask about products',
+  'chat.placeholder': 'Ask about a piece…',
+  'chat.send': 'Send question',
+  'chat.thinking': 'Looking through the collection…',
+  'chat.results': 'Here is what I found:',
+  'chat.unknown':
+    'I do not know the answer to that yet. Try asking about a piece, material or colour.',
+  'chat.error':
+    'The assistant is unavailable right now. Please try again.',
+  'chat.retry': 'Try again',
+
   // Cart (shared layout)
   'cart.loading': 'Loading cart',
 

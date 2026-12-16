@@ -83,6 +83,24 @@ export const pt: Messages = {
     other: 'Ver todos os {count} resultados',
   },
 
+  // Product chatbot (US-072)
+  'chat.open': 'Perguntar ao assistente',
+  'chat.title': 'Assistente de compras',
+  'chat.close': 'Fechar assistente',
+  'chat.messages': 'Conversa com o assistente',
+  'chat.intro':
+    'Pergunte-me sobre uma peça, material ou cor e indico-lhe onde a encontrar.',
+  'chat.inputLabel': 'Perguntar sobre produtos',
+  'chat.placeholder': 'Pergunte sobre uma peça…',
+  'chat.send': 'Enviar pergunta',
+  'chat.thinking': 'A procurar na coleção…',
+  'chat.results': 'Encontrei o seguinte:',
+  'chat.unknown':
+    'Ainda não sei responder a isso. Experimente perguntar sobre uma peça, material ou cor.',
+  'chat.error':
+    'O assistente está indisponível de momento. Tente novamente.',
+  'chat.retry': 'Tentar novamente',
+
   // Cart (shared layout)
   'cart.loading': 'A carregar o saco de compras',
 

@@ -17,5 +17,13 @@ declare global {
     PRIVATE_ADMIN_API_TOKEN?: string;
     PRIVATE_ADMIN_API_CLIENT_ID?: string;
     PRIVATE_ADMIN_API_CLIENT_SECRET?: string;
+    /**
+     * US-072 product chatbot, server-only. Gemini Interactions API key from
+     * Google AI Studio and the model name. Without the key the chatbot uses
+     * its deterministic product fallback. Never prefix with PUBLIC_.
+     */
+    CHAT_LLM_PROVIDER?: string;
+    CHAT_LLM_API_KEY?: string;
+    CHAT_LLM_MODEL?: string;
   }
 }
