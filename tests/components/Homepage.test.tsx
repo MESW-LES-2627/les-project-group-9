@@ -152,10 +152,14 @@ describe('Homepage', () => {
     // The story has no image of its own: its first product's image is used.
     expect(screen.getByRole('img', {name: 'product story-1'})).toBeInTheDocument();
     expect(screen.getByText('Our story')).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: new RegExp(t('home.discoverCollection'))})).toHaveAttribute(
-      'href',
-      '/collections/story',
-    );
+    const storyLink = screen.getByRole('link', {name: new RegExp(t('home.discoverCollection'))});
+    expect(storyLink).toHaveAttribute('href', '/collections/story');
+    const storySection = storyLink.closest('section');
+    expect(storySection).toHaveAttribute('data-story');
+    expect(storySection).toHaveClass('story-stage');
+    expect(storySection?.querySelector('[data-story-media]')).toHaveClass('story-image');
+    expect(storySection?.querySelectorAll('[data-story-rise]')).toHaveLength(4);
+    expect(storySection?.querySelector('.story-spark')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getAllByTestId('product')).toHaveLength(2);
     for (const link of screen.getAllByRole('link', {name: t('home.viewAll')})) {
       expect(link).toHaveAttribute('href', '/collections/picks');

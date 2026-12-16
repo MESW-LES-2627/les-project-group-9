@@ -161,6 +161,84 @@ html:has([data-product-page]) {
     }
 }
 
+/*
+ * Homepage story banner (US-080). Scroll-driven editorial motion: the image
+ * drifts inside its frame and the copy rises in as the banner enters, with a
+ * small decorative sparkle. Transform only (no opacity on text), so content
+ * stays readable, never waits for an animation and remains still where view
+ * timelines are unavailable or reduced motion is requested.
+ */
+@keyframes story-drift {
+    from {
+        transform: translate3d(0, -3%, 0) scale(1.07);
+    }
+    to {
+        transform: translate3d(0, 3%, 0) scale(1.07);
+    }
+}
+
+@keyframes story-rise {
+    from {
+        transform: translateY(22px);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes story-spark {
+    from {
+        opacity: 0.55;
+        transform: translateY(-16px) rotate(0deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(16px) rotate(30deg);
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .story-stage {
+            view-timeline-name: --story-stage;
+            view-timeline-axis: block;
+        }
+
+        .story-image {
+            animation: story-drift linear both;
+            animation-timeline: --story-stage;
+            animation-range: cover 0% cover 100%;
+        }
+
+        .story-spark {
+            animation: story-spark linear both;
+            animation-timeline: --story-stage;
+            animation-range: cover 10% cover 90%;
+        }
+
+        .story-rise {
+            animation: story-rise linear both;
+            animation-timeline: --story-stage;
+        }
+
+        [data-story-rise='1'] {
+            animation-range: entry 0% entry 55%;
+        }
+
+        [data-story-rise='2'] {
+            animation-range: entry 10% entry 65%;
+        }
+
+        [data-story-rise='3'] {
+            animation-range: entry 20% entry 75%;
+        }
+
+        [data-story-rise='4'] {
+            animation-range: entry 30% entry 85%;
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after {
         scroll-behavior: auto !important;

@@ -24,6 +24,25 @@ native motion and no animation framework or scroll hijacking.
   `home.pauseSlideshow`, `home.playSlideshow` and `home.viewPiece`); catalog content follows
   the active locale through the existing `@inContext` query.
 
+## Story banner
+
+The second homepage banner (`data-story`, the "One of one, just like you." block with
+"Discover the collection") uses native scroll-driven motion: as it enters the viewport, the
+image drifts inside its frame (`story-drift`) and the eyebrow, heading, description and CTA
+rise in a short stagger (`story-rise`), with a small decorative sparkle (`story-spark`).
+The CTA arrow also shifts diagonally on hover and keyboard focus.
+
+- Only CSS `transform` (and the decorative sparkle's opacity) animates; the text never fades
+  out, so contrast stays intact.
+- Motion is gated by `@supports (animation-timeline: view())` and
+  `prefers-reduced-motion: no-preference`; browsers without view timelines (e.g. Firefox),
+  reduced-motion visitors and no-JS visitors get the same static, fully usable banner.
+- Scroll-driven motion does not intercept scrolling and has no looping timer, so no pause
+  control is needed. The image stays lazy and the content is present before it loads.
+- The homepage wrapper uses `overflow-x-clip`, not `overflow-hidden`: an `overflow-hidden`
+  ancestor becomes the nearest scroll container and freezes the banner's view timeline.
+  Keep horizontal clipping on the individual framed sections if that wrapper changes.
+
 ## Accessibility and motion rules
 
 - The hero copy, collection links and active featured product are present in the first
@@ -54,6 +73,8 @@ native motion and no animation framework or scroll hijacking.
   `tests/components/product/ProductSlideshow.test.tsx` and
   `tests/components/home/HeroEnhancer.test.tsx`.
 - E2E: `tests/e2e/hero.spec.ts` (pause/play, keyboard controls, 44px targets, axe scan, phone
-  swipe and overflow, reduced motion, JavaScript disabled).
+  swipe and overflow, reduced motion, JavaScript disabled) and
+  `tests/e2e/story-banner.spec.ts` (scroll-driven animations present with normal motion,
+  static with reduced motion, CTA works, axe scan, phone overflow).
 - Check by hand on staging: real Shopify hero content in EN/PT/FR, desktop hover/pointer
   motion, phone scroll and swipe, header menu and bag drawer still usable over the hero.

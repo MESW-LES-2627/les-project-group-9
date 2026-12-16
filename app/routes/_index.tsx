@@ -86,7 +86,7 @@ export default function Homepage() {
     heroImage;
 
   return (
-    <div className="overflow-hidden">
+    <div className="overflow-x-clip">
       <section
         data-hero=""
         className="grid bg-secondary tablet:min-h-[min(620px,calc(100svh-90px))] tablet:grid-cols-[43%_57%]"
@@ -247,44 +247,71 @@ export default function Homepage() {
 
       <RecommendedProducts className="px-[5vw] py-14 tablet:py-20" />
 
-      <section className="grid bg-primary text-white tablet:grid-cols-[52%_48%]">
-        <div className="relative min-h-[50svh] bg-secondary">
+      <section
+        data-story=""
+        className="story-stage grid bg-primary text-white tablet:grid-cols-[52%_48%]"
+      >
+        <div className="relative min-h-[50svh] overflow-hidden bg-secondary">
           {storyImage ? (
-            <Image
-              data={storyImage}
-              alt={
-                storyImage.altText ||
-                story?.title ||
-                t('home.storyAlt')
-              }
-              loading="lazy"
-              sizes="(min-width: 800px) 52vw, 100vw"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+            <span data-story-media="" className="story-image absolute inset-0 block">
+              <Image
+                data={storyImage}
+                alt={
+                  storyImage.altText ||
+                  story?.title ||
+                  t('home.storyAlt')
+                }
+                loading="lazy"
+                sizes="(min-width: 800px) 52vw, 100vw"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </span>
           ) : null}
+
+          <span
+            aria-hidden="true"
+            className="story-spark pointer-events-none absolute right-5 top-5 select-none font-display text-2xl text-paper/80"
+          >
+            ✦
+          </span>
         </div>
 
         <div className="flex flex-col items-start justify-center px-[5vw] py-12 tablet:py-16">
-          <p className="text-xs uppercase tracking-[0.2em] text-secondary">
+          <p
+            data-story-rise="1"
+            className="story-rise text-xs uppercase tracking-[0.2em] text-cream"
+          >
             {t('home.makeItYours')}
           </p>
 
-          <h2 className="mt-6 max-w-[9ch] font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-none tracking-tight">
+          <h2
+            data-story-rise="2"
+            className="story-rise mt-6 max-w-[9ch] font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-none tracking-tight"
+          >
             {t('home.oneOfOne')}
           </h2>
 
-          <p className="mt-7 max-w-[36ch] text-base leading-7 text-white/85">
+          <p
+            data-story-rise="3"
+            className="story-rise mt-7 max-w-[36ch] text-base leading-7 text-white/85"
+          >
             {story?.description ||
               t('home.storyText')}
           </p>
 
           <Link
+            data-story-rise="4"
             to={storyUrl}
             prefetch="intent"
-            className="mt-9 inline-flex min-h-[50px] items-center justify-between gap-10 bg-paper px-6 text-xs font-medium uppercase tracking-widest text-primary transition-colors hover:bg-secondary"
+            className="story-rise group mt-9 inline-flex min-h-[50px] items-center justify-between gap-10 bg-paper px-6 text-xs font-medium uppercase tracking-widest text-primary transition-colors hover:bg-secondary"
           >
             {t('home.discoverCollection')}
-            <span aria-hidden="true">↗</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-focus-visible:-translate-y-1 group-focus-visible:translate-x-1"
+            >
+              ↗
+            </span>
           </Link>
         </div>
       </section>
