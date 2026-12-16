@@ -1,12 +1,12 @@
 import {expect, test} from '@playwright/test';
 import {productLinks} from './support/catalog';
+import {findReviewedProduct} from './support/reviews';
 
-// US-060. Public reviews come from the Admin API, which mock.shop (CI) does
-// not have, so there the section shows "not available". With a real store it
-// shows the reviews or the invitation to write the first one. Either way the
-// section must render without breaking the product page. The states and texts
-// are covered by tests/components/product/ProductReviews.test.tsx and the data
-// by tests/unit/product-reviews.test.ts. No product names or prices asserted.
+// US-060. Playwright's build has fixed reviews (docs/testing.md → Review
+// fixture); sorting and filtering are in review-sort-filter.spec.ts. The states
+// and texts are covered by tests/components/product/ProductReviews.test.tsx and
+// the data by tests/unit/product-reviews.test.ts. No product names or prices
+// asserted.
 
 const STATES = [
   'Reviews are not available at the moment.',
@@ -30,11 +30,9 @@ test('the product page has a reviews section', async ({page}) => {
 });
 
 test('the invitation links to the orders page when a product has no reviews', async ({page}) => {
-  const href = (await productLinks(page))[0];
-  test.skip(!href, 'The catalog has no products');
-  await page.goto(href);
+  const href = await findReviewedProduct(page, false);
+  test.skip(!href, 'Every product in the catalog has reviews');
 
   const link = page.getByRole('region', {name: 'Reviews'}).getByRole('link', {name: 'Go to my orders'});
-  test.skip((await link.count()) === 0, 'This product already has reviews or reviews are unavailable');
   await expect(link).toHaveAttribute('href', '/account/orders');
 });

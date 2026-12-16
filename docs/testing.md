@@ -125,7 +125,8 @@ npx playwright test --ui                     # step through tests in a browser
 | `language-layout.spec.ts` | In PT and FR at 375px: home, collections, all pieces, bag, search and a product page do not scroll sideways; header, menu drawer and product page controls stay on screen and their text does not overflow (text cut on purpose with an ellipsis is allowed) |
 | `order-ratings.spec.ts` | US-058 rating endpoint on the preview server: GET is 405; POST without a same-site `Origin` is 403; an anonymous POST with forged identity fields is 401; responses are `no-store`. Nothing reaches Shopify |
 | `rating-comments.spec.ts` | US-059 comment endpoint, same checks as the rating endpoint (405, 403, 401 with forged identity and status fields, `no-store`). Nothing reaches Shopify |
-| `product-reviews.spec.ts` | US-060: a product page has a "Reviews" region that finishes loading and shows a known state (on mock.shop: not available) or a summary; when the invitation shows, its link goes to `/account/orders`. No product names or prices |
+| `product-reviews.spec.ts` | US-060: a product page has a "Reviews" region that finishes loading and shows a known state (normally a summary, as the build has fixed reviews); the invitation of a product without reviews links to `/account/orders`. No product names or prices |
+| `review-sort-filter.spec.ts` | US-061, on the [review fixture](#review-fixture): sorting by highest, lowest and newest reorders the list, with ties in a fixed order; a star filter shows only that rating, from all the reviews, and leaves the average alone; empty filter and Clear filter; "Show more" adds ten, focuses the first new review and does not scroll; shared links, unknown values and the server-rendered HTML (no IDs, no drafts); Back; a variant change keeps the list; example and verified labels; PT and FR; 44px targets, axe and no sideways scroll on phone and desktop |
 | `care.spec.ts` | US-077: the product page's Care instructions section (a disclosure under the purchase actions since US-079) is a 44px target, opens and closes with Enter, shows care topics or the contact-for-advice message, and fits a 375px screen; a product with an approved care profile shows its topics. That last test **skips** when no product has an approved profile (mock.shop in CI, or before the profiles are approved). No product names or prices |
 | `localized-flows.spec.ts` | In fresh `pt-PT` and `fr-FR` browsers: home (title, announcement, hero link), collection (sort and "pieces loaded" label), product page (add to bag or sold out, the Shipping section and the gallery's name), empty bag, search, logged-out favorites, 404 page. Interface text only; catalog content is not asserted |
 
@@ -171,6 +172,30 @@ STAGING_URL=https://<staging-storefront> npm run test:staging:google-sign-in
 | Components | `RatingComment.test.tsx`, `ProductReviews.test.tsx` | All UI states, keyboard and focus, EN/PT/FR |
 | E2E (preview) | `rating-comments.spec.ts`, `product-reviews.spec.ts` | Endpoint rejections; the reviews region renders on a real product page |
 | **Not automated** | — | A real signed-in comment, publishing it in the Shopify admin and seeing it on the product page, and the real `fields.product_id` filter. Follow [architecture.md → Staging verification for comments and reviews](architecture.md#staging-verification-for-comments-and-reviews-manual). |
+
+### Sort and filter reviews (US-061): what each layer proves
+
+| Layer | Files | Proves |
+| --- | --- | --- |
+| Unit | `review-listing.test.ts` | Parameter validation, links (defaults left out, page reset), variant links, sorting, tie-breaking, filtering, counts and pages |
+| Unit, with the fake Admin API | `product-reviews.test.ts` | Comments beyond the first page are read; `submitted_at` with, without and with an invalid value; equal dates by record ID; demo label without IDs; one cache entry per product for every sort, filter and page |
+| Components | `ReviewList.test.tsx` | Controls, announcements, focus, busy state and labels through a real router and the real listing, in EN, PT and FR |
+| E2E | `review-sort-filter.spec.ts` | Both acceptance criteria and the URL state on the built storefront |
+| **Not automated** | — | The `submitted_at` field in the real store and how Shopify returns it; screen reader output |
+
+### Review fixture
+
+mock.shop has no Admin API, so the build that Playwright serves has fixed reviews
+(`tests/e2e/fixtures/`). `playwright.config.ts` sets `E2E_REVIEWS_FIXTURE=1` for its web
+server; a Vite plugin then replaces **one** import, the Admin client of
+`product-reviews.server.ts`. The real loader, cache, date rules, sorting and filtering run on
+the fixed records. No workflow, npm script or app file knows about it.
+
+- A normal build has the opposite check: it **fails** if a fixture module is in the bundle.
+  With the flag, a build refuses to run when a deployment token is set.
+- After `npm run test:e2e`, `dist/` holds the fixture build. Deployments always build again.
+- Locally Playwright reuses a server already on port 3000. Stop it first: a server started
+  with `npm run preview` or `npm run dev` has no fixture, so these specs fail.
 
 ### Product care (US-077): what each layer proves
 
