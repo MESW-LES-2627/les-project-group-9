@@ -95,8 +95,9 @@ test('a product with a 3D model opens on the photos and its tile loads the viewe
   const viewer = page.locator('model-viewer');
   await expect(viewer).toBeAttached({timeout: 20_000});
   await expect(viewer).toHaveAttribute('src', /\.(glb|gltf)($|\?)/);
-  // US-079 (D3): in the page the wheel scrolls the page, never zooms the model.
-  await expect(viewer).toHaveAttribute('disable-zoom', '');
+  // US-079/US-014: wheel zoom is blocked in the page, but touch pinch stays enabled.
+  await expect(viewer).toHaveAttribute('touch-action', 'pan-y');
+  expect(await viewer.getAttribute('disable-zoom')).toBeNull();
 
   // The model really loads (AC1): model-viewer exposes `loaded`.
   await page.waitForFunction(
@@ -181,6 +182,78 @@ test('shows a loading indicator while the 3D view loads and keeps the page usabl
     {timeout: 60_000},
   );
   await expect(loading).toHaveCount(0);
+});
+
+test('touch drag rotates the model and pinch zooms it', async ({browser}) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: {width: 390, height: 844},
+    locale: 'en-US',
+  });
+  const page = await context.newPage();
+  try {
+    const href = await findProduct(page, true);
+    test.skip(!href, 'The active catalog has no product with a 3D model');
+    if (!href) return;
+
+    await page.getByRole('button', {name: ROTATE}).click();
+    const viewer = page.locator('model-viewer');
+    await expect(viewer).toBeAttached({timeout: 20_000});
+    await page.waitForFunction(
+      () => Boolean(document.querySelector('model-viewer')?.loaded),
+      null,
+      {timeout: 60_000},
+    );
+
+    const box = await viewer.boundingBox();
+    if (!box) throw new Error('The viewer has no layout box');
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const client = await context.newCDPSession(page);
+
+    const beforeDrag = await cameraOf(page);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{x: cx, y: cy, id: 1}],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{x: cx + 80, y: cy + 20, id: 1}],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await expect
+      .poll(async () => (await cameraOf(page)).orbit)
+      .not.toBe(beforeDrag.orbit);
+
+    const beforePinch = await cameraOf(page);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        {x: cx - 40, y: cy, id: 1},
+        {x: cx + 40, y: cy, id: 2},
+      ],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [
+        {x: cx - 80, y: cy, id: 1},
+        {x: cx + 80, y: cy, id: 2},
+      ],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await expect
+      .poll(async () => (await cameraOf(page)).fieldOfView)
+      .not.toBe(beforePinch.fieldOfView);
+  } finally {
+    await context.close();
+  }
 });
 
 test('a model that fails to load falls back to the gallery', async ({page}) => {

@@ -167,6 +167,35 @@ describe('Product3dViewer', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('blocks wheel zoom without preventing the page scroll, while touch zoom stays enabled', async () => {
+    const Product3dViewer = await loadViewer();
+    const {container} = render(
+      <Product3dViewer model={model} title="Ring" disableWheelZoom />,
+    );
+    releaseScript();
+    const viewer = await waitFor(() => {
+      const element = viewerIn(container);
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    expect(viewer).not.toHaveAttribute('disable-zoom');
+    expect(viewer).toHaveAttribute('touch-action', 'pan-y');
+
+    const child = document.createElement('span');
+    viewer.appendChild(child);
+    const bubbled = vi.fn();
+    container.addEventListener('wheel', bubbled);
+    const event = new WheelEvent('wheel', {
+      deltaY: 120,
+      bubbles: true,
+      cancelable: true,
+    });
+    child.dispatchEvent(event);
+
+    expect(bubbled).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('shows the viewer at once when the script was already loaded', async () => {
     const Product3dViewer = await loadViewer();
     const first = render(<Product3dViewer model={model} title="Ring" />);

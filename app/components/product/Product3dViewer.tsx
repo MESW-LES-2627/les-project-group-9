@@ -10,17 +10,15 @@ type Props = {
    */
   onError?: () => void;
   /**
-   * In the page flow the wheel must scroll the page and a vertical swipe must
-   * pan it, so wheel zoom is off and only horizontal touch drags reach the model.
+   * Keeps the wheel scrolling the page while touch pinch still zooms the model.
    */
-  disableZoom?: boolean;
+  disableWheelZoom?: boolean;
 };
 
 const ModelViewer = 'model-viewer' as unknown as React.FC<{
   alt?: string;
   'camera-controls'?: string;
   'camera-orbit'?: string;
-  'disable-zoom'?: string;
   'touch-action'?: string;
   'max-camera-orbit'?: string;
   poster?: string;
@@ -41,7 +39,7 @@ export function Product3dViewer({
   model,
   title,
   onError,
-  disableZoom = false,
+  disableWheelZoom = false,
 }: Props) {
   const [scriptReady, setScriptReady] = useState(viewerLoaded);
   const [modelReady, setModelReady] = useState(false);
@@ -67,22 +65,31 @@ export function Product3dViewer({
 
   useEffect(() => {
     const viewer = containerRef.current?.querySelector('model-viewer') as
-      | (Element & {loaded?: boolean})
+      | (HTMLElement & {loaded?: boolean})
       | null;
     if (!viewer || !scriptReady) return;
-    if (viewer.loaded) {
-      setModelReady(true);
-      return;
-    }
     const handleLoad = () => setModelReady(true);
     const handleError = () => onError?.();
     viewer.addEventListener('load', handleLoad);
     viewer.addEventListener('error', handleError);
+    if (viewer.loaded) setModelReady(true);
+    const blockWheelZoom = disableWheelZoom
+      ? (event: WheelEvent) => event.stopPropagation()
+      : null;
+    if (blockWheelZoom) {
+      viewer.addEventListener('wheel', blockWheelZoom, {
+        capture: true,
+        passive: true,
+      });
+    }
     return () => {
       viewer.removeEventListener('load', handleLoad);
       viewer.removeEventListener('error', handleError);
+      if (blockWheelZoom) {
+        viewer.removeEventListener('wheel', blockWheelZoom, {capture: true});
+      }
     };
-  }, [scriptReady, onError]);
+  }, [scriptReady, onError, disableWheelZoom]);
 
   const altText = model.altText || title;
 
@@ -107,7 +114,7 @@ export function Product3dViewer({
           camera-controls=""
           camera-orbit="0deg 75deg 141%"
           max-camera-orbit="auto auto 300%"
-          {...(disableZoom ? {'disable-zoom': '', 'touch-action': 'pan-y'} : {})}
+          {...(disableWheelZoom ? {'touch-action': 'pan-y'} : {})}
           alt={altText}
           style={{width: '100%', height: '100%', display: 'block'}}
         />
