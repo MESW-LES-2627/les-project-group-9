@@ -34,7 +34,6 @@ vi.mock('@shopify/hydrogen', async (importOriginal) => {
     ...actual,
     Analytics: {ProductView: () => null},
     useOptimisticVariant: <T,>(variant: T) => variant,
-    useSelectedOptionInUrlParam: () => {},
     getAdjacentAndFirstAvailableVariants: () => [],
     getProductOptions: () => [],
   };

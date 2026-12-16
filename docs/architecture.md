@@ -1169,6 +1169,8 @@ lowest rating, shows only one star rating, and loads ten more at a time.
 - **Average and total** always cover every rating. The **counts per star** and "Showing X of
   Y" cover written reviews only: a rating without a comment has nothing to list.
 - **History:** each choice is a history entry, so Back undoes it; none scrolls the page.
+  `useSelectedOptionsInUrl()` (`lib/variant-url.ts`) replaces Hydrogen's hook for this: that one
+  empties `history.state`, so Back to a product page always scrolled to the top.
   Changing the sort or the filter goes back to the first ten.
 - **Variants:** choosing a colour, material or size keeps all three parameters
   (`withReviewParams()`), because reviews belong to the product. The loader does not pass

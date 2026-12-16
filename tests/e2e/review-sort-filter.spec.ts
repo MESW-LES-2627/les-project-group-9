@@ -4,6 +4,7 @@ import {seriousViolations} from './support/a11y';
 import {expectTouchTarget} from './support/layout';
 import {purchasePanel, waitForProductPage} from './support/product';
 import {findReviewedProduct, reviewsSection} from './support/reviews';
+import {waitForScrollToSettle} from './support/scroll';
 
 // US-061: sort and filter a product's reviews. The build that Playwright serves
 // has fixed reviews behind the real loader (docs/testing.md → Review fixture),
@@ -162,7 +163,9 @@ test('Back undoes each choice and the page never jumps to the top', async ({page
   await page.goBack();
   await expect(sortBy(page)).toHaveValue('newest');
   await expect(items(page).first()).toContainText('Fixture newest');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before / 2);
+  // Settled first: a smooth scroll to the top passes every position on its way.
+  await waitForScrollToSettle(page);
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(5);
 });
 
 test('changing the sort starts again at ten', async ({page}) => {

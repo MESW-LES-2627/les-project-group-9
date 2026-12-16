@@ -8,7 +8,6 @@ import {
   useOptimisticVariant,
   getProductOptions,
   getAdjacentAndFirstAvailableVariants,
-  useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
 import {ProductPrice} from '~/components/product/ProductPrice';
 import {ProductForm} from '~/components/product/ProductForm';
@@ -46,6 +45,7 @@ import {
 } from '~/lib/jeweliette-catalog';
 import {materialsForColor, parseProductMaterials} from '~/lib/materials';
 import {pick3dModel} from '~/lib/model3d';
+import {useSelectedOptionsInUrl} from '~/lib/variant-url';
 import {hasHtmlContent} from '~/lib/html';
 import {parseSafeHtml} from '~/lib/safe-html';
 import {
@@ -157,7 +157,7 @@ export default function Product() {
   );
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
-  useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
+  useSelectedOptionsInUrl(selectedVariant.selectedOptions);
 
   // Try-on is per variant: only the selected colour may have an overlay.
   const tryOn = resolveTryOn(product, selectedVariant);

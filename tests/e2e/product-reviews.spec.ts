@@ -8,6 +8,9 @@ import {findReviewedProduct} from './support/reviews';
 // the data by tests/unit/product-reviews.test.ts. No product names or prices
 // asserted.
 
+// Finding a product can visit several pages, each behind the image gate.
+test.describe.configure({timeout: 90_000});
+
 const STATES = [
   'Reviews are not available at the moment.',
   "We couldn't load the reviews right now. Please try again later.",

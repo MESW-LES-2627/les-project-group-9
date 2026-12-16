@@ -45,9 +45,10 @@ export const fixtureCount = (rating: number) =>
 
 /**
  * Some products have no reviews, so the specs can reach the invitation as
- * well. Decided by the product ID, the only thing the client is given.
+ * well. Decided by the product ID, the only thing the client is given; the first
+ * products of mock.shop (CI) include both kinds.
  */
 export function fixtureHasReviews(productId: string): boolean {
   const digits = [...productId].filter((char) => /\d/.test(char)).map(Number);
-  return digits.reduce((sum, digit) => sum + digit, 0) % 3 !== 0;
+  return digits.reduce((sum, digit) => sum + digit, 0) % 7 !== 0;
 }
