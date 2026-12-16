@@ -69,6 +69,53 @@ export type JewelietteCareProfileFragment = Pick<
   >;
 };
 
+export type JewelietteChatProductsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+  term: StorefrontAPI.Scalars['String']['input'];
+  first: StorefrontAPI.Scalars['Int']['input'];
+}>;
+
+export type JewelietteChatProductsQuery = {
+  products: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        | 'id'
+        | 'title'
+        | 'handle'
+        | 'description'
+        | 'productType'
+        | 'vendor'
+        | 'tags'
+        | 'availableForSale'
+      > & {
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'url' | 'altText' | 'width' | 'height'
+          >
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+        options: Array<
+          Pick<StorefrontAPI.ProductOption, 'name'> & {
+            optionValues: Array<Pick<StorefrontAPI.ProductOptionValue, 'name'>>;
+          }
+        >;
+      }
+    >;
+  };
+};
+
 export type JewelietteVariantCustomizationQueryVariables = StorefrontAPI.Exact<{
   ids:
     | Array<StorefrontAPI.Scalars['ID']['input']>
@@ -3660,6 +3707,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query JewelietteCareFallbacks(\n    $country: CountryCode\n    $language: LanguageCode\n    $type: String!\n    $first: Int!\n  ) @inContext(country: $country, language: $language) {\n    metaobjects(type: $type, first: $first, sortKey: "id") {\n      nodes { ...JewelietteCareProfile }\n    }\n  }\n  #graphql\n  fragment JewelietteCareProfile on Metaobject {\n    type\n    handle\n    materials: field(key: "materials") { value }\n    usagePrecautions: field(key: "usage_precautions") { value }\n    cleaning: field(key: "cleaning") { value }\n    drying: field(key: "drying") { value }\n    storage: field(key: "storage") { value }\n    longTermMaintenance: field(key: "long_term_maintenance") { value }\n    waterGuidance: field(key: "watch_water_guidance") { value }\n    approved: field(key: "approved") { value }\n    generalFallback: field(key: "general_fallback") { value }\n  }\n\n': {
     return: JewelietteCareFallbacksQuery;
     variables: JewelietteCareFallbacksQueryVariables;
+  };
+  '#graphql\n  query JewelietteChatProducts(\n    $country: CountryCode\n    $language: LanguageCode\n    $term: String!\n    $first: Int!\n  ) @inContext(country: $country, language: $language) {\n    products: search(\n      query: $term\n      types: [PRODUCT]\n      first: $first\n      sortKey: RELEVANCE\n      unavailableProducts: SHOW\n    ) {\n      nodes {\n        ... on Product {\n          id\n          title\n          handle\n          description\n          productType\n          vendor\n          tags\n          availableForSale\n          featuredImage {\n            id\n            url\n            altText\n            width\n            height\n          }\n          priceRange {\n            minVariantPrice {\n              amount\n              currencyCode\n            }\n            maxVariantPrice {\n              amount\n              currencyCode\n            }\n          }\n          options(first: 10) {\n            name\n            optionValues {\n              name\n            }\n          }\n        }\n      }\n    }\n  }\n': {
+    return: JewelietteChatProductsQuery;
+    variables: JewelietteChatProductsQueryVariables;
   };
   '#graphql\n  #graphql\n  fragment ProductCustomizationFields on Product {\n    customizable: metafield(namespace: "custom", key: "customizable") { value }\n    customizationGemColors: metafield(namespace: "custom", key: "customization_gem_colors") { value }\n    engravingMaxLength: metafield(namespace: "custom", key: "engraving_max_length") { value }\n    customizationGemOptions: metafield(namespace: "custom", key: "customization_gem_options") {\n      references(first: 20) {\n        nodes {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            image: field(key: "image") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n            swatch: field(key: "swatch") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n          }\n        }\n      }\n    }\n    personalizationImage: metafield(namespace: "custom", key: "personalization_image") {\n      reference {\n        ... on MediaImage { image { url altText width height } }\n      }\n    }\n    engravingArea: metafield(namespace: "custom", key: "engraving_area") { value }\n    personalizationAddon: metafield(namespace: "custom", key: "personalization_add_on") {\n      reference {\n        ... on ProductVariant { id availableForSale price { amount currencyCode } }\n      }\n    }\n    personalizationColorImages: metafield(namespace: "custom", key: "personalization_color_images") {\n      references(first: 20) {\n        nodes {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            image: field(key: "image") {\n              reference {\n                ... on MediaImage { image { url altText width height } }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n\n  query JewelietteVariantCustomization(\n    $ids: [ID!]!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    nodes(ids: $ids) {\n      ... on ProductVariant {\n        id\n        product { ...ProductCustomizationFields }\n      }\n    }\n  }\n': {
     return: JewelietteVariantCustomizationQuery;

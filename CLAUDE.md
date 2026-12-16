@@ -14,6 +14,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 - [docs/blog.md](docs/blog.md): blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044)
 - [docs/care.md](docs/care.md): product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077)
 - [docs/product-page.md](docs/product-page.md): product page design (US-079): gallery, purchase panel, option and thumbnail rules, compact bar, budgets and manual checks
+- [docs/chatbot.md](docs/chatbot.md): product chatbot (US-072): retrieval, Gemini grounding and env setup, API contract, fallback and tests
 - [README.md](README.md): setup and contribution workflow
 
 ## Commands
@@ -52,7 +53,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 server.ts                  Oxygen worker entry: builds the Hydrogen context, handles the request
 app/root.tsx               Root loader (header, footer, cart, login state), <html> layout, error boundary
 app/routes/                File-based routes (@react-router/fs-routes); api.* are JSON endpoints
-app/components/<group>/    UI grouped by area: account, blog, cart, collections (incl. the shared
+app/components/<group>/    UI grouped by area: account, blog, cart, chat, collections (incl. the shared
                            CollectionProducts listing), fitting-room,
                            layout, product, search, shared, try-on (+ RichText.tsx)
 app/lib/                   Domain logic and utilities (pure where possible)
@@ -66,6 +67,9 @@ app/lib/                   Domain logic and utilities (pure where possible)
   search.ts                           Filter parsing shared by collections and search
   catalog-sort.ts                     Collection sort options shared by collections and Trending
   trending.ts                         Trending collection handle, sorts and page states (US-076)
+  chat/                               Product chatbot (US-072): question terms, local ranking,
+                                      answer validation, Gemini Interactions adapter and
+                                      Storefront product retrieval
   ratings/                            Order ratings, comments and product reviews
                                       (US-058 to US-060): delivery rule, validation,
                                       eligibility loader, shared Admin API client,
