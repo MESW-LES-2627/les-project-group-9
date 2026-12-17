@@ -4,9 +4,18 @@ import {hydrogen} from '@shopify/hydrogen/vite';
 import {oxygen} from '@shopify/mini-oxygen/vite';
 import {reactRouter} from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
+import {reviewsFixture} from './tests/e2e/fixtures/reviews-fixture-plugin';
 
 export default defineConfig({
-  plugins: [tailwindcss(), hydrogen(), oxygen(), reactRouter()],
+  plugins: [
+    // Off unless the Playwright config asks for it; a normal build fails if it
+    // contains the fixture (docs/testing.md → Review fixture).
+    reviewsFixture(process.env),
+    tailwindcss(),
+    hydrogen(),
+    oxygen(),
+    reactRouter(),
+  ],
   resolve: {
     alias: {
       // Vite's native tsconfig path resolver does not cover JavaScript

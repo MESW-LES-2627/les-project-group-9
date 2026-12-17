@@ -20,7 +20,10 @@
     "blog:sync": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sync-blog-articles.ts",
     "blog:images": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/upload-blog-images.ts",
     "blog:checklist": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-blog-image-checklist.ts",
-    "care:sync": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sync-care-profiles.ts"
+    "care:sync": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/sync-care-profiles.ts",
+    "demo-reviews:field": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/add-review-date-field.ts",
+    "demo-reviews:seed": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/seed-demo-reviews.ts",
+    "demo-reviews:remove": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/remove-demo-reviews.ts"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {

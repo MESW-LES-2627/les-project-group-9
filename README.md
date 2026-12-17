@@ -21,9 +21,10 @@ code offers:
   allowed list and an engraving up to a set length, both chosen in a Personalize
   dialog, with a live engraving preview and character validation; personalization adds a
   charge (a Shopify variant, added as a child cart line)
-- **Order ratings and reviews** (US-058 to US-060): 1–5 stars per product of a fully
+- **Order ratings and reviews** (US-058 to US-061): 1–5 stars per product of a fully
   delivered order, plus an optional comment published after review in the Shopify admin;
-  the product page shows the average, the count and the published comments
+  the product page shows the average, the count and the published comments,
+  which shoppers sort and filter by stars
 - A **3D product viewer** for products with a 3D model in Shopify, falling back to the
   image gallery (US-011, US-013)
 - A **Trending** page (`/trending`) showing the editorial `trending` collection managed in
@@ -101,6 +102,9 @@ same-origin `return_to`. See
 | `npm run blog:sync` | Syncs the local Journal articles to Shopify: creates missing ones unpublished, updates managed fields; dry run unless `-- --write` (see [docs/blog.md](docs/blog.md)) |
 | `npm run blog:images` | Uploads the Journal images in `content/blog/journal/images/` and places them in their articles; dry run unless `-- --write` |
 | `npm run care:sync` | Creates the US-077 care model, the reviewed care profiles (always unapproved) and the listed product assignments in Shopify; create-only, dry run unless `-- --write` (see [docs/care.md](docs/care.md)) |
+| `npm run demo-reviews:seed` | Creates the US-061 demo reviews (seeded on 2026-12-16); dry run by default; `-- --write --store=<domain>` creates the missing ones, only after the feature is deployed (see [docs/demo-reviews.md](docs/demo-reviews.md)) |
+| `npm run demo-reviews:remove` | Deletes the demo reviews of the manifest: dry run by default, same write flags and approval |
+| `npm run demo-reviews:field` | Alternative way to add (or with `--undo` delete) the `submitted_at` comment field, which this store already has: dry run by default, same write flags and approval |
 | `npm run blog:checklist` | Regenerates the Journal image checklist (`content/blog/journal/images/README.md`) |
 | `npm run test:staging:ratings` | Opt-in US-058 storage checks against a real staging store; never in CI (see [docs/testing.md](docs/testing.md)) |
 | `npm run test:staging:google-sign-in` | Opt-in US-078 Playwright check of the Google option on the staging storefront (desktop and phone); needs `STAGING_URL`; never in CI |
@@ -169,6 +173,7 @@ See [docs/testing.md](docs/testing.md).
 | [docs/testing.md](docs/testing.md) | Test layout and how to run tests |
 | [docs/blog.md](docs/blog.md) | Blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044) |
 | [docs/care.md](docs/care.md) | Product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077) |
+| [docs/demo-reviews.md](docs/demo-reviews.md) | Demo reviews: content, order of the steps, seed, removal and the `submitted_at` field |
 | [docs/chatbot.md](docs/chatbot.md) | Chatbot (US-072 to US-074): retrieval, store policies, messages to the team and their Shopify setup, Gemini grounding and env setup, API contract, fallback and tests |
 | [docs/design.md](docs/design.md) | Domain model and design decisions |
 | [docs/dod.md](docs/dod.md) | Definition of Done |

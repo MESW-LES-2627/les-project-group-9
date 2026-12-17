@@ -34,7 +34,6 @@ vi.mock('@shopify/hydrogen', async (importOriginal) => {
     ...actual,
     Analytics: {ProductView: () => null},
     useOptimisticVariant: <T,>(variant: T) => variant,
-    useSelectedOptionInUrlParam: () => {},
     getAdjacentAndFirstAvailableVariants: () => [],
     getProductOptions: () => [],
   };
@@ -172,6 +171,19 @@ describe('product loader', () => {
     await expect(result.recommendations).resolves.toEqual([{id: 'r'}]);
     await expect(result.reviews).resolves.toBe('reviews');
     expect(mocks.loadProductReviews).toHaveBeenCalledWith(expect.objectContaining({productId: item.id}));
+  });
+
+  it('passes the review list state from the URL to the reviews, never to the product options (US-061)', async () => {
+    const query = vi.fn().mockResolvedValueOnce({product: product()}).mockResolvedValueOnce({});
+
+    await loader(
+      args('http://localhost/products/halo-hoops?Color=Gold&review_sort=highest&review_rating=4&review_page=2', query),
+    );
+
+    expect(mocks.loadProductReviews).toHaveBeenCalledWith(
+      expect.objectContaining({query: {sort: 'highest', rating: 4, page: 2}}),
+    );
+    expect(query.mock.calls[0][1].variables.selectedOptions).toEqual([{name: 'Color', value: 'Gold'}]);
   });
 
   it('sanitizes the description on the server and returns nodes, never raw HTML (US-079)', async () => {

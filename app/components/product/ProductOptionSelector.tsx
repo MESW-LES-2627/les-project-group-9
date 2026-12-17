@@ -15,6 +15,7 @@ import {
   type ThumbVariant,
 } from '~/lib/product-page/material-thumb';
 import {MEDIA, mediaMatches} from '~/lib/media-query';
+import {withReviewParams} from '~/lib/ratings/review-listing';
 
 type Value = MappedProductOptions['optionValues'][number];
 type Selected = ReadonlyArray<{name: string; value: string}>;
@@ -76,7 +77,11 @@ export function ProductOptionSelector({
   const selected = values.find((value) => value.selected);
   const choose = (value: Value) => {
     if (value.selected) return;
-    void navigate(`?${value.variantUriQuery}`, {
+    const query = withReviewParams(
+      value.variantUriQuery,
+      new URLSearchParams(window.location.search),
+    );
+    void navigate(`?${query}`, {
       replace: true,
       preventScrollReset: true,
     });
