@@ -31,11 +31,19 @@ const stars = async (page: Page) =>
 
 const param = (page: Page, name: string) => new URL(page.url()).searchParams.get(name);
 
+// Found once per worker: the search can open many product pages.
+let reviewedPath: string | null = null;
+
 async function openReviews(page: Page) {
-  const path = await findReviewedProduct(page, true);
-  if (!path) throw new Error('The catalog has no product with fixture reviews');
+  if (reviewedPath) {
+    await page.goto(reviewedPath);
+    await waitForProductPage(page);
+  } else {
+    reviewedPath = await findReviewedProduct(page, true);
+  }
+  if (!reviewedPath) throw new Error('The catalog has no product with fixture reviews');
   await expect(items(page)).toHaveCount(10);
-  return path;
+  return reviewedPath;
 }
 
 /** Opens a review list state directly, as from a shared link. */
@@ -189,7 +197,8 @@ test('choosing a variant keeps the review list', async ({page}) => {
   const variant = purchasePanel(page);
   const before = await variant.getAttribute('data-selected-variant-id');
 
-  await other(page).first().evaluate((input: HTMLInputElement) => input.click());
+  // The radio is visually hidden inside its label: click the label, as a shopper does.
+  await other(page).first().locator('xpath=ancestor::label[1]').click();
 
   await expect(variant).not.toHaveAttribute('data-selected-variant-id', before ?? '');
   await expect.poll(() => param(page, 'review_sort')).toBe('lowest');

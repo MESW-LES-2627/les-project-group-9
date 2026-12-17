@@ -13,6 +13,7 @@ import {
   RATING_METAOBJECT_TYPE,
   ratingHandle,
   SUBMITTED_AT_FIELD,
+  submittedAtTime,
   type RatingKey,
 } from './review-model.ts';
 
@@ -198,7 +199,7 @@ export function recordDifferences(expected: DemoRecord, found: FoundRecord): str
     .filter(({key, value}) => {
       const other = stored.get(key) ?? '';
       // Shopify may write the same moment in another format.
-      if (key === SUBMITTED_AT_FIELD) return utcTime(other) !== utcTime(value);
+      if (key === SUBMITTED_AT_FIELD) return submittedAtTime(other) !== submittedAtTime(value);
       return other !== value;
     })
     .map(({key}) => key);
@@ -206,10 +207,6 @@ export function recordDifferences(expected: DemoRecord, found: FoundRecord): str
     differences.push('status');
   }
   return differences;
-}
-
-function utcTime(value: string): number {
-  return Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`);
 }
 
 export type ManifestRecord = Pick<DemoRecord, 'number' | 'product' | 'kind' | 'handle'> & {id: string};

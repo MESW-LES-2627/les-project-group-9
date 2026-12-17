@@ -1,6 +1,6 @@
-import {render, screen, waitFor, within} from '@testing-library/react';
+import {configure, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {createRoutesStub, useLoaderData, useLocation} from 'react-router';
+import {createRoutesStub, Link, useLoaderData, useLocation} from 'react-router';
 import {describe, expect, it} from 'vitest';
 import {ReviewList} from '~/components/product/ReviewList';
 import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
@@ -11,6 +11,10 @@ import {listReviews, parseReviewQuery} from '~/lib/ratings/review-listing';
 // and the server-side listing, as on the product page.
 
 const LANGUAGE = {en: 'EN', pt: 'PT_PT', fr: 'FR'} as const;
+
+// Every choice waits for a loader and a re-render: slow under coverage on a
+// busy CI machine, so the waits get more room than the 1 s default.
+configure({asyncUtilTimeout: 4000});
 
 /** 25 reviews, newest first: ratings 5,4,3,2 in turn and never 1. */
 const REVIEWS: PublicComment[] = Array.from({length: 25}, (_, index) => ({
@@ -27,7 +31,8 @@ function renderList({
   gate,
 }: {
   search?: string;
-  reviews?: PublicComment[];
+  /** Read on every load, so a test can change it between loads. */
+  reviews?: PublicComment[] | (() => PublicComment[]);
   code?: LocaleCode;
   /** Holds back every load after the first one. */
   gate?: Promise<void>;
@@ -38,7 +43,8 @@ function renderList({
       path: '/products/:handle',
       loader: async ({request}) => {
         if (loads++ > 0) await gate;
-        return listReviews(reviews, parseReviewQuery(new URL(request.url).searchParams));
+        const current = typeof reviews === 'function' ? reviews() : reviews;
+        return listReviews(current, parseReviewQuery(new URL(request.url).searchParams));
       },
       HydrateFallback: () => null,
       Component: function Page() {
@@ -46,10 +52,19 @@ function renderList({
         return (
           <LocaleContext.Provider value={toAppLocale({language: LANGUAGE[code], country: 'US'})}>
             <div data-testid="url">{current}</div>
+            <Link to="/elsewhere" data-testid="away" />
             <ReviewList list={useLoaderData<ReturnType<typeof listReviews>>()} />
           </LocaleContext.Provider>
         );
       },
+    },
+    {
+      path: '/elsewhere',
+      loader: async () => {
+        await gate;
+        return null;
+      },
+      Component: () => null,
     },
   ]);
   render(<Stub initialEntries={[`/products/piece${search}`]} />);
@@ -59,7 +74,7 @@ const items = () => within(screen.getByRole('list')).getAllByRole('listitem');
 const url = () => screen.getByTestId('url').textContent;
 const status = () => screen.getByRole('status').textContent?.replace(/\s+/g, ' ').trim();
 
-describe('ReviewList', () => {
+describe('ReviewList', {timeout: 15_000}, () => {
   it('shows the ten newest reviews, how many there are and the count per star', async () => {
     renderList();
     const filter = await screen.findByRole('group', {name: 'Filter by rating'});
@@ -173,6 +188,48 @@ describe('ReviewList', () => {
     open();
     await waitFor(() => expect(items()).toHaveLength(6));
     expect(screen.getByRole('list')).toHaveAttribute('aria-busy', 'false');
+  });
+
+  it('starts again at ten when the filter changes after "Show more"', async () => {
+    const user = userEvent.setup();
+    renderList({search: '?review_page=2'});
+
+    await user.click(await screen.findByRole('link', {name: '5 stars (7)'}));
+    await waitFor(() => expect(items()).toHaveLength(7));
+    expect(url()).toBe('?review_rating=5');
+
+    await user.click(screen.getByRole('link', {name: 'All (25)'}));
+    await waitFor(() => expect(items()).toHaveLength(10));
+    expect(url()).toBe('');
+  });
+
+  it('does not mark the list busy while leaving the page', async () => {
+    const user = userEvent.setup();
+    // A review state that the next URL does not have, so only the path tells them apart.
+    renderList({search: '?review_sort=highest', gate: new Promise<void>(() => {})});
+    await screen.findByRole('list');
+
+    await user.click(screen.getByTestId('away'));
+
+    // The next page is still loading; the reviews are not what is changing.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('list')).toHaveAttribute('aria-busy', 'false');
+  });
+
+  it('moves focus nowhere when "Show more" brings no new review', async () => {
+    const user = userEvent.setup();
+    let current = REVIEWS;
+    renderList({reviews: () => current});
+    const more = await screen.findByRole('link', {name: 'Show more reviews'});
+    // Reviews were unpublished between the two loads.
+    current = REVIEWS.slice(0, 10);
+
+    await user.click(more);
+
+    await waitFor(() => expect(url()).toBe('?review_page=2'));
+    await waitFor(() => expect(screen.queryByRole('link', {name: 'Show more reviews'})).not.toBeInTheDocument());
+    expect(items()).toHaveLength(10);
+    for (const item of items()) expect(item).not.toHaveFocus();
   });
 
   it('labels demo reviews as examples and real ones as verified', async () => {

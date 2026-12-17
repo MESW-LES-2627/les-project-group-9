@@ -25,6 +25,7 @@ import {
   COMMENT_METAOBJECT_TYPE,
   isDemoRecord,
   SUBMITTED_AT_FIELD,
+  submittedAtTime,
 } from './review-model';
 
 export {COMMENT_METAOBJECT_TYPE} from './review-model';
@@ -178,13 +179,10 @@ function newestFirst(comments: ListedComment[]): PublicComment[] {
     .map(({comment}) => comment);
 }
 
-/**
- * `submitted_at` as an ISO date, or `null` when it is missing or invalid.
- * Shopify date-times may come without an offset and are then in UTC.
- */
+/** `submitted_at` as an ISO date, or `null` when it is missing or invalid. */
 function submittedAt(value: string | null | undefined): string | null {
   if (!value) return null;
-  const time = Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`);
+  const time = submittedAtTime(value);
   return Number.isNaN(time) ? null : new Date(time).toISOString();
 }
 

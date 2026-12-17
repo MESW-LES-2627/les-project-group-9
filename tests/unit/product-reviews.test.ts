@@ -260,6 +260,35 @@ describe('published comments', () => {
     expect(JSON.stringify(comments)).not.toMatch(/demo-|gid:/);
   });
 
+  it('skips incomplete published records and still lists the others', async () => {
+    const admin = fakeAdminApi();
+    await seed(admin, [
+      {customer: CUSTOMER_A, order: '1', rating: 5, comment: 'Complete', publish: true},
+      {customer: CUSTOMER_A, order: '2', rating: 4, comment: 'Bad rating', publish: true},
+      {customer: CUSTOMER_A, order: '3', rating: 3, comment: 'No text', publish: true},
+      {customer: CUSTOMER_A, order: '4', rating: 2, comment: 'No date', publish: true},
+    ]);
+    const field = (text: string) => {
+      const record = [...admin.records.values()].find((stored) =>
+        stored.fields.some((entry) => entry.key === 'comment' && entry.value === text),
+      );
+      if (!record) throw new Error(`no record for ${text}`);
+      return record;
+    };
+    const set = (text: string, key: string, value: string) => {
+      const entry = field(text).fields.find((stored) => stored.key === key);
+      if (entry) entry.value = value;
+    };
+    set('Bad rating', 'rating', '9');
+    set('No text', 'comment', '');
+    field('No date').updatedAt = '';
+    const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
+
+    expect((await store?.listPublished(PRODUCT_A))?.map((comment) => comment.text)).toEqual([
+      'Complete',
+    ]);
+  });
+
   it('hides a published comment again once its author edits it', async () => {
     const admin = fakeAdminApi();
     await seed(admin, [{customer: CUSTOMER_A, order: '1', rating: 5, comment: 'First', publish: true}]);
@@ -329,6 +358,23 @@ describe('loadProductReviews', () => {
       expect(await load(admin)).toEqual({status: 'error'});
     },
   );
+
+  it('reports an unexpected error as an error instead of throwing', async () => {
+    const admin = fakeAdminApi();
+    // A response of the wrong shape makes the store throw a TypeError, not a RatingStoreError.
+    const fetchImpl: typeof fetch = async (input, init) =>
+      String(init?.body).includes('metaobjects(')
+        ? new Response(JSON.stringify({data: {metaobjects: null}}))
+        : admin.fetch(input, init);
+
+    expect(await load(admin, {fetchImpl: workersStrictFetch(fetchImpl)})).toEqual({
+      status: 'error',
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      '[ratings] unexpected error loading product reviews:',
+      'TypeError',
+    );
+  });
 
   it('sorts and filters all the comments, not just the newest ones', async () => {
     const admin = fakeAdminApi({listPageSize: 10});
@@ -420,6 +466,15 @@ describe('loadProductReviews', () => {
 
       admin.fail(null);
       expect(await load(admin, {withCache})).toMatchObject({status: 'ready'});
+    });
+
+    it('reports a failing cache as an error instead of throwing', async () => {
+      const admin = fakeAdminApi();
+      const withCache = {
+        run: () => Promise.reject(new Error('cache down')),
+      } as unknown as Parameters<typeof loadProductReviews>[0]['withCache'];
+
+      expect(await load(admin, {withCache})).toEqual({status: 'error'});
     });
   });
 });

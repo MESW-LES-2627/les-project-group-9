@@ -177,9 +177,9 @@ STAGING_URL=https://<staging-storefront> npm run test:staging:google-sign-in
 
 | Layer | Files | Proves |
 | --- | --- | --- |
-| Unit | `review-listing.test.ts` | Parameter validation, links (defaults left out, page reset), variant links, sorting, tie-breaking, filtering, counts and pages |
-| Unit, with the fake Admin API | `product-reviews.test.ts` | Comments beyond the first page are read; `submitted_at` with, without and with an invalid value; equal dates by record ID; demo label without IDs; one cache entry per product for every sort, filter and page |
-| Components | `ReviewList.test.tsx` | Controls, announcements, focus, busy state and labels through a real router and the real listing, in EN, PT and FR |
+| Unit | `review-listing.test.ts` | Parameter validation (incl. the page limit and repeated parameters), links (defaults left out, page reset), variant links, sorting, tie-breaking, filtering, counts and pages (a filtered list stops at its own last page) |
+| Unit, with the fake Admin API | `product-reviews.test.ts` | Comments beyond the first page are read; `submitted_at` with, without and with an invalid value; equal dates by record ID; incomplete published records skipped; demo label without IDs; one cache entry per product for every sort, filter and page; an unexpected error or a failing cache gives the error state instead of throwing |
+| Components | `ReviewList.test.tsx` | Controls, announcements, focus (also when "Show more" adds nothing), busy state (not while leaving the page), page reset on a new filter and labels through a real router and the real listing, in EN, PT and FR |
 | E2E | `review-sort-filter.spec.ts` | Both acceptance criteria and the URL state on the built storefront |
 | **Not automated** | — | The real store: the `submitted_at` field and the 121 demo comments were read back by hand on 16 December 2026 ([demo-reviews.md](demo-reviews.md)); how Shopify treats a taken handle is untested; screen reader output |
 

@@ -59,6 +59,15 @@ describe('parseReviewQuery', () => {
     expect(parse(value)).toEqual(DEFAULT);
   });
 
+  it('accepts pages up to 9999', () => {
+    expect(parse('review_page=9999')).toEqual({...DEFAULT, page: 9999});
+    expect(parse('review_page=10000')).toEqual(DEFAULT);
+  });
+
+  it('reads the first of a repeated parameter', () => {
+    expect(parse('review_sort=lowest&review_sort=highest')).toEqual({...DEFAULT, sort: 'lowest'});
+  });
+
   it('keeps the valid values beside an invalid one', () => {
     expect(parse('review_sort=highest&review_rating=9')).toEqual({...DEFAULT, sort: 'highest'});
   });
@@ -142,6 +151,14 @@ describe('listReviews', () => {
     expect(shown(3).items).toHaveLength(25);
     expect(shown(50)).toMatchObject({matching: 25, query: {page: 3}});
     expect(shown(50).items).toHaveLength(25);
+  });
+
+  it('caps the page of a filtered list at its own last page', () => {
+    const list = comments(...Array.from({length: 30}, (_, index) => (index % 3 === 0 ? 4 : 5)));
+    expect(listReviews(list, {...DEFAULT, rating: 4, page: 50})).toMatchObject({
+      matching: 10,
+      query: {rating: 4, page: 1},
+    });
   });
 
   it('does not change the list it was given (it may be cached)', () => {

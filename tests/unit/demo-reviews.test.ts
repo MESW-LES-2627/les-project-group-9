@@ -11,7 +11,7 @@ import {
   type DemoReview,
 } from '../../app/lib/ratings/demo-reviews';
 import {commentHandle, isOrderGid, ratingHandle} from '../../app/lib/ratings/rating';
-import {isDemoRecord} from '../../app/lib/ratings/review-model';
+import {isDemoRecord, submittedAtTime} from '../../app/lib/ratings/review-model';
 import {DEFAULT_REVIEWS_DIR} from '../../scripts/demo-review-script';
 import {loadDemoContent} from '../../scripts/seed-demo-reviews';
 
@@ -105,6 +105,21 @@ describe('demo records', () => {
     expect(isDemoOnly(record('demo-customer-0001', 'gid://shopify/Order/1'))).toBe(false);
     expect(isDemoOnly(record('gid://shopify/Customer/1', 'demo-order-0001'))).toBe(false);
     expect(isDemoOnly({id: 'x', handle: 'x', fields: []})).toBe(false);
+  });
+});
+
+describe('submittedAtTime', () => {
+  it('reads a date with or without an offset, the latter as UTC', () => {
+    const utc = Date.UTC(2026, 10, 20, 9);
+    expect(submittedAtTime('2026-11-20T09:00:00Z')).toBe(utc);
+    expect(submittedAtTime('2026-11-20T10:00:00+01:00')).toBe(utc);
+    expect(submittedAtTime('2026-11-20T10:00:00+0100')).toBe(utc);
+    expect(submittedAtTime('2026-11-20T09:00:00')).toBe(utc);
+  });
+
+  it('is NaN for anything that is not a date', () => {
+    expect(submittedAtTime('last week')).toBeNaN();
+    expect(submittedAtTime('')).toBeNaN();
   });
 });
 

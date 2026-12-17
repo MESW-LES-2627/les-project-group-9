@@ -204,5 +204,6 @@ so this can stop and resume too.
 `demo-reviews.test.ts` (rules and the content files) and `demo-review-scripts.test.ts` (the
 three scripts against an in-memory Shopify) run in `npm test`. They replace `fetch`, so they
 cannot reach the network. They cover dry runs, typed store, idempotency, stop and resume, lost
-answers, throttling, taken handles, edited records, and which records may be deleted. The real
+answers, throttling, taken handles, edited records, an unreadable or invalid manifest, and which
+records may be deleted. The real
 runs on 16 December 2026 are the only check against Shopify itself.

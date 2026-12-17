@@ -19,6 +19,14 @@ export const COMMENT_METAOBJECT_TYPE = 'product_review_comment';
 export const SUBMITTED_AT_FIELD = 'submitted_at';
 
 /**
+ * A `submitted_at` value in milliseconds since the epoch, or `NaN` when it is
+ * not a date. Shopify date-times may come without an offset and are then UTC.
+ */
+export function submittedAtTime(value: string): number {
+  return Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`);
+}
+
+/**
  * ID prefixes of demo reviews (docs/demo-reviews.md). Real records hold Shopify
  * GIDs (`gid://shopify/…`), so these values can never match a real one.
  */

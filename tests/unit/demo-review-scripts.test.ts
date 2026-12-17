@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {DemoManifest, DemoReview} from '../../app/lib/ratings/demo-reviews';
 import {changeReviewDateField, SUBMITTED_AT_DEFINITION} from '../../scripts/add-review-date-field';
-import type {DemoScriptDeps} from '../../scripts/demo-review-script';
+import {DEFAULT_REVIEWS_DIR, runFromCommandLine, type DemoScriptDeps} from '../../scripts/demo-review-script';
 import {removeDemoReviews} from '../../scripts/remove-demo-reviews';
 import {seedDemoReviews} from '../../scripts/seed-demo-reviews';
 import {DEMO_ENV, DEMO_STORE, fakeDemoShop, type FakeDemoShop} from './support/demo-review-fakes';
@@ -254,6 +254,19 @@ describe('seedDemoReviews', () => {
     expect(shop.urls).toEqual([]);
   });
 
+  it.each([
+    ['cannot be read', () => mkdirSync(join(dir, 'manifest.json')), 'Cannot read manifest.json.'],
+    ['is not JSON', () => writeFileSync(join(dir, 'manifest.json'), '{"store":'), 'manifest.json is not valid JSON.'],
+  ])('stops before any write when the manifest %s', async (_, breakManifest, message) => {
+    breakManifest();
+    for (const script of [seedDemoReviews, removeDemoReviews]) {
+      const shop = shopWith();
+      expect(await run(script, shop, WRITE)).toBe(1);
+      expect(output()).toContain(message);
+      expect(shop.mutations).toEqual([]);
+    }
+  });
+
   it('refuses a manifest of another store', async () => {
     writeFileSync(join(dir, 'manifest.json'), JSON.stringify({store: 'other.myshopify.com', records: []}));
     const shop = shopWith();
@@ -403,5 +416,26 @@ describe('changeReviewDateField', () => {
   it('only the schema script knows --undo', async () => {
     expect(await run(seedDemoReviews, shopWith(), ['--undo'])).toBe(1);
     expect(output()).toContain('unknown argument: --undo');
+  });
+});
+
+describe('runFromCommandLine', () => {
+  afterEach(() => {
+    process.exitCode = undefined;
+  });
+
+  it('runs a script with the real arguments and content folder, and sets the exit code', async () => {
+    let received: DemoScriptDeps | undefined;
+    await runFromCommandLine(async (deps) => {
+      received = deps;
+      return 3;
+    });
+
+    expect(process.exitCode).toBe(3);
+    expect(received).toMatchObject({
+      argv: process.argv.slice(2),
+      env: process.env,
+      contentDir: DEFAULT_REVIEWS_DIR,
+    });
   });
 });

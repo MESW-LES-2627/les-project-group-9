@@ -33,8 +33,9 @@ test('the product page has a reviews section', async ({page}) => {
 });
 
 test('the invitation links to the orders page when a product has no reviews', async ({page}) => {
+  // The fixture decides which products have reviews, so finding none is a broken fixture.
   const href = await findReviewedProduct(page, false);
-  test.skip(!href, 'Every product in the catalog has reviews');
+  expect(href, 'The fixture gave reviews to every product checked').not.toBeNull();
 
   const link = page.getByRole('region', {name: 'Reviews'}).getByRole('link', {name: 'Go to my orders'});
   await expect(link).toHaveAttribute('href', '/account/orders');

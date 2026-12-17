@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {describe, expect, it, vi} from 'vitest';
 import {REVIEWS_FIXTURE_FLAG, reviewsFixture} from '../e2e/fixtures/reviews-fixture-plugin';
 
@@ -43,7 +43,11 @@ describe('reviewsFixture (US-061 E2E reviews)', () => {
   });
 
   it('is not switched on by any workflow or npm script', () => {
-    const files = ['test.yml', 'oxygen-deployment-1000184067.yml'].map((name) => `.github/workflows/${name}`);
+    // Every workflow, including ones added later.
+    const files = readdirSync('.github/workflows')
+      .filter((name) => /\.ya?ml$/.test(name))
+      .map((name) => `.github/workflows/${name}`);
+    expect(files).toContain('.github/workflows/test.yml');
     for (const file of [...files, 'package.json']) {
       expect(readFileSync(file, 'utf8'), file).not.toContain(REVIEWS_FIXTURE_FLAG);
     }
