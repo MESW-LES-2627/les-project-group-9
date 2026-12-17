@@ -108,14 +108,50 @@ export function detectChatIntent(question: string): ChatIntent {
     : 'product-search';
 }
 
-/** Lowercases, strips accents and turns anything non-alphanumeric into spaces. */
+/**
+ * Lowercases, strips accents, spells out "œ"/"æ" (NFD keeps them whole) and
+ * turns anything non-alphanumeric into spaces.
+ */
 export function normalizeText(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+}
+
+/** Plural endings in EN, PT and FR, with the singular endings they may hide. */
+const PLURAL_ENDINGS: ReadonlyArray<readonly [plural: string, singular: string]> = [
+  ['s', ''], // rings, pulseiras, bagues
+  ['es', ''], // brooches, colares
+  ['ies', 'y'], // rubies
+  ['ais', 'al'], // cristais
+  ['eis', 'el'], // aneis
+  ['oes', 'ao'], // coracoes
+  ['ns', 'm'], // nuvens
+  ['x', ''], // bijoux
+  ['aux', 'al'], // cristaux
+];
+
+/** Below this length a final "s" or "x" is usually part of the word (gas). */
+const MIN_PLURAL_LENGTH = 4;
+
+/**
+ * A normalized word and the singulars it may be the plural of. The language is
+ * unknown, so some forms are not real words; compare forms with forms, never
+ * show them.
+ */
+export function wordForms(word: string): string[] {
+  if (word.length < MIN_PLURAL_LENGTH) return [word];
+  return [
+    word,
+    ...PLURAL_ENDINGS.filter(([plural]) => word.endsWith(plural)).map(
+      ([plural, singular]) => word.slice(0, -plural.length) + singular,
+    ),
+  ];
 }
 
 /** Significant search terms in the shopper's question, in order. */

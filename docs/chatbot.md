@@ -28,6 +28,8 @@ app/lib/chat/chat.server.ts   answerProductQuestion()
   │      personalization charge hidden (withoutPersonalizationAddon)
   ├─ answer.ts        named products ranked locally against
   │      title/type/vendor/tags/options/description → top 6 context candidates;
+  │      matches whole words, singular or plural (EN/PT/FR), or the start
+  │      of a word for terms of 4+ letters, never the middle of one;
   │      best-selling products keep Shopify's order and get bestSellerRank;
   │      no match → {kind: 'unknown'}
   ├─ llm.server.ts    Gemini Interactions API, only if CHAT_LLM_API_KEY is set
@@ -122,7 +124,8 @@ calls never reach the model with raw errors shown to shoppers.
   label; result link closes the dialog.
 - Input has a 300-character limit, submit disabled while pending/empty, Enter or
   button sends. On request error the question is kept in the input, an
-  `role="alert"` message appears with a Try again button. New replies are
+  `role="alert"` message appears with a Try again button, which does not repeat
+  the question in the thread. Reopening shows the newest message. New replies are
   announced via an `aria-live="polite"` `role="log"` region.
 - Strings are `chat.*` in `app/lib/messages/{en,pt,fr}.ts`; catalog content
   follows the active language through Shopify's `@inContext`.
@@ -130,7 +133,7 @@ calls never reach the model with raw errors shown to shoppers.
 ## Tests
 
 - `tests/unit/chat-question.test.ts` — normalization, stopwords EN/PT/FR,
-  term limits, best-selling intent.
+  singular forms, term limits, best-selling intent.
 - `tests/unit/chat-answer.test.ts` — ranking, thresholds, LLM JSON parsing and
   handle validation, fallback replies.
 - `tests/unit/chat-llm.test.ts` — prompt context (visible fields only), Gemini
@@ -151,18 +154,7 @@ calls never reach the model with raw errors shown to shoppers.
   overflow, axe serious/critical scan. Also the launcher/dialog flow, the
   launcher above the compact purchase bar and PT/FR labels.
 
-Tests marked `.fails` (Vitest) or `test.fail()` (Playwright) record known bugs:
-they assert the correct behaviour and turn red once the bug is fixed, when the
-marker must be removed. Currently:
-
-- plural questions miss singular titles ("rings" / "Aura ring");
-- short terms match inside other words ("ring" / "earrings", "or" / "Corail");
-- "œ" is dropped ("cœur" is searched as "ur");
-- "Try again" adds the question to the thread a second time;
-- a reopened thread starts at the top instead of the newest message;
-- `GET /api/chat` answers 400 instead of 405.
-
 CI has no provider key: the real-catalog E2E tests use the deterministic
-fallback, and route tests mock the Storefront context and Gemini fetch. For a live staging check, set the key in Oxygen and
-ask about a catalog product (expect answer + product link) and something
+fallback, and route tests mock the Storefront context and Gemini fetch. For a
+live staging check, set the key in Oxygen and ask about a catalog product (expect answer + product link) and something
 unrelated (expect the unknown reply).

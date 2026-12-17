@@ -1,4 +1,4 @@
-import {extractSearchTerms, normalizeText} from './question';
+import {extractSearchTerms, normalizeText, wordForms} from './question';
 import type {
   ChatCandidate,
   ChatProduct,
@@ -21,14 +21,36 @@ export function toChatProduct(candidate: ChatCandidate): ChatProduct {
   };
 }
 
-function candidateFieldText(candidate: ChatCandidate): {
-  title: string;
-  attributes: string;
-  description: string;
+/** Shorter terms must match a whole word: French "or" is not "orchid". */
+const MIN_PREFIX_LENGTH = 4;
+
+/** The distinct words of a text with their singular forms. */
+function searchableWords(text: string): string[] {
+  return [...new Set(normalizeText(text).split(' ').flatMap(wordForms))];
+}
+
+/**
+ * True when a term is one of the words, singular or plural, or starts one
+ * ("gold" / "golden"). Never matches inside a word ("ring" / "earrings").
+ */
+function matchesTerm(words: readonly string[], term: string): boolean {
+  return wordForms(term).some((form) =>
+    words.some(
+      (word) =>
+        word === form ||
+        (form.length >= MIN_PREFIX_LENGTH && word.startsWith(form)),
+    ),
+  );
+}
+
+function candidateWords(candidate: ChatCandidate): {
+  title: string[];
+  attributes: string[];
+  description: string[];
 } {
   return {
-    title: normalizeText(candidate.title),
-    attributes: normalizeText(
+    title: searchableWords(candidate.title),
+    attributes: searchableWords(
       [
         candidate.productType,
         candidate.vendor,
@@ -39,7 +61,7 @@ function candidateFieldText(candidate: ChatCandidate): {
         ]),
       ].join(' '),
     ),
-    description: normalizeText(candidate.description),
+    description: searchableWords(candidate.description),
   };
 }
 
@@ -58,12 +80,12 @@ export function rankCandidates(
 
   return candidates
     .map((candidate, index) => {
-      const fields = candidateFieldText(candidate);
+      const fields = candidateWords(candidate);
       let score = 0;
       for (const term of terms) {
-        if (fields.title.includes(term)) score += 3;
-        else if (fields.attributes.includes(term)) score += 2;
-        else if (fields.description.includes(term)) score += 1;
+        if (matchesTerm(fields.title, term)) score += 3;
+        else if (matchesTerm(fields.attributes, term)) score += 2;
+        else if (matchesTerm(fields.description, term)) score += 1;
       }
       return {candidate, score, index};
     })

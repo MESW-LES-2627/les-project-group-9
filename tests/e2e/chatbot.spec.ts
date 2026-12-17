@@ -166,11 +166,9 @@ test.describe('chat endpoint', () => {
   });
 
   test('only accepts POST', async ({request}) => {
-    // Known bug (US-072): the route has no loader, so GET answers 400 "Unexpected
-    // Server Error" instead of the documented 405. Remove this line when fixed.
-    test.fail();
     const response = await request.get('/api/chat');
     expect(response.status()).toBe(405);
+    expect(response.headers()['allow']).toBe('POST');
   });
 });
 

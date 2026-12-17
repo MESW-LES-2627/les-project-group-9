@@ -260,9 +260,7 @@ describe('ChatWidget', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  // Known bug (US-072): the retry adds the question to the thread again.
-  // Remove `.fails` when it is fixed.
-  it.fails('shows the question once after a retry', async () => {
+  it('shows the question once after a retry', async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
@@ -279,6 +277,27 @@ describe('ChatWidget', () => {
     await screen.findByText(t('chat.unknown'));
 
     expect(screen.getAllByText('Aura bracelet')).toHaveLength(1);
+  });
+
+  it('adds an edited question to the thread after a failure', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({error: 'unavailable'}, false, 503))
+        .mockResolvedValueOnce(jsonResponse({kind: 'unknown'})),
+    );
+    const {t} = renderWidget();
+
+    await openWidget(user, t);
+    await submitQuestion(user, t, 'Aura');
+    await screen.findByRole('alert');
+    await submitQuestion(user, t, ' bracelet');
+    await screen.findByText(t('chat.unknown'));
+
+    expect(screen.getByText('Aura')).toBeInTheDocument();
+    expect(screen.getByText('Aura bracelet')).toBeInTheDocument();
   });
 
   it('ignores a second question while the first is in flight', async () => {
@@ -338,9 +357,7 @@ describe('ChatWidget', () => {
     expect(screen.getByRole('log').scrollTop).toBe(900);
   });
 
-  // Known bug (US-072): the thread scrolls only when a message arrives, not
-  // when the dialog opens again. Remove `.fails` when it is fixed.
-  it.fails('shows the newest message when the dialog is reopened', async () => {
+  it('shows the newest message when the dialog is reopened', async () => {
     const user = userEvent.setup();
     stubScrollHeight(900);
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({kind: 'unknown'})));
