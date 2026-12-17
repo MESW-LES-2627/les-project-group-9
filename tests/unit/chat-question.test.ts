@@ -1,6 +1,5 @@
 import {describe, expect, it} from 'vitest';
 import {
-  detectChatIntent,
   extractSearchTerms,
   MAX_QUESTION_LENGTH,
   MAX_SEARCH_TERMS,
@@ -93,32 +92,5 @@ describe('wordForms', () => {
     expect(wordForms('ring')).toEqual(['ring']);
     expect(wordForms('or')).toEqual(['or']);
     expect(wordForms('gas')).toEqual(['gas']);
-  });
-});
-
-describe('detectChatIntent', () => {
-  it.each([
-    "what's the top selling item?",
-    'What is your best-selling product?',
-    'Show me your bestsellers',
-    'most popular pieces',
-    'Qual é o artigo mais vendido?',
-    'melhores vendas',
-    'Quelle est la meilleure vente ?',
-    'votre produit le plus vendu',
-    'Best-seller',
-  ])('detects a best-selling question: %s', (question) => {
-    expect(detectChatIntent(question)).toBe('best-selling');
-  });
-
-  it.each([
-    'Do you have a gold bracelet?',
-    'Is the Aura bracelet gold?',
-    'Têm pulseiras de ouro?',
-    'Avez-vous un bracelet en or ?',
-    'what is this?',
-    '',
-  ])('keeps named-product questions as product search: %s', (question) => {
-    expect(detectChatIntent(question)).toBe('product-search');
   });
 });

@@ -83,23 +83,61 @@ export const pt: Messages = {
     other: 'Ver todos os {count} resultados',
   },
 
-  // Product chatbot (US-072)
+  // Chatbot (US-072)
   'chat.open': 'Perguntar ao assistente',
   'chat.title': 'Assistente de compras',
   'chat.close': 'Fechar assistente',
   'chat.messages': 'Conversa com o assistente',
   'chat.intro':
-    'Pergunte-me sobre uma peça, material ou cor e indico-lhe onde a encontrar.',
-  'chat.inputLabel': 'Perguntar sobre produtos',
-  'chat.placeholder': 'Pergunte sobre uma peça…',
+    'Pergunte-me sobre uma peça, tamanhos, envios, devoluções ou as suas encomendas.',
+  'chat.inputLabel': 'A sua pergunta',
+  'chat.placeholder': 'Faça uma pergunta…',
   'chat.send': 'Enviar pergunta',
-  'chat.thinking': 'A procurar na coleção…',
+  'chat.thinking': 'A procurar uma resposta…',
   'chat.results': 'Encontrei o seguinte:',
   'chat.unknown':
-    'Ainda não sei responder a isso. Experimente perguntar sobre uma peça, material ou cor.',
+    'Ainda não sei responder a isso. Experimente perguntar de outra forma ou envie a sua pergunta à nossa equipa.',
   'chat.error':
     'O assistente está indisponível de momento. Tente novamente.',
   'chat.retry': 'Tentar novamente',
+
+  // Store information, orders and messages to the team (US-073, US-074)
+  'chat.source.shipping': 'Da nossa política de envio:',
+  'chat.source.returns': 'Da nossa política de reembolso:',
+  'chat.source.sizing': 'Do nosso guia de tamanhos:',
+  'chat.sourceLink.shipping': 'Ler a política de envio completa',
+  'chat.sourceLink.returns': 'Ler a política de reembolso completa',
+  'chat.sourceLink.sizing': 'Ver o guia de tamanhos completo',
+  'chat.ordersLogin':
+    'Inicie sessão para ver as suas encomendas e o respetivo estado.',
+  'chat.loginLink': 'Iniciar sessão',
+  'chat.ordersReady':
+    'Pode ver as suas encomendas e o respetivo estado na sua conta.',
+  'chat.ordersLink': 'Ver as minhas encomendas',
+  'chat.handoff':
+    'Claro. Envie uma mensagem à nossa equipa e uma pessoa responderá por e-mail.',
+  'support.open': 'Falar com uma pessoa',
+  'support.title': 'Enviar mensagem à equipa',
+  'support.email': 'O seu endereço de e-mail',
+  'support.emailHelp': 'Responderemos para este endereço.',
+  'support.message': 'A sua mensagem',
+  'support.send': 'Enviar mensagem',
+  'support.sending': 'A enviar…',
+  'support.cancel': 'Voltar ao assistente',
+  'support.sent': {
+    one: 'A sua mensagem foi enviada à nossa equipa. Receberá uma resposta por e-mail no prazo de {count} dia útil.',
+    other:
+      'A sua mensagem foi enviada à nossa equipa. Receberá uma resposta por e-mail no prazo de {count} dias úteis.',
+  },
+  'support.error.invalid_payload':
+    'Não conseguimos ler a sua mensagem. Verifique-a e tente novamente.',
+  'support.error.invalid_email':
+    'Introduza um endereço de e-mail válido, como nome@exemplo.com.',
+  'support.error.empty_message': 'Escreva a sua mensagem antes de a enviar.',
+  'support.error.message_too_long':
+    'A sua mensagem pode ter no máximo {max} caracteres.',
+  'support.error.failed':
+    'A sua mensagem não foi enviada. Tente novamente dentro de momentos.',
 
   // Cart (shared layout)
   'cart.loading': 'A carregar o saco de compras',

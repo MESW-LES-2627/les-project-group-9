@@ -19,7 +19,7 @@ the code; anything that was not is marked **unverified**.
 - [Front-camera try-on](#front-camera-try-on)
 - [Recommendation engine](#recommendation-engine)
 - [Search and filters](#search-and-filters)
-- [Product chatbot (US-072)](#product-chatbot-us-072)
+- [Chatbot (US-072 to US-074)](#chatbot-us-072-to-us-074)
 - [Trending page (US-076)](#trending-page-us-076)
 - [Internationalisation](#internationalisation)
 - [Styling](#styling)
@@ -101,7 +101,7 @@ Request
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
 | Personal | `favorites`, `fitting-room` |
 | Language | `locale` (POST only: sets the language cookie and redirects back) |
-| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.chat` (POST only, product chatbot, US-072), `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
+| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.chat` (POST only, chatbot, US-072 and US-073), `api.support-messages` (POST only, message to the team, US-074), `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
 | Content | `pages.$handle`, `policies._index`, `policies.$handle`, `blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle` |
 | SEO | `[robots.txt]`, `[sitemap.xml]`, `sitemap.$type.$page[.xml]` |
 | Fallback | `$` (404) |
@@ -627,7 +627,7 @@ surface placement: the piece is drawn on a live selfie face.
   `app/lib/catalog-sort.ts`; `resolveCatalogSort()` falls back to `featured` (the
   collection's default order in the admin) for unknown or disallowed values.
 
-## Product chatbot (US-072)
+## Chatbot (US-072 to US-074)
 
 `POST /api/chat` (`app/routes/api.chat.tsx`) answers product questions. It extracts
 search terms (`app/lib/chat/question.ts`, EN/PT/FR stopwords) and detects best-selling
@@ -642,7 +642,16 @@ records; unknown/malformed/insufficient answers become `{kind: 'unknown'}`, prov
 failures fall back to product cards. Bodies are capped at 4096 bytes, messages at 300
 characters; responses are `private, no-store`. `ChatWidget`
 (`app/components/chat/ChatWidget.tsx`) is mounted in `PageLayout` and uses the shared
-`Dialog`. See [chatbot.md](chatbot.md).
+`Dialog`.
+
+`app/lib/chat/intent.ts` first decides what a question is about. Shipping, returns
+and sizing questions quote the store policy or the `size-guide` page
+(`store-info.ts`, never reworded by the model); order questions link to the login or
+the orders page without reading order data (US-073). A shopper who wants a person, or
+gets no answer, can send a message: `POST /api/support-messages` validates it
+(`app/lib/support/message.ts`) and saves a private `support_message` metaobject
+through the Admin client shared with the ratings (`message-store.server.ts`, US-074).
+See [chatbot.md](chatbot.md), including the Shopify setup.
 
 ## Trending page (US-076)
 
@@ -1212,7 +1221,7 @@ See [testing.md](testing.md). In short:
 | Change header/footer navigation | Shopify admin menus `main-menu` / `footer`. The code fallback is `fallbackHeaderMenu()` in `Header.tsx` (footer: `fallbackFooterMenu()` in `Footer.tsx`). Layout is in `components/layout/`. Menu URLs become app paths in `toMenuPath()` (`app/lib/menu.ts`). |
 | Add a test | Unit: `tests/unit/<module>.test.ts`. Component: `tests/components/<group>/<Component>.test.tsx`. E2E: `tests/e2e/<flow>.spec.ts`. See [testing.md](testing.md). |
 | Add an environment variable | `.env.example` (no real secrets), `env.d.ts` if it needs typing (`interface Env`, as for `PRIVATE_ADMIN_API_TOKEN`), and the Oxygen environment. |
-| Change the product chatbot | Questions/stopwords: `app/lib/chat/question.ts`; ranking and answer validation: `answer.ts`; retrieval: `retrieval.server.ts`; Gemini prompt/config/API: `prompt.ts`, `llm.server.ts`; endpoint: `routes/api.chat.tsx`; UI: `components/chat/ChatWidget.tsx`; strings: `chat.*`. Env: `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL`. See [chatbot.md](chatbot.md). |
+| Change the chatbot | Which source answers: `app/lib/chat/intent.ts`; policy excerpts: `store-info.ts`; message to the team and promised reply time: `app/lib/support/message.ts`, `routes/api.support-messages.tsx`; stopwords: `question.ts`; ranking and answer validation: `answer.ts`; retrieval: `retrieval.server.ts`; Gemini prompt/config/API: `prompt.ts`, `llm.server.ts`; endpoint: `routes/api.chat.tsx`; UI: `components/chat/`; strings: `chat.*`, `support.*`. Env: `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL`. See [chatbot.md](chatbot.md). |
 
 ## Known issues
 

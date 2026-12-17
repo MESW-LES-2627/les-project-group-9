@@ -7,32 +7,103 @@ import {
   rankCandidates,
   resolveLlmAnswer,
 } from './answer';
+import {detectChatIntent, isStoreTopic, type StoreTopic} from './intent';
 import {readGeminiConfig, requestGeminiAnswer} from './llm.server';
-import {
-  detectChatIntent,
-  extractSearchTerms,
-} from './question';
+import {extractSearchTerms} from './question';
 import {
   getBestSellingChatProducts,
+  getStoreInfoDocument,
   searchChatProducts,
 } from './retrieval.server';
+import {excerpt, pickSection, toSections} from './store-info';
 import type {ChatCandidate, ChatReply} from './types';
 
-type ChatContext = Pick<HydrogenRouterContextProvider, 'storefront' | 'env'>;
+type StoreContext = Pick<HydrogenRouterContextProvider, 'storefront' | 'env'>;
+type ChatContext = StoreContext &
+  Pick<HydrogenRouterContextProvider, 'customerAccount'>;
 
-export type AnswerChatOptions = {
-  question: string;
-  context: ChatContext;
+type ModelOptions = {
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+};
+
+export type AnswerChatOptions = ModelOptions & {
+  question: string;
+  context: ChatContext;
 };
 
 /** Shopify retrieval failed; the caller should show a retryable error. */
 export class ChatUnavailableError extends Error {
   constructor() {
-    super('Chat product search unavailable');
+    super('Chat store data unavailable');
     this.name = 'ChatUnavailableError';
   }
+}
+
+/**
+ * Answers a shopper question from the source that covers it:
+ * - shipping, returns and sizing: the store's own policy or size guide;
+ * - orders: where to see them, after login (order data is never read here);
+ * - a request for a person: the contact form;
+ * - anything else: the catalog (`answerProductQuestion`).
+ */
+export async function answerQuestion({
+  question,
+  context,
+  ...modelOptions
+}: AnswerChatOptions): Promise<ChatReply> {
+  const intent = detectChatIntent(question);
+
+  if (intent === 'handoff') return {kind: 'handoff'};
+  if (intent === 'orders') {
+    const loggedIn = await context.customerAccount
+      .isLoggedIn()
+      .catch(() => false);
+    return {kind: 'orders', loggedIn};
+  }
+  if (isStoreTopic(intent)) {
+    return answerStoreQuestion(question, intent, context);
+  }
+  return answerProductQuestion({
+    question,
+    context,
+    bestSelling: intent === 'best-selling',
+    ...modelOptions,
+  });
+}
+
+/** Runs a Shopify read, turning any failure into a retryable chat error. */
+async function retrieve<T>(load: () => Promise<T>): Promise<T> {
+  try {
+    return await load();
+  } catch (error) {
+    console.error(
+      '[chat] Store data request failed:',
+      error instanceof Error ? error.name : 'unknown',
+    );
+    throw new ChatUnavailableError();
+  }
+}
+
+/**
+ * Quotes the part of the policy or size guide that fits the question. The text
+ * is never reworded by the model: shoppers rely on policies as written.
+ */
+async function answerStoreQuestion(
+  question: string,
+  topic: StoreTopic,
+  context: StoreContext,
+): Promise<ChatReply> {
+  const document = await retrieve(() => getStoreInfoDocument(context, topic));
+  const section = document && pickSection(question, toSections(document.html));
+  if (!section) return {kind: 'unknown'};
+  return {
+    kind: 'store-info',
+    topic,
+    heading: section.heading,
+    paragraphs: excerpt(section.paragraphs),
+    path: document.path,
+  };
 }
 
 /**
@@ -43,31 +114,28 @@ export class ChatUnavailableError extends Error {
  *    records only (falling back to deterministic product results on failure);
  * 4. validate its JSON and map handles back to trusted product data.
  */
-export async function answerProductQuestion({
+async function answerProductQuestion({
   question,
   context,
+  bestSelling,
   fetchImpl,
   timeoutMs,
-}: AnswerChatOptions): Promise<ChatReply> {
-  const intent = detectChatIntent(question);
+}: ModelOptions & {
+  question: string;
+  context: StoreContext;
+  bestSelling: boolean;
+}): Promise<ChatReply> {
   let candidates: ChatCandidate[];
-
-  try {
-    if (intent === 'best-selling') {
-      const products = await getBestSellingChatProducts(context);
-      candidates = products.slice(0, MAX_CONTEXT_PRODUCTS);
-    } else {
-      const terms = extractSearchTerms(question);
-      if (!terms.length) return {kind: 'unknown'};
-      const products = await searchChatProducts(context, terms.join(' '));
-      candidates = rankCandidates(question, products);
-    }
-  } catch (error) {
-    console.error(
-      '[chat] Catalog search failed:',
-      error instanceof Error ? error.name : 'unknown',
+  if (bestSelling) {
+    const products = await retrieve(() => getBestSellingChatProducts(context));
+    candidates = products.slice(0, MAX_CONTEXT_PRODUCTS);
+  } else {
+    const terms = extractSearchTerms(question);
+    if (!terms.length) return {kind: 'unknown'};
+    const products = await retrieve(() =>
+      searchChatProducts(context, terms.join(' ')),
     );
-    throw new ChatUnavailableError();
+    candidates = rankCandidates(question, products);
   }
 
   if (!candidates.length) return {kind: 'unknown'};
@@ -81,7 +149,7 @@ export async function answerProductQuestion({
       question,
       localeTag: toAppLocale(context.storefront.i18n).tag,
       candidates,
-      bestSelling: intent === 'best-selling',
+      bestSelling,
     },
     ...(fetchImpl ? {fetchImpl} : {}),
     ...(timeoutMs ? {timeoutMs} : {}),

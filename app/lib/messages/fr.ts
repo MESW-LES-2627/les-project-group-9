@@ -88,23 +88,62 @@ export const fr: Messages = {
     other: 'Voir les {count} résultats',
   },
 
-  // Product chatbot (US-072)
+  // Chatbot (US-072)
   'chat.open': 'Demander à l’assistant',
   'chat.title': 'Assistant de boutique',
   'chat.close': 'Fermer l’assistant',
   'chat.messages': 'Conversation avec l’assistant',
   'chat.intro':
-    'Posez-moi une question sur une pièce, une matière ou une couleur et je vous indiquerai où la trouver.',
-  'chat.inputLabel': 'Poser une question sur les produits',
-  'chat.placeholder': 'Posez une question sur une pièce…',
+    'Posez-moi une question sur une pièce, les tailles, la livraison, les retours ou vos commandes.',
+  'chat.inputLabel': 'Votre question',
+  'chat.placeholder': 'Posez une question…',
   'chat.send': 'Envoyer la question',
-  'chat.thinking': 'Recherche dans la collection…',
+  'chat.thinking': 'Recherche d’une réponse…',
   'chat.results': 'Voici ce que j’ai trouvé\u00a0:',
   'chat.unknown':
-    'Je ne connais pas encore la réponse à cette question. Essayez de demander une pièce, une matière ou une couleur.',
+    'Je ne connais pas encore la réponse à cette question. Essayez de la formuler autrement ou envoyez-la à notre équipe.',
   'chat.error':
     'L’assistant est momentanément indisponible. Veuillez réessayer.',
   'chat.retry': 'Réessayer',
+
+  // Store information, orders and messages to the team (US-073, US-074)
+  'chat.source.shipping': 'Extrait de notre politique d’expédition\u00a0:',
+  'chat.source.returns': 'Extrait de notre politique de remboursement\u00a0:',
+  'chat.source.sizing': 'Extrait de notre guide des tailles\u00a0:',
+  'chat.sourceLink.shipping': 'Lire toute la politique d’expédition',
+  'chat.sourceLink.returns': 'Lire toute la politique de remboursement',
+  'chat.sourceLink.sizing': 'Voir tout le guide des tailles',
+  'chat.ordersLogin':
+    'Connectez-vous pour voir vos commandes et leur statut.',
+  'chat.loginLink': 'Se connecter',
+  'chat.ordersReady':
+    'Vous pouvez voir vos commandes et leur statut dans votre compte.',
+  'chat.ordersLink': 'Voir mes commandes',
+  'chat.handoff':
+    'Bien sûr. Envoyez un message à notre équipe et une personne vous répondra par e-mail.',
+  'support.open': 'Parler à une personne',
+  'support.title': 'Écrire à notre équipe',
+  'support.email': 'Votre adresse e-mail',
+  'support.emailHelp': 'Nous répondrons à cette adresse.',
+  'support.message': 'Votre message',
+  'support.send': 'Envoyer le message',
+  'support.sending': 'Envoi en cours…',
+  'support.cancel': 'Revenir à l’assistant',
+  'support.sent': {
+    one: 'Votre message a été envoyé à notre équipe. Vous recevrez une réponse par e-mail sous {count} jour ouvré.',
+    many: 'Votre message a été envoyé à notre équipe. Vous recevrez une réponse par e-mail sous {count} jours ouvrés.',
+    other:
+      'Votre message a été envoyé à notre équipe. Vous recevrez une réponse par e-mail sous {count} jours ouvrés.',
+  },
+  'support.error.invalid_payload':
+    'Nous n’avons pas pu lire votre message. Vérifiez-le et réessayez.',
+  'support.error.invalid_email':
+    'Saisissez une adresse e-mail valide, par exemple nom@exemple.com.',
+  'support.error.empty_message': 'Écrivez votre message avant de l’envoyer.',
+  'support.error.message_too_long':
+    'Votre message peut contenir au maximum {max} caractères.',
+  'support.error.failed':
+    'Votre message n’a pas été envoyé. Réessayez dans un instant.',
 
   // Cart (shared layout)
   'cart.loading': 'Chargement du panier',

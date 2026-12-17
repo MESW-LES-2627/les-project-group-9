@@ -10,6 +10,7 @@ import {
   type LocaleCode,
 } from '~/lib/i18n';
 import type {ChatProduct, ChatReply} from '~/lib/chat/types';
+import {SUPPORT_REPLY_BUSINESS_DAYS} from '~/lib/support/message';
 
 vi.mock('@shopify/hydrogen', () => ({
   Image: ({
@@ -49,6 +50,10 @@ function renderWidget(code: LocaleCode = 'en') {
           <ChatWidget />
         </LocaleContext.Provider>
       ),
+    },
+    {
+      path: '/policies/:handle',
+      Component: () => <p>Policy page</p>,
     },
     {
       path: '/products/:handle',
@@ -424,4 +429,194 @@ describe('ChatWidget', () => {
       );
     },
   );
+
+  it('quotes a store policy and links to all of it', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          kind: 'store-info',
+          topic: 'returns',
+          heading: 'Returns',
+          paragraphs: ['You have 14 days.', '<b>Unworn</b> items only.'],
+          path: '/policies/refund-policy',
+        }),
+      ),
+    );
+    const {t} = renderWidget();
+
+    await openWidget(user, t);
+    await submitQuestion(user, t, 'Can I return a ring?');
+
+    expect(await screen.findByText(t('chat.source.returns'))).toBeInTheDocument();
+    expect(screen.getByText('You have 14 days.')).toBeInTheDocument();
+    // Text, never markup.
+    expect(screen.getByText('<b>Unworn</b> items only.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', {name: t('chat.sourceLink.returns')}));
+    expect(await screen.findByText('Policy page')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('asks a guest to log in to see their orders and links a customer to them', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({kind: 'orders', loggedIn: false}))
+        .mockResolvedValueOnce(jsonResponse({kind: 'orders', loggedIn: true})),
+    );
+    const {t} = renderWidget();
+
+    await openWidget(user, t);
+    await submitQuestion(user, t, 'Where is my order?');
+    expect(await screen.findByText(t('chat.ordersLogin'))).toBeInTheDocument();
+    expect(screen.getByRole('link', {name: t('chat.loginLink')})).toHaveAttribute(
+      'href',
+      '/account/login?return_to=%2Faccount%2Forders',
+    );
+
+    await submitQuestion(user, t, 'And now?');
+    expect(await screen.findByText(t('chat.ordersReady'))).toBeInTheDocument();
+    expect(screen.getByRole('link', {name: t('chat.ordersLink')})).toHaveAttribute(
+      'href',
+      '/account/orders',
+    );
+  });
+
+  describe('message to the team', () => {
+    /** Asks a question the assistant cannot answer and opens the form. */
+    async function openForm(
+      user: ReturnType<typeof userEvent.setup>,
+      supportResponses: Array<Response | Promise<Response>>,
+      code: LocaleCode = 'en',
+    ) {
+      const fetchMock = vi.fn<typeof fetch>(async (url) =>
+        url === '/api/chat'
+          ? jsonResponse({kind: 'unknown'})
+          : supportResponses.shift()!,
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const {t} = renderWidget(code);
+      const {launcher} = await openWidget(user, t);
+      await submitQuestion(user, t, 'Do you repair clasps?');
+      await user.click(await screen.findByRole('button', {name: t('support.open')}));
+      return {
+        t,
+        launcher,
+        email: screen.getByRole('textbox', {name: t('support.email')}),
+        message: screen.getByRole('textbox', {name: t('support.message')}),
+        send: () => user.click(screen.getByRole('button', {name: t('support.send')})),
+        sent: () =>
+          fetchMock.mock.calls.filter(([url]) => url === '/api/support-messages'),
+      };
+    }
+
+    const confirmation = (t: ReturnType<typeof createTranslator>) =>
+      t('support.sent', {count: SUPPORT_REPLY_BUSINESS_DAYS});
+
+    it.each(['en', 'pt', 'fr'] as const)(
+      '%s: sends the unanswered question and confirms with the reply time',
+      async (code) => {
+        const user = userEvent.setup();
+        const form = await openForm(user, [jsonResponse({sent: true}, true, 201)], code);
+
+        expect(form.email).toHaveFocus();
+        expect(form.message).toHaveValue('Do you repair clasps?');
+        await user.type(form.email, 'ana@example.com');
+        await form.send();
+
+        const confirmed = await screen.findByText(confirmation(form.t));
+        expect(confirmed).toHaveTextContent(String(SUPPORT_REPLY_BUSINESS_DAYS));
+        expect(screen.getByRole('log')).toContainElement(confirmed);
+        expect(JSON.parse(String(form.sent()[0]![1]?.body))).toEqual({
+          email: 'ana@example.com',
+          message: 'Do you repair clasps?',
+        });
+        expect(
+          screen.getByRole('textbox', {name: form.t('chat.inputLabel')}),
+        ).toHaveFocus();
+      },
+    );
+
+    it('opens with an empty message when the shopper just asks for a person', async () => {
+      const user = userEvent.setup();
+      vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({kind: 'handoff'})));
+      const {t} = renderWidget();
+      await openWidget(user, t);
+      await submitQuestion(user, t, 'Talk to a person please');
+
+      expect(await screen.findByText(t('chat.handoff'))).toBeInTheDocument();
+      await user.click(screen.getByRole('button', {name: t('support.open')}));
+      expect(screen.getByRole('textbox', {name: t('support.message')})).toHaveValue('');
+    });
+
+    it('explains mistakes without sending', async () => {
+      const user = userEvent.setup();
+      const form = await openForm(user, []);
+
+      await user.type(form.email, 'ana');
+      await form.send();
+      expect(screen.getByText(form.t('support.error.invalid_email'))).toBeInTheDocument();
+      expect(form.email).toHaveAttribute('aria-invalid', 'true');
+
+      await user.type(form.email, '@example.com');
+      await user.clear(form.message);
+      await form.send();
+      expect(screen.getByText(form.t('support.error.empty_message'))).toBeInTheDocument();
+      expect(form.sent()).toHaveLength(0);
+    });
+
+    it('keeps the message after a failure and can send it again', async () => {
+      const user = userEvent.setup();
+      const form = await openForm(user, [
+        jsonResponse({error: 'unavailable'}, false, 503),
+        jsonResponse({sent: true}, true, 201),
+      ]);
+      await user.type(form.email, 'ana@example.com');
+      await form.send();
+
+      expect(await screen.findByText(form.t('support.error.failed'))).toBeInTheDocument();
+      expect(screen.queryByText(confirmation(form.t))).not.toBeInTheDocument();
+      expect(form.message).toHaveValue('Do you repair clasps?');
+
+      await form.send();
+      expect(await screen.findByText(confirmation(form.t))).toBeInTheDocument();
+    });
+
+    it('confirms a message that was still being sent when the chat closed', async () => {
+      const user = userEvent.setup();
+      let resolve!: (response: Response) => void;
+      const form = await openForm(user, [
+        new Promise<Response>((done) => {
+          resolve = done;
+        }),
+      ]);
+      await user.type(form.email, 'ana@example.com');
+      await form.send();
+      expect(screen.getByRole('button', {name: form.t('support.sending')})).toBeDisabled();
+
+      await user.keyboard('{Escape}');
+      resolve(jsonResponse({sent: true}, true, 201));
+      await user.click(form.launcher);
+      expect(await screen.findByText(confirmation(form.t))).toBeInTheDocument();
+    });
+
+    it('keeps the draft when the shopper goes back to the assistant', async () => {
+      const user = userEvent.setup();
+      const form = await openForm(user, []);
+      await user.type(form.message, ' It is urgent.');
+      await user.click(screen.getByRole('button', {name: form.t('support.cancel')}));
+      expect(
+        screen.getByRole('textbox', {name: form.t('chat.inputLabel')}),
+      ).toHaveFocus();
+
+      await user.click(screen.getByRole('button', {name: form.t('support.open')}));
+      expect(
+        screen.getByRole('textbox', {name: form.t('support.message')}),
+      ).toHaveValue('Do you repair clasps? It is urgent.');
+    });
+  });
 });
