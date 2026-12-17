@@ -1,47 +1,35 @@
-import {Image} from '@shopify/hydrogen';
 import {useEffect, useId, useRef, useState} from 'react';
-import {Link} from 'react-router';
+import {AssistantMessage} from '~/components/chat/AssistantMessage';
+import {ContactForm} from '~/components/chat/ContactForm';
+import {useContactForm} from '~/components/chat/useContactForm';
 import {Dialog} from '~/components/shared/Dialog';
 import {Icon} from '~/components/shared/Icon';
-import {Money} from '~/components/shared/Money';
 import {MAX_QUESTION_LENGTH} from '~/lib/chat/question';
-import type {ChatProduct, ChatReply} from '~/lib/chat/types';
+import {isChatReply} from '~/lib/chat/reply';
+import type {ChatReply} from '~/lib/chat/types';
 import {useTranslation} from '~/lib/i18n';
+import {SUPPORT_REPLY_BUSINESS_DAYS} from '~/lib/support/message';
 
 type Message =
   | {id: number; role: 'user'; text: string}
-  | {id: number; role: 'assistant'; reply: ChatReply};
+  | {id: number; role: 'assistant'; reply: ChatReply}
+  /** Confirms that a message to the team was sent (US-074). */
+  | {id: number; role: 'confirmation'};
 
-function isChatProduct(value: unknown): value is ChatProduct {
-  if (!value || typeof value !== 'object') return false;
-  const record = value as Record<string, unknown>;
-  const price = record.price;
-  return (
-    typeof record.id === 'string' &&
-    typeof record.title === 'string' &&
-    typeof record.handle === 'string' &&
-    typeof record.availableForSale === 'boolean' &&
-    !!price &&
-    typeof price === 'object' &&
-    typeof (price as Record<string, unknown>).amount === 'string' &&
-    typeof (price as Record<string, unknown>).currencyCode === 'string' &&
-    (record.image === null ||
-      (!!record.image &&
-        typeof record.image === 'object' &&
-        typeof (record.image as Record<string, unknown>).url === 'string'))
-  );
-}
-
-export function isChatReply(value: unknown): value is ChatReply {
-  if (!value || typeof value !== 'object') return false;
-  const record = value as Record<string, unknown>;
-  if (record.kind === 'unknown') return true;
-  if (record.kind !== 'answer') return false;
-  return (
-    (record.text === null || typeof record.text === 'string') &&
-    Array.isArray(record.products) &&
-    record.products.every(isChatProduct)
-  );
+/** The last question the assistant could not answer, to suggest as a message. */
+function lastUnansweredQuestion(messages: readonly Message[]): string {
+  for (let index = messages.length - 1; index > 0; index--) {
+    const message = messages[index];
+    const previous = messages[index - 1];
+    if (
+      message?.role === 'assistant' &&
+      message.reply.kind === 'unknown' &&
+      previous?.role === 'user'
+    ) {
+      return previous.text;
+    }
+  }
+  return '';
 }
 
 export function ChatWidget() {
@@ -55,17 +43,40 @@ export function ChatWidget() {
   const [failedQuestion, setFailedQuestion] = useState<string | null>(null);
   const nextId = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<AbortController | null>(null);
 
+  const contact = useContactForm({
+    onSent: () =>
+      setMessages((previous) => [
+        ...previous,
+        {id: nextId.current++, role: 'confirmation'},
+      ]),
+  });
+
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
+    if (!open) return;
+    (contact.isOpen ? emailRef : inputRef).current?.focus();
+  }, [open, contact.isOpen]);
 
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [messages, pending, open]);
+    if (!list) return;
+    list.scrollTop = list.scrollHeight;
+
+    // A policy excerpt can be taller than the list: start at its question.
+    const last = messages.at(-1);
+    const question = list.lastElementChild?.previousElementSibling;
+    if (
+      question &&
+      last?.role === 'assistant' &&
+      last.reply.kind === 'store-info'
+    ) {
+      list.scrollTop +=
+        question.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    }
+  }, [messages, pending, open, contact.isOpen]);
 
   useEffect(
     () => () => {
@@ -164,7 +175,9 @@ export function ChatWidget() {
         <div
           aria-label={t('chat.messages')}
           aria-live="polite"
-          className="h-[min(60dvh,500px)] space-y-4 overflow-y-auto border-y border-line py-5"
+          className={`space-y-4 overflow-y-auto border-y border-line py-5 ${
+            contact.isOpen ? 'h-[min(20dvh,220px)]' : 'h-[min(60dvh,500px)]'
+          }`}
           ref={listRef}
           role="log"
         >
@@ -174,22 +187,39 @@ export function ChatWidget() {
             </p>
           ) : null}
 
-          {messages.map((message) =>
-            message.role === 'user' ? (
-              <p
-                className="ml-auto max-w-[85%] bg-primary px-3 py-2 text-sm leading-6 text-white [overflow-wrap:anywhere]"
-                key={message.id}
-              >
-                {message.text}
-              </p>
-            ) : (
-              <AssistantMessage
-                key={message.id}
-                onNavigate={close}
-                reply={message.reply}
-              />
-            ),
-          )}
+          {messages.map((message) => {
+            switch (message.role) {
+              case 'user':
+                return (
+                  <p
+                    className="ml-auto max-w-[85%] bg-primary px-3 py-2 text-sm leading-6 text-white [overflow-wrap:anywhere]"
+                    key={message.id}
+                  >
+                    {message.text}
+                  </p>
+                );
+              case 'assistant':
+                return (
+                  <AssistantMessage
+                    key={message.id}
+                    onContact={() =>
+                      contact.open(lastUnansweredQuestion(messages))
+                    }
+                    onNavigate={close}
+                    reply={message.reply}
+                  />
+                );
+              case 'confirmation':
+                return (
+                  <p
+                    className="mr-auto max-w-[95%] text-sm leading-7 text-primary"
+                    key={message.id}
+                  >
+                    {t('support.sent', {count: SUPPORT_REPLY_BUSINESS_DAYS})}
+                  </p>
+                );
+            }
+          })}
 
           {pending ? (
             <p
@@ -201,46 +231,52 @@ export function ChatWidget() {
           ) : null}
         </div>
 
-        {failedQuestion !== null ? (
-          <div
-            className="flex flex-wrap items-center justify-between gap-2 text-sm text-red-800"
-            role="alert"
-          >
-            <p>{t('chat.error')}</p>
-            <button
-              className="min-h-[44px] border-b border-current text-xs font-medium uppercase tracking-widest"
-              onClick={() => void ask(input)}
-              type="button"
-            >
-              {t('chat.retry')}
-            </button>
-          </div>
-        ) : null}
+        {contact.isOpen ? (
+          <ContactForm emailRef={emailRef} form={contact} />
+        ) : (
+          <>
+            {failedQuestion !== null ? (
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 text-sm text-red-800"
+                role="alert"
+              >
+                <p>{t('chat.error')}</p>
+                <button
+                  className="min-h-[44px] border-b border-current text-xs font-medium uppercase tracking-widest"
+                  onClick={() => void ask(input)}
+                  type="button"
+                >
+                  {t('chat.retry')}
+                </button>
+              </div>
+            ) : null}
 
-        <form className="flex items-end gap-2" onSubmit={onSubmit}>
-          <label className="sr-only" htmlFor={inputId}>
-            {t('chat.inputLabel')}
-          </label>
-          <input
-            autoComplete="off"
-            className="min-h-[44px] min-w-0 flex-1 border border-line bg-transparent px-3 text-sm text-primary outline-none placeholder:text-primary/50 focus:border-bark"
-            id={inputId}
-            maxLength={MAX_QUESTION_LENGTH}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder={t('chat.placeholder')}
-            ref={inputRef}
-            type="text"
-            value={input}
-          />
-          <button
-            aria-label={t('chat.send')}
-            className="grid size-[44px] shrink-0 place-items-center bg-primary text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={pending || !input.trim()}
-            type="submit"
-          >
-            <Icon name="arrow" size={18} />
-          </button>
-        </form>
+            <form className="flex items-end gap-2" onSubmit={onSubmit}>
+              <label className="sr-only" htmlFor={inputId}>
+                {t('chat.inputLabel')}
+              </label>
+              <input
+                autoComplete="off"
+                className="min-h-[44px] min-w-0 flex-1 border border-line bg-transparent px-3 text-sm text-primary outline-none placeholder:text-primary/50 focus:border-bark"
+                id={inputId}
+                maxLength={MAX_QUESTION_LENGTH}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder={t('chat.placeholder')}
+                ref={inputRef}
+                type="text"
+                value={input}
+              />
+              <button
+                aria-label={t('chat.send')}
+                className="grid size-[44px] shrink-0 place-items-center bg-primary text-white transition-colors hover:bg-bark disabled:cursor-not-allowed disabled:opacity-40"
+                disabled={pending || !input.trim()}
+                type="submit"
+              >
+                <Icon name="arrow" size={18} />
+              </button>
+            </form>
+          </>
+        )}
       </Dialog>
     </>
   );
@@ -271,67 +307,5 @@ function ChatLauncherIcon({size = 26}: {size?: number}) {
         <path d="M2104 1870 c-30 -12 -54 -49 -54 -83 0 -41 85 -126 170 -171 103 -54 201 -76 340 -76 199 0 357 57 459 165 59 62 66 97 27 141 -38 45 -85 39 -144 -18 -85 -83 -187 -118 -342 -118 -153 0 -257 35 -340 115 -48 47 -82 60 -116 45z" />
       </g>
     </svg>
-  );
-}
-
-function AssistantMessage({
-  reply,
-  onNavigate,
-}: {
-  reply: ChatReply;
-  onNavigate: () => void;
-}) {
-  const t = useTranslation();
-
-  if (reply.kind === 'unknown') {
-    return (
-      <p className="mr-auto max-w-[90%] text-sm leading-7 text-primary">
-        {t('chat.unknown')}
-      </p>
-    );
-  }
-
-  return (
-    <div className="mr-auto max-w-[95%] space-y-3">
-      <p className="whitespace-pre-line text-sm leading-7 text-primary">
-        {reply.text ?? t('chat.results')}
-      </p>
-      <ul className="space-y-2">
-        {reply.products.map((product) => (
-          <li key={product.id}>
-            <Link
-              className="flex min-h-[44px] items-center gap-3 border border-line p-2 transition-colors hover:border-bark"
-              onClick={onNavigate}
-              to={`/products/${product.handle}`}
-            >
-              <span className="block size-16 shrink-0 overflow-hidden bg-secondary">
-                {product.image ? (
-                  <Image
-                    alt={product.image.altText || product.title}
-                    className="h-full w-full object-cover"
-                    data={product.image}
-                    loading="lazy"
-                    sizes="64px"
-                  />
-                ) : null}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-display text-base leading-tight text-ink">
-                  {product.title}
-                </span>
-                <span className="mt-1 block text-sm text-primary">
-                  <Money data={product.price} withoutTrailingZeros />
-                </span>
-                {!product.availableForSale ? (
-                  <span className="mt-1 block text-[11px] uppercase tracking-widest text-primary/70">
-                    {t('product.soldOut')}
-                  </span>
-                ) : null}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

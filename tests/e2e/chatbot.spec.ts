@@ -1,4 +1,4 @@
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test, type Locator, type Page} from '@playwright/test';
 import {seriousViolations} from './support/a11y';
 import {postJson} from './support/api';
 import {productLinks} from './support/catalog';
@@ -10,7 +10,7 @@ import {
 } from './support/product';
 import {waitForScrollToSettle} from './support/scroll';
 
-// US-072. The "real catalog" tests go through /api/chat to the active store
+// US-072 to US-074. The "real catalog" and "real store" tests go through /api/chat to the active store
 // (mock.shop in CI) and need no model key. The others stub /api/chat to reach
 // states the store cannot produce on demand.
 
@@ -18,23 +18,36 @@ const LABELS = {
   en: {
     open: 'Ask the assistant',
     title: 'Shopping assistant',
-    intro: 'Ask me about a piece, material or colour and I will point you to it.',
-    inputLabel: 'Ask about products',
-    placeholder: 'Ask about a piece…',
+    intro: 'Ask me about a piece, sizing, shipping, returns or your orders.',
+    inputLabel: 'Your question',
+    placeholder: 'Ask a question…',
     send: 'Send question',
     close: 'Close assistant',
     unknown:
-      'I do not know the answer to that yet. Try asking about a piece, material or colour.',
+      'I do not know the answer to that yet. Try asking in another way, or send your question to our team.',
     error: 'The assistant is unavailable right now. Please try again.',
     retry: 'Try again',
+    refundSource: 'From our refund policy:',
+    refundLink: 'Read the full refund policy',
+    ordersLogin: 'Log in to see your orders and their status.',
+    loginLink: 'Log in',
+    handoff:
+      'Of course. Send a message to our team and a person will reply by email.',
+    contact: 'Talk to a person',
+    email: 'Your email address',
+    message: 'Your message',
+    sendMessage: 'Send message',
+    back: 'Back to the assistant',
+    messageSent: /reply by email within \d+ business days?\./,
+    messageFailed: 'Your message was not sent. Please try again in a moment.',
   },
   pt: {
     open: 'Perguntar ao assistente',
     title: 'Assistente de compras',
     intro:
-      'Pergunte-me sobre uma peça, material ou cor e indico-lhe onde a encontrar.',
-    inputLabel: 'Perguntar sobre produtos',
-    placeholder: 'Pergunte sobre uma peça…',
+      'Pergunte-me sobre uma peça, tamanhos, envios, devoluções ou as suas encomendas.',
+    inputLabel: 'A sua pergunta',
+    placeholder: 'Faça uma pergunta…',
     send: 'Enviar pergunta',
     close: 'Fechar assistente',
   },
@@ -42,9 +55,9 @@ const LABELS = {
     open: 'Demander à l’assistant',
     title: 'Assistant de boutique',
     intro:
-      'Posez-moi une question sur une pièce, une matière ou une couleur et je vous indiquerai où la trouver.',
-    inputLabel: 'Poser une question sur les produits',
-    placeholder: 'Posez une question sur une pièce…',
+      'Posez-moi une question sur une pièce, les tailles, la livraison, les retours ou vos commandes.',
+    inputLabel: 'Votre question',
+    placeholder: 'Posez une question…',
     send: 'Envoyer la question',
     close: 'Fermer l’assistant',
   },
@@ -75,6 +88,12 @@ async function openChat(page: Page, lang: Lang = 'en') {
   const dialog = chatDialog(page, lang);
   await expect(dialog).toBeVisible();
   return dialog;
+}
+
+async function ask(dialog: Locator, question: string) {
+  const input = dialog.getByRole('textbox', {name: LABELS.en.inputLabel});
+  await input.fill(question);
+  await input.press('Enter');
 }
 
 async function setLocale(page: Page, lang: Lang) {
@@ -152,6 +171,112 @@ test.describe('real catalog', () => {
 
     await expect(dialog.getByText(LABELS.en.unknown)).toBeVisible();
     await expect(dialog.getByRole('link')).toHaveCount(0);
+  });
+});
+
+// US-073. Needs a refund policy in the active store (mock.shop has one).
+test.describe('real store', () => {
+  test('quotes the refund policy and opens it', async ({page}) => {
+    await page.goto('/');
+    const dialog = await openChat(page);
+    await ask(dialog, 'Can I return a ring?');
+
+    await expect(dialog.getByText(LABELS.en.refundSource)).toBeVisible();
+    await expect(dialog.getByRole('blockquote')).not.toBeEmpty();
+    // A long excerpt starts in view, not at its end.
+    await expect(dialog.getByText('Can I return a ring?')).toBeInViewport();
+    await dialog.getByRole('link', {name: LABELS.en.refundLink}).click();
+    await expect(page).toHaveURL('/policies/refund-policy');
+    await expect(chatDialog(page)).toHaveCount(0);
+  });
+
+  test('asks a guest to log in to see an order', async ({page}) => {
+    await page.goto('/');
+    const dialog = await openChat(page);
+    await ask(dialog, 'Where is my order?');
+
+    await expect(dialog.getByText(LABELS.en.ordersLogin)).toBeVisible();
+    await expect(
+      dialog.getByRole('link', {name: LABELS.en.loginLink}),
+    ).toHaveAttribute('href', '/account/login?return_to=%2Faccount%2Forders');
+  });
+});
+
+// US-074. /api/support-messages is stubbed for accepted messages, so that no
+// test ever writes to the store.
+test.describe('message to the team', () => {
+  test('sends a message and confirms the expected reply time', async ({
+    page,
+  }) => {
+    const statuses = [503, 201];
+    const posted: unknown[] = [];
+    await page.route('**/api/support-messages', async (route) => {
+      posted.push(route.request().postDataJSON());
+      const status = statuses.shift()!;
+      await route.fulfill({
+        status,
+        contentType: 'application/json',
+        body: JSON.stringify(
+          status === 201 ? {sent: true} : {error: 'unavailable'},
+        ),
+      });
+    });
+    await page.setViewportSize({width: 375, height: 667});
+    await page.goto('/');
+    const dialog = await openChat(page);
+    await ask(dialog, 'I want to talk to a person');
+    await expect(dialog.getByText(LABELS.en.handoff)).toBeVisible();
+
+    const contact = dialog.getByRole('button', {name: LABELS.en.contact});
+    await expectTouchTarget(contact);
+    await contact.click();
+    const email = dialog.getByRole('textbox', {name: LABELS.en.email});
+    const message = dialog.getByRole('textbox', {name: LABELS.en.message});
+    const send = dialog.getByRole('button', {name: LABELS.en.sendMessage});
+    await expect(email).toBeFocused();
+    await expectTouchTarget(email);
+    await expectTouchTarget(send);
+    await expectTouchTarget(dialog.getByRole('button', {name: LABELS.en.back}));
+    expect(await seriousViolations(page, ['[role="dialog"]'])).toEqual([]);
+
+    await email.fill('shopper@example.com');
+    await message.fill('Can you engrave a ring?');
+    await send.click();
+    await expect(dialog.getByText(LABELS.en.messageFailed)).toBeVisible();
+    await expect(message).toHaveValue('Can you engrave a ring?');
+
+    await send.click();
+    await expect(dialog.getByText(LABELS.en.messageSent)).toBeInViewport();
+    await expect(
+      dialog.getByRole('textbox', {name: LABELS.en.inputLabel}),
+    ).toBeFocused();
+    const body = {
+      email: 'shopper@example.com',
+      message: 'Can you engrave a ring?',
+    };
+    expect(posted).toEqual([body, body]);
+  });
+
+  test('the endpoint rejects invalid messages and other sites', async ({
+    playwright,
+    baseURL,
+    request,
+  }) => {
+    const post = (data: unknown, origin: string) =>
+      postJson(playwright, baseURL, '/api/support-messages', data, {
+        Origin: origin,
+      });
+
+    const invalid = await post({email: 'nobody', message: 'Hi'}, baseURL!);
+    expect(invalid.status).toBe(400);
+    expect(invalid.json).toEqual({error: 'invalid_email'});
+
+    const foreign = await post({}, 'https://evil.example');
+    expect(foreign.status).toBe(403);
+
+    const read = await request.get('/api/support-messages');
+    expect(read.status()).toBe(405);
+    expect(read.headers()['allow']).toBe('POST');
   });
 });
 

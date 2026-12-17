@@ -65,7 +65,7 @@ npm run dev             # http://localhost:3000
 | `PUBLIC_STORE_DOMAIN` | `*.myshopify.com` domain, or `mock.shop` |
 | `PUBLIC_STOREFRONT_API_TOKEN`, `PRIVATE_STOREFRONT_API_TOKEN`, `PUBLIC_STOREFRONT_ID` | Storefront API access |
 | `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_URL`, `SHOP_ID` | Customer Account API (login, `/account`) |
-| `PRIVATE_ADMIN_API_CLIENT_ID`, `PRIVATE_ADMIN_API_CLIENT_SECRET` or `PRIVATE_ADMIN_API_TOKEN` | Server-only Admin API access (`read_metaobjects`, `write_metaobjects`) for order ratings, rating comments and product reviews (US-058 to US-060): a Dev Dashboard app's client credentials, or a legacy custom app's token. Optional: without them ratings and reviews show as unavailable. See [docs/architecture.md → Order ratings](docs/architecture.md#order-ratings-us-058) |
+| `PRIVATE_ADMIN_API_CLIENT_ID`, `PRIVATE_ADMIN_API_CLIENT_SECRET` or `PRIVATE_ADMIN_API_TOKEN` | Server-only Admin API access (`read_metaobjects`, `write_metaobjects`) for order ratings, rating comments and product reviews (US-058 to US-060) and chatbot messages to the team (US-074): a Dev Dashboard app's client credentials, or a legacy custom app's token. Optional: without them ratings and reviews show as unavailable and messages cannot be sent. See [docs/architecture.md → Order ratings](docs/architecture.md#order-ratings-us-058) |
 | `BLOG_PUBLISHER_CLIENT_ID`, `BLOG_PUBLISHER_CLIENT_SECRET` | Local only, for `npm run blog:sync` and `npm run blog:images` (US-044): a Dev Dashboard app with `write_content` (and `write_files` for images), in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/blog.md](docs/blog.md) |
 | `CARE_CONTENT_CLIENT_ID`, `CARE_CONTENT_CLIENT_SECRET` | Local only, for `npm run care:sync` (US-077): a Dev Dashboard app with `read/write_metaobject_definitions`, `read/write_metaobjects` and `read/write_products`, in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/care.md](docs/care.md) |
 | `PUBLIC_CHECKOUT_DOMAIN` | Checkout domain for analytics consent and the CSP (read in `root.tsx` and `entry.server.tsx`) |
@@ -169,7 +169,7 @@ See [docs/testing.md](docs/testing.md).
 | [docs/testing.md](docs/testing.md) | Test layout and how to run tests |
 | [docs/blog.md](docs/blog.md) | Blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044) |
 | [docs/care.md](docs/care.md) | Product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077) |
-| [docs/chatbot.md](docs/chatbot.md) | Product chatbot (US-072): retrieval, Gemini grounding and env setup, API contract, fallback and tests |
+| [docs/chatbot.md](docs/chatbot.md) | Chatbot (US-072 to US-074): retrieval, store policies, messages to the team and their Shopify setup, Gemini grounding and env setup, API contract, fallback and tests |
 | [docs/design.md](docs/design.md) | Domain model and design decisions |
 | [docs/dod.md](docs/dod.md) | Definition of Done |
 | [docs/iterations/](docs/iterations/) | Per-iteration vision, MVP, retrospective |

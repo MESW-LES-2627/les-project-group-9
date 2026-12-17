@@ -3,6 +3,7 @@ import {
   HIDE_PERSONALIZATION_ADDON_QUERY,
   withoutPersonalizationAddon,
 } from '~/lib/personalization-addon';
+import type {StoreTopic} from './intent';
 import type {ChatCandidate} from './types';
 
 type Context = Pick<HydrogenRouterContextProvider, 'storefront'>;
@@ -86,6 +87,41 @@ const BEST_SELLING_CHAT_PRODUCTS_QUERY = `#graphql
     }
   }
 ` as const;
+
+const STORE_INFO_QUERY = `#graphql
+  fragment JewelietteChatPolicy on ShopPolicy {
+    handle
+    body
+  }
+  query JewelietteChatStoreInfo(
+    $country: CountryCode
+    $language: LanguageCode
+    $shipping: Boolean!
+    $returns: Boolean!
+    $sizing: Boolean!
+    $sizeGuideHandle: String!
+  ) @inContext(country: $country, language: $language) {
+    shop {
+      shippingPolicy @include(if: $shipping) {
+        ...JewelietteChatPolicy
+      }
+      refundPolicy @include(if: $returns) {
+        ...JewelietteChatPolicy
+      }
+    }
+    page(handle: $sizeGuideHandle) @include(if: $sizing) {
+      handle
+      body
+    }
+  }
+` as const;
+
+/**
+ * Handle of the store page with the size guide (US-073). The store team
+ * creates it in the Shopify admin; without it the chatbot says it does not
+ * know (docs/chatbot.md → Shopify setup).
+ */
+export const SIZE_GUIDE_PAGE_HANDLE = 'size-guide';
 
 const MAX_SEARCH_RESULTS = 8;
 
@@ -185,4 +221,37 @@ export async function getBestSellingChatProducts(
   });
 
   return toCandidates(result.products.nodes);
+}
+
+/** A store policy or page: its HTML and its path in the storefront. */
+export type StoreInfoDocument = {html: string; path: string};
+
+/**
+ * Loads the policy or page that covers a topic, in the active language, or
+ * `null` when the store has not published it.
+ */
+export async function getStoreInfoDocument(
+  context: Context,
+  topic: StoreTopic,
+): Promise<StoreInfoDocument | null> {
+  const {storefront} = context;
+  const {shop, page} = await storefront.query(STORE_INFO_QUERY, {
+    variables: {
+      shipping: topic === 'shipping',
+      returns: topic === 'returns',
+      sizing: topic === 'sizing',
+      sizeGuideHandle: SIZE_GUIDE_PAGE_HANDLE,
+      country: storefront.i18n.country,
+      language: storefront.i18n.language,
+    },
+    cache: storefront.CacheShort(),
+  });
+
+  if (topic === 'sizing') {
+    return page ? {html: page.body, path: `/pages/${page.handle}`} : null;
+  }
+  const policy = topic === 'shipping' ? shop.shippingPolicy : shop.refundPolicy;
+  return policy
+    ? {html: policy.body, path: `/policies/${policy.handle}`}
+    : null;
 }
