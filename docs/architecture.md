@@ -20,6 +20,7 @@ the code; anything that was not is marked **unverified**.
 - [Front-camera try-on](#front-camera-try-on)
 - [Recommendation engine](#recommendation-engine)
 - [Search and filters](#search-and-filters)
+- [Chatbot (US-072 to US-074)](#chatbot-us-072-to-us-074)
 - [Trending page (US-076)](#trending-page-us-076)
 - [Internationalisation](#internationalisation)
 - [Styling](#styling)
@@ -101,7 +102,7 @@ Request
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
 | Personal | `favorites`, `fitting-room` |
 | Language | `locale` (POST only: sets the language cookie and redirects back) |
-| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
+| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.chat` (POST only, chatbot, US-072 and US-073), `api.support-messages` (POST only, message to the team, US-074), `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
 | Content | `pages.$handle`, `policies._index`, `policies.$handle`, `blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle` |
 | SEO | `[robots.txt]`, `[sitemap.xml]`, `sitemap.$type.$page[.xml]` |
 | Fallback | `$` (404) |
@@ -626,6 +627,32 @@ surface placement: the piece is drawn on a live selfie face.
   and `/trending`. Collection sort options are `CATALOG_SORT_OPTIONS` in
   `app/lib/catalog-sort.ts`; `resolveCatalogSort()` falls back to `featured` (the
   collection's default order in the admin) for unknown or disallowed values.
+
+## Chatbot (US-072 to US-074)
+
+`POST /api/chat` (`app/routes/api.chat.tsx`) answers product questions. It extracts
+search terms (`app/lib/chat/question.ts`, EN/PT/FR stopwords) and detects best-selling
+questions (ranked via `products(sortKey: BEST_SELLING)`), retrieves up to 8 Shopify products
+(`search(types: [PRODUCT], unavailableProducts: SHOW)` in the active language/country, or the
+best-selling list), ranks named-product matches locally (`answer.ts`), then either asks
+Gemini for a grounded answer from the top 6 records (with `bestSellerRank` for best-selling
+questions)
+(`llm.server.ts`, only if `CHAT_LLM_API_KEY` is set) or uses the deterministic top-3
+product fallback. Model JSON is validated and handles are mapped back to trusted Shopify
+records; unknown/malformed/insufficient answers become `{kind: 'unknown'}`, provider
+failures fall back to product cards. Bodies are capped at 4096 bytes, messages at 300
+characters; responses are `private, no-store`. `ChatWidget`
+(`app/components/chat/ChatWidget.tsx`) is mounted in `PageLayout` and uses the shared
+`Dialog`.
+
+`app/lib/chat/intent.ts` first decides what a question is about. Shipping, returns
+and sizing questions quote the store policy or the `size-guide` page
+(`store-info.ts`, never reworded by the model); order questions link to the login or
+the orders page without reading order data (US-073). A shopper who wants a person, or
+gets no answer, can send a message: `POST /api/support-messages` validates it
+(`app/lib/support/message.ts`) and saves a private `support_message` metaobject
+through the Admin client shared with the ratings (`message-store.server.ts`, US-074).
+See [chatbot.md](chatbot.md), including the Shopify setup.
 
 ## Trending page (US-076)
 
@@ -1224,7 +1251,7 @@ See [testing.md](testing.md). In short:
 | Add a sort option | `CATALOG_SORT_OPTIONS` in `app/lib/catalog-sort.ts` (collection and Trending toolbars; Trending excludes options outside `TRENDING_SORTS` in `app/lib/trending.ts`). |
 | Change the Trending selection | Shopify admin only: the `trending` collection's products and sort order. Page and states: `app/routes/trending.tsx`, rules in `app/lib/trending.ts`. See [Trending page](#trending-page-us-076). |
 | Change the home hero slideshow | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)`; UI and autoplay are in `components/product/ProductSlideshow.tsx`. |
-| Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand; `disableZoom` in the page); the 3D tile, its rail entry and the fallback to the photos in `components/product/ProductMediaGallery.tsx`. |
+| Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand; `disableWheelZoom` in the page so touch pinch still zooms); the 3D tile, its rail entry and the fallback to the photos in `components/product/ProductMediaGallery.tsx`. |
 | Change the product image reveal gate | Readiness starts at the lead image in `components/product/ProductMediaGallery.tsx` (`onLeadReady`); the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
 | Change the product gallery layout, rail or zoom | Rules in `app/lib/product-page/media.ts` (order, cells, rail progress, CDN renditions) and `zoom.ts`; UI `components/product/ProductMediaGallery.tsx` and `ProductZoomViewer.tsx`; parallax CSS in `app/styles/tailwind.css`. See [product-page.md](product-page.md). |
 | Change material thumbnails or option selectors | Detection in `app/lib/product-page/option-kind.ts`, thumbnail order in `material-thumb.ts`; UI `components/product/ProductOptionSelector.tsx`. |
@@ -1245,6 +1272,7 @@ See [testing.md](testing.md). In short:
 | Change header/footer navigation | Shopify admin menus `main-menu` / `footer`. The code fallback is `fallbackHeaderMenu()` in `Header.tsx` (footer: `fallbackFooterMenu()` in `Footer.tsx`). Layout is in `components/layout/`. Menu URLs become app paths in `toMenuPath()` (`app/lib/menu.ts`). |
 | Add a test | Unit: `tests/unit/<module>.test.ts`. Component: `tests/components/<group>/<Component>.test.tsx`. E2E: `tests/e2e/<flow>.spec.ts`. See [testing.md](testing.md). |
 | Add an environment variable | `.env.example` (no real secrets), `env.d.ts` if it needs typing (`interface Env`, as for `PRIVATE_ADMIN_API_TOKEN`), and the Oxygen environment. |
+| Change the chatbot | Which source answers: `app/lib/chat/intent.ts`; policy excerpts: `store-info.ts`; message to the team and promised reply time: `app/lib/support/message.ts`, `routes/api.support-messages.tsx`; stopwords: `question.ts`; ranking and answer validation: `answer.ts`; retrieval: `retrieval.server.ts`; Gemini prompt/config/API: `prompt.ts`, `llm.server.ts`; endpoint: `routes/api.chat.tsx`; UI: `components/chat/`; strings: `chat.*`, `support.*`. Env: `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL`. See [chatbot.md](chatbot.md). |
 
 ## Known issues
 

@@ -10,6 +10,7 @@ import {Footer} from '~/components/layout/Footer';
 import {Header, HeaderMenu} from '~/components/layout/Header';
 import {LanguageSelector} from '~/components/layout/LanguageSelector';
 import {CartMain} from '~/components/cart/CartMain';
+import {ChatWidget} from '~/components/chat/ChatWidget';
 import {
   SEARCH_ENDPOINT,
   SearchFormPredictive,
@@ -62,6 +63,7 @@ export function PageLayout({
         header={header}
         publicStoreDomain={publicStoreDomain}
       />
+      <ChatWidget />
     </Aside.Provider>
   );
 }

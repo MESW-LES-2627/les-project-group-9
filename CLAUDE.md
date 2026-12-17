@@ -15,6 +15,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 - [docs/care.md](docs/care.md): product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077)
 - [docs/product-page.md](docs/product-page.md): product page design (US-079): gallery, purchase panel, option and thumbnail rules, compact bar, budgets and manual checks
 - [docs/demo-reviews.md](docs/demo-reviews.md): example reviews for the demo store: content, the `submitted_at` field, seed and removal scripts (US-061)
+- [docs/chatbot.md](docs/chatbot.md): chatbot (US-072 to US-074): retrieval, store policies and orders, messages to the team, Shopify setup, Gemini grounding and env setup, API contract, fallback and tests
 - [README.md](README.md): setup and contribution workflow
 
 ## Commands
@@ -56,7 +57,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 server.ts                  Oxygen worker entry: builds the Hydrogen context, handles the request
 app/root.tsx               Root loader (header, footer, cart, login state), <html> layout, error boundary
 app/routes/                File-based routes (@react-router/fs-routes); api.* are JSON endpoints
-app/components/<group>/    UI grouped by area: account, blog, cart, collections (incl. the shared
+app/components/<group>/    UI grouped by area: account, blog, cart, chat, collections (incl. the shared
                            CollectionProducts listing), fitting-room,
                            layout, product, search, shared, try-on (+ RichText.tsx)
 app/lib/                   Domain logic and utilities (pure where possible)
@@ -70,11 +71,15 @@ app/lib/                   Domain logic and utilities (pure where possible)
   search.ts                           Filter parsing shared by collections and search
   catalog-sort.ts                     Collection sort options shared by collections and Trending
   trending.ts                         Trending collection handle, sorts and page states (US-076)
+  chat/                               Chatbot (US-072, US-073): intent, question terms, local ranking,
+                                      policy excerpts, answer validation, Gemini adapter and
+                                      Storefront product retrieval
   ratings/                            Order ratings, comments and product reviews
                                       (US-058 to US-061): delivery rule, validation,
                                       eligibility loader, shared Admin API client,
                                       rating and comment stores, public reviews loader,
                                       review sort, filter and paging (review-listing.ts)
+  support/                            Messages from shoppers to the team (US-074): validation, Shopify store
   request-origin.server.ts            Same-origin check for cookie-authenticated writes
   safe-html.ts                        Allow-list HTML parser for article bodies and product descriptions
                                       (no dangerouslySetInnerHTML; SafeNodes renders parsed nodes)
