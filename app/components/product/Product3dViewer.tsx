@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import type {Product3dModel} from '~/lib/model3d';
+import {useTranslation} from '~/lib/i18n';
 
 type Props = {
   model: Product3dModel;
@@ -9,17 +10,15 @@ type Props = {
    */
   onError?: () => void;
   /**
-   * In the page flow the wheel must scroll the page and a vertical swipe must
-   * pan it, so wheel zoom is off and only horizontal touch drags reach the model.
+   * Keeps the wheel scrolling the page while touch pinch still zooms the model.
    */
-  disableZoom?: boolean;
+  disableWheelZoom?: boolean;
 };
 
 const ModelViewer = 'model-viewer' as unknown as React.FC<{
   alt?: string;
   'camera-controls'?: string;
   'camera-orbit'?: string;
-  'disable-zoom'?: string;
   'touch-action'?: string;
   'max-camera-orbit'?: string;
   poster?: string;
@@ -40,9 +39,10 @@ export function Product3dViewer({
   model,
   title,
   onError,
-  disableZoom = false,
+  disableWheelZoom = false,
 }: Props) {
   const [scriptReady, setScriptReady] = useState(viewerLoaded);
+  const [modelReady, setModelReady] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   // Load the viewer lazily
@@ -64,38 +64,80 @@ export function Product3dViewer({
   }, [onError]);
 
   useEffect(() => {
-    const viewer = containerRef.current?.querySelector('model-viewer');
+    const viewer = containerRef.current?.querySelector('model-viewer') as
+      | (HTMLElement & {loaded?: boolean})
+      | null;
     if (!viewer || !scriptReady) return;
+    const handleLoad = () => setModelReady(true);
     const handleError = () => onError?.();
+    viewer.addEventListener('load', handleLoad);
     viewer.addEventListener('error', handleError);
-    return () => viewer.removeEventListener('error', handleError);
-  }, [scriptReady, onError]);
+    if (viewer.loaded) setModelReady(true);
+    const blockWheelZoom = disableWheelZoom
+      ? (event: WheelEvent) => event.stopPropagation()
+      : null;
+    if (blockWheelZoom) {
+      viewer.addEventListener('wheel', blockWheelZoom, {
+        capture: true,
+        passive: true,
+      });
+    }
+    return () => {
+      viewer.removeEventListener('load', handleLoad);
+      viewer.removeEventListener('error', handleError);
+      if (blockWheelZoom) {
+        viewer.removeEventListener('wheel', blockWheelZoom, {capture: true});
+      }
+    };
+  }, [scriptReady, onError, disableWheelZoom]);
 
   const altText = model.altText || title;
 
-  if (!scriptReady) {
-    // The poster keeps the media area filled while the viewer chunk loads.
-    return model.previewImageUrl ? (
-      <img
-        src={model.previewImageUrl}
-        alt={altText}
-        className="h-full w-full object-cover"
-      />
-    ) : null;
-  }
-
   return (
-    <div ref={containerRef} className="h-full w-full">
-      <ModelViewer
-        src={model.url}
-        poster={model.previewImageUrl ?? undefined}
-        camera-controls=""
-        camera-orbit="0deg 75deg 141%"
-        max-camera-orbit="auto auto 300%"
-        {...(disableZoom ? {'disable-zoom': '', 'touch-action': 'pan-y'} : {})}
-        alt={altText}
-        style={{width: '100%', height: '100%', display: 'block'}}
-      />
+    <div
+      ref={containerRef}
+      className="relative h-full w-full"
+      aria-busy={!modelReady}
+    >
+      {/* The poster keeps the media area filled while the viewer chunk loads. */}
+      {!scriptReady && model.previewImageUrl ? (
+        <img
+          src={model.previewImageUrl}
+          alt={altText}
+          className="h-full w-full object-cover"
+        />
+      ) : null}
+      {scriptReady ? (
+        <ModelViewer
+          src={model.url}
+          poster={model.previewImageUrl ?? undefined}
+          camera-controls=""
+          camera-orbit="0deg 75deg 141%"
+          max-camera-orbit="auto auto 300%"
+          {...(disableWheelZoom ? {'touch-action': 'pan-y'} : {})}
+          alt={altText}
+          style={{width: '100%', height: '100%', display: 'block'}}
+        />
+      ) : null}
+      {!modelReady ? <LoadingIndicator /> : null}
     </div>
+  );
+}
+
+function LoadingIndicator() {
+  const t = useTranslation();
+  return (
+    <p
+      role="status"
+      aria-live="polite"
+      aria-label={t('product.loading3d')}
+      className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-[4px] bg-paper/95 px-4 py-2 text-[11px] font-medium uppercase tracking-widest text-ink shadow-sm"
+    >
+      <span
+        aria-hidden="true"
+        className="size-3.5 animate-spin rounded-full border-2 border-primary/30 border-t-primary motion-reduce:animate-none"
+      />
+      {t('product.loading3d')}
+    </p>
   );
 }

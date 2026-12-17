@@ -3,29 +3,42 @@
 How the Jeweliette storefront is structured and why. Everything below was checked against
 the code; anything that was not is marked **unverified**.
 
-- [Stack](#stack)
-- [Request and data flow](#request-and-data-flow)
-- [Routing](#routing)
-- [Shopify APIs and GraphQL](#shopify-apis-and-graphql)
-- [Product customization](#product-customization)
-- [Blog (US-044)](#blog-us-044)
-- [Product care instructions (US-077)](#product-care-instructions-us-077)
-- [Product page (US-079)](#product-page-us-079)
-- [Order ratings (US-058)](#order-ratings-us-058)
-- [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
-- [Session and cart](#session-and-cart)
-- [Customer authentication](#customer-authentication)
-- [Customer profile: favorites, fitting room, preferences](#customer-profile-favorites-fitting-room-preferences)
-- [Front-camera try-on](#front-camera-try-on)
-- [Recommendation engine](#recommendation-engine)
-- [Search and filters](#search-and-filters)
-- [Trending page (US-076)](#trending-page-us-076)
-- [Internationalisation](#internationalisation)
-- [Styling](#styling)
-- [Testing](#testing)
-- [Generated types](#generated-types)
-- [Where do I change X?](#where-do-i-change-x)
-- [Known issues](#known-issues)
+- [Architecture](#architecture)
+  - [Stack](#stack)
+  - [Request and data flow](#request-and-data-flow)
+  - [Routing](#routing)
+  - [Shopify APIs and GraphQL](#shopify-apis-and-graphql)
+  - [Product customization](#product-customization)
+  - [Session and cart](#session-and-cart)
+  - [Customer authentication](#customer-authentication)
+  - [Customer profile: favorites, fitting room, preferences](#customer-profile-favorites-fitting-room-preferences)
+  - [Front-camera try-on](#front-camera-try-on)
+  - [Recommendation engine](#recommendation-engine)
+  - [Search and filters](#search-and-filters)
+  - [Product chatbot (US-072)](#product-chatbot-us-072)
+  - [Trending page (US-076)](#trending-page-us-076)
+  - [Internationalisation](#internationalisation)
+  - [Styling](#styling)
+  - [Blog (US-044)](#blog-us-044)
+  - [Product care instructions (US-077)](#product-care-instructions-us-077)
+  - [Product page (US-079)](#product-page-us-079)
+  - [Order ratings (US-058)](#order-ratings-us-058)
+    - [Approved rules and requirement clarification](#approved-rules-and-requirement-clarification)
+    - [Delivery predicate](#delivery-predicate)
+    - [Flow](#flow)
+    - [Storage: private metaobjects](#storage-private-metaobjects)
+    - [Shopify setup (manual, by a store admin)](#shopify-setup-manual-by-a-store-admin)
+    - [Staging verification](#staging-verification)
+  - [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
+    - [Decisions (2026-11-20)](#decisions-2026-11-20)
+    - [Flow](#flow-1)
+    - [Storage](#storage)
+    - [Shopify setup for comments and reviews (manual, by a store admin)](#shopify-setup-for-comments-and-reviews-manual-by-a-store-admin)
+    - [Staging verification for comments and reviews (manual)](#staging-verification-for-comments-and-reviews-manual)
+  - [Testing](#testing)
+  - [Generated types](#generated-types)
+  - [Where do I change X?](#where-do-i-change-x)
+  - [Known issues](#known-issues)
 
 ## Stack
 
@@ -100,7 +113,7 @@ Request
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
 | Personal | `favorites`, `fitting-room` |
 | Language | `locale` (POST only: sets the language cookie and redirects back) |
-| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
+| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.chat` (POST only, product chatbot, US-072), `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
 | Content | `pages.$handle`, `policies._index`, `policies.$handle`, `blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle` |
 | SEO | `[robots.txt]`, `[sitemap.xml]`, `sitemap.$type.$page[.xml]` |
 | Fallback | `$` (404) |
@@ -625,6 +638,23 @@ surface placement: the piece is drawn on a live selfie face.
   and `/trending`. Collection sort options are `CATALOG_SORT_OPTIONS` in
   `app/lib/catalog-sort.ts`; `resolveCatalogSort()` falls back to `featured` (the
   collection's default order in the admin) for unknown or disallowed values.
+
+## Product chatbot (US-072)
+
+`POST /api/chat` (`app/routes/api.chat.tsx`) answers product questions. It extracts
+search terms (`app/lib/chat/question.ts`, EN/PT/FR stopwords) and detects best-selling
+questions (ranked via `products(sortKey: BEST_SELLING)`), retrieves up to 8 Shopify products
+(`search(types: [PRODUCT], unavailableProducts: SHOW)` in the active language/country, or the
+best-selling list), ranks named-product matches locally (`answer.ts`), then either asks
+Gemini for a grounded answer from the top 6 records (with `bestSellerRank` for best-selling
+questions)
+(`llm.server.ts`, only if `CHAT_LLM_API_KEY` is set) or uses the deterministic top-3
+product fallback. Model JSON is validated and handles are mapped back to trusted Shopify
+records; unknown/malformed/insufficient answers become `{kind: 'unknown'}`, provider
+failures fall back to product cards. Bodies are capped at 4096 bytes, messages at 300
+characters; responses are `private, no-store`. `ChatWidget`
+(`app/components/chat/ChatWidget.tsx`) is mounted in `PageLayout` and uses the shared
+`Dialog`. See [chatbot.md](chatbot.md).
 
 ## Trending page (US-076)
 
@@ -1173,7 +1203,7 @@ See [testing.md](testing.md). In short:
 | Add a sort option | `CATALOG_SORT_OPTIONS` in `app/lib/catalog-sort.ts` (collection and Trending toolbars; Trending excludes options outside `TRENDING_SORTS` in `app/lib/trending.ts`). |
 | Change the Trending selection | Shopify admin only: the `trending` collection's products and sort order. Page and states: `app/routes/trending.tsx`, rules in `app/lib/trending.ts`. See [Trending page](#trending-page-us-076). |
 | Change the home hero, slideshow, story banner or landing browsing | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)` and composes the hero, story banner, featured showcase and collections rail; slideshow UI/autoplay/swipe/pause in `components/product/ProductSlideshow.tsx`; card styles in `components/product/ProductItem.tsx`; horizontal rails in `components/shared/ScrollRail.tsx`; pointer enhancement in `components/home/HeroEnhancer.tsx`; motion CSS in `app/styles/tailwind.css`. See [home-hero.md](home-hero.md). |
-| Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand; `disableZoom` in the page); the 3D tile, its rail entry and the fallback to the photos in `components/product/ProductMediaGallery.tsx`. |
+| Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand; `disableWheelZoom` in the page so touch pinch still zooms); the 3D tile, its rail entry and the fallback to the photos in `components/product/ProductMediaGallery.tsx`. |
 | Change the product image reveal gate | Readiness starts at the lead image in `components/product/ProductMediaGallery.tsx` (`onLeadReady`); the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
 | Change the product gallery layout, rail or zoom | Rules in `app/lib/product-page/media.ts` (order, cells, rail progress, CDN renditions) and `zoom.ts`; UI `components/product/ProductMediaGallery.tsx` and `ProductZoomViewer.tsx`; parallax CSS in `app/styles/tailwind.css`. See [product-page.md](product-page.md). |
 | Change material thumbnails or option selectors | Detection in `app/lib/product-page/option-kind.ts`, thumbnail order in `material-thumb.ts`; UI `components/product/ProductOptionSelector.tsx`. |
@@ -1194,6 +1224,7 @@ See [testing.md](testing.md). In short:
 | Change header/footer navigation | Shopify admin menus `main-menu` / `footer`. The code fallback is `fallbackHeaderMenu()` in `Header.tsx` (footer: `fallbackFooterMenu()` in `Footer.tsx`). Layout is in `components/layout/`. Menu URLs become app paths in `toMenuPath()` (`app/lib/menu.ts`). |
 | Add a test | Unit: `tests/unit/<module>.test.ts`. Component: `tests/components/<group>/<Component>.test.tsx`. E2E: `tests/e2e/<flow>.spec.ts`. See [testing.md](testing.md). |
 | Add an environment variable | `.env.example` (no real secrets), `env.d.ts` if it needs typing (`interface Env`, as for `PRIVATE_ADMIN_API_TOKEN`), and the Oxygen environment. |
+| Change the product chatbot | Questions/stopwords: `app/lib/chat/question.ts`; ranking and answer validation: `answer.ts`; retrieval: `retrieval.server.ts`; Gemini prompt/config/API: `prompt.ts`, `llm.server.ts`; endpoint: `routes/api.chat.tsx`; UI: `components/chat/ChatWidget.tsx`; strings: `chat.*`. Env: `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL`. See [chatbot.md](chatbot.md). |
 
 ## Known issues
 

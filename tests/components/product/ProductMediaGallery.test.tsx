@@ -397,7 +397,7 @@ describe('ProductMediaGallery with a 3D model', () => {
     ).toBeInTheDocument();
   });
 
-  it('loads the viewer with wheel zoom off, so the wheel keeps scrolling the page', async () => {
+  it('loads the viewer with wheel zoom blocked and touch zoom enabled', async () => {
     const {container} = render(
       <ProductMediaGallery images={images(1)} title="Ring" model={model} />,
     );
@@ -407,9 +407,32 @@ describe('ProductMediaGallery with a 3D model', () => {
       expect(element).not.toBeNull();
       return element as HTMLElement;
     });
-    expect(viewer).toHaveAttribute('disable-zoom');
+    expect(viewer).not.toHaveAttribute('disable-zoom');
     expect(viewer).toHaveAttribute('touch-action', 'pan-y');
     expect(viewer).toHaveAttribute('alt', model.altText);
+  });
+
+  it('shows a loading indicator in the tile until the model has loaded', async () => {
+    const {container} = render(
+      <ProductMediaGallery images={images(1)} title="Ring" model={model} />,
+    );
+    fireEvent.click(screen.getByRole('button', {name: 'Rotate in 3D'}));
+    const viewer = await waitFor(() => {
+      const element = container.querySelector('model-viewer');
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    expect(
+      screen.getByRole('status', {name: 'Loading the 3D view…'}),
+    ).toBeInTheDocument();
+
+    fireEvent(viewer, new Event('load'));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('status', {name: 'Loading the 3D view…'}),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it('falls back to the photos when the model fails to load', async () => {

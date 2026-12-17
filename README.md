@@ -69,6 +69,7 @@ npm run dev             # http://localhost:3000
 | `BLOG_PUBLISHER_CLIENT_ID`, `BLOG_PUBLISHER_CLIENT_SECRET` | Local only, for `npm run blog:sync` and `npm run blog:images` (US-044): a Dev Dashboard app with `write_content` (and `write_files` for images), in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/blog.md](docs/blog.md) |
 | `CARE_CONTENT_CLIENT_ID`, `CARE_CONTENT_CLIENT_SECRET` | Local only, for `npm run care:sync` (US-077): a Dev Dashboard app with `read/write_metaobject_definitions`, `read/write_metaobjects` and `read/write_products`, in the store's organization. Not used by the storefront; never deploy or prefix with `PUBLIC_`. See [docs/care.md](docs/care.md) |
 | `PUBLIC_CHECKOUT_DOMAIN` | Checkout domain for analytics consent and the CSP (read in `root.tsx` and `entry.server.tsx`) |
+| `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL` | Server-only US-072 product chatbot: Gemini API key from Google AI Studio, provider (default `gemini`) and model (default `gemini-3.5-flash-lite`). Without a key the deterministic product fallback is used. Never prefix with `PUBLIC_`. See [docs/chatbot.md](docs/chatbot.md) |
 
 With the Shopify CLI linked to the storefront, `npx shopify hydrogen env pull` fills `.env`.
 Never commit `.env` or real tokens.
@@ -168,6 +169,7 @@ See [docs/testing.md](docs/testing.md).
 | [docs/testing.md](docs/testing.md) | Test layout and how to run tests |
 | [docs/blog.md](docs/blog.md) | Blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044) |
 | [docs/care.md](docs/care.md) | Product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077) |
+| [docs/chatbot.md](docs/chatbot.md) | Product chatbot (US-072): retrieval, Gemini grounding and env setup, API contract, fallback and tests |
 | [docs/design.md](docs/design.md) | Domain model and design decisions |
 | [docs/dod.md](docs/dod.md) | Definition of Done |
 | [docs/iterations/](docs/iterations/) | Per-iteration vision, MVP, retrospective |
