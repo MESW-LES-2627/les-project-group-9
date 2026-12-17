@@ -90,6 +90,34 @@ describe('ProductItem quick add', () => {
   });
 });
 
+describe('ProductItem 3D marker', () => {
+  it('shows a 3D marker when the product has a 3D model', () => {
+    render(
+      <ProductItem
+        product={{
+          ...product,
+          media: {nodes: [{__typename: 'Model3d'}]},
+        }}
+      />,
+    );
+
+    expect(screen.getByText('3D')).toBeInTheDocument();
+  });
+
+  it('shows no 3D marker when the product has no 3D model', () => {
+    render(
+      <ProductItem
+        product={{
+          ...product,
+          media: {nodes: [{__typename: 'MediaImage'}]},
+        }}
+      />,
+    );
+
+    expect(screen.queryByText('3D')).not.toBeInTheDocument();
+  });
+});
+
 describe('ProductItem colour swatches', () => {
   const withColours: CatalogProduct = {
     ...product,

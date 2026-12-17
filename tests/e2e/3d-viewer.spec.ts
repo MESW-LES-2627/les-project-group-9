@@ -288,6 +288,40 @@ test('a model that fails to load falls back to the gallery', async ({page}) => {
   await expect(page.getByRole('main').getByText(/error/i)).toHaveCount(0);
 });
 
+test('a product card shows a 3D marker when the product has a model', async ({
+  page,
+}) => {
+  const href = await findProduct(page, true);
+
+  test.skip(!href, 'The active catalog has no product with a 3D model');
+  if (!href) return;
+
+  await page.goto('/collections/all');
+  const card = page
+    .locator('article')
+    .filter({has: page.locator(`a[href="${href}"]`)})
+    .first();
+  await expect(card).toBeVisible();
+  await expect(card.getByText('3D', {exact: true})).toBeVisible();
+});
+
+test('a product card has no 3D marker when the product has no model', async ({
+  page,
+}) => {
+  const href = await findProduct(page, false);
+
+  test.skip(!href, 'Every inspected product has a 3D model; nothing to compare');
+  if (!href) return;
+
+  await page.goto('/collections/all');
+  const card = page
+    .locator('article')
+    .filter({has: page.locator(`a[href="${href}"]`)})
+    .first();
+  await expect(card).toBeVisible();
+  await expect(card.getByText('3D', {exact: true})).toHaveCount(0);
+});
+
 test('a product without a model keeps the image gallery', async ({page}) => {
   const href = await findProduct(page, false);
 

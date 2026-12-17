@@ -104,6 +104,20 @@ describe('ProductItem in each language', () => {
     },
   );
 
+  it.each(['en', 'pt', 'fr'] as const)(
+    '%s: 3D marker keeps its universal label',
+    (code) => {
+      inLocale(
+        code,
+        <ProductItem
+          product={{...product, media: {nodes: [{__typename: 'Model3d'}]}}}
+        />,
+      );
+
+      expect(screen.getByText('3D')).toBeInTheDocument();
+    },
+  );
+
   it.each([
     ['en', 'Sold out'],
     ['pt', 'Esgotado'],

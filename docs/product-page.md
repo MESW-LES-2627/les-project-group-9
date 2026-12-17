@@ -21,6 +21,7 @@ X" are in [architecture.md](architecture.md#product-page-us-079).
 | Information | Details (key facts), Materials, Care instructions (US-077 rules) and Shipping as disclosures with a bold heading and one line icon. "About this piece" below the gallery shows the description with its first paragraph as a lead. | `ProductInfoPanel.tsx`, `ProductDisclosure.tsx`, `CareInstructions.tsx`, `ProductAbout.tsx` |
 | Compact bar | Fixed to the bottom once Add to bag has scrolled out above: title, variant, price, availability and Add to bag; on desktop also compact material/colour selectors. | `CompactPurchaseBar.tsx` |
 | Loading | The existing gate keeps the page behind a skeleton (now matching this layout) until the lead image has decoded, or 8 s. The 3D viewer is outside the gate: its script and model load on demand, with a loading status inside the 3D tile. | `ProductMediaGate.tsx`, `ProductPageSkeleton.tsx`, `Product3dViewer.tsx` |
+| Product card marker | A card shows a small "3D" badge beside the product badge when the product has a `Model3d` in its media (US-016). No Shopify metafield is needed; products without a model show nothing. | `ProductItem.tsx`, `lib/model3d.ts` (`has3dModel`) |
 
 ## Data rules
 

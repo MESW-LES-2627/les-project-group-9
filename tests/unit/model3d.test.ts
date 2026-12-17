@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {pick3dModel, type Model3dMediaNode} from '~/lib/model3d';
+import {has3dModel, pick3dModel, type Model3dMediaNode} from '~/lib/model3d';
 
 const image = (id: string): Model3dMediaNode => ({__typename: 'MediaImage', id});
 
@@ -20,6 +20,22 @@ const baseModel: Model3dMediaNode = {
 const model = (overrides: Partial<Model3dMediaNode> = {}): Model3dMediaNode => ({
   ...baseModel,
   ...overrides,
+});
+
+describe('has3dModel', () => {
+  it('is true when the media contains a 3D model', () => {
+    expect(has3dModel([image('a'), model(), image('b')])).toBe(true);
+  });
+
+  it('is false when the product only has images', () => {
+    expect(has3dModel([image('a'), image('b')])).toBe(false);
+  });
+
+  it('is false when media is empty or missing', () => {
+    expect(has3dModel([])).toBe(false);
+    expect(has3dModel(null)).toBe(false);
+    expect(has3dModel(undefined)).toBe(false);
+  });
 });
 
 describe('pick3dModel', () => {
