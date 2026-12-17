@@ -106,6 +106,7 @@ export const en = {
   'home.intro':
     'Find the pieces that feel like you. Discover new favorites, create your everyday layers and make every detail your own.',
   'home.exploreCollection': 'Explore the collection',
+  'home.exploreFeatured': 'Explore featured pieces',
   'home.exploreTitle': 'Explore {title}',
   'home.exploreAll': 'Explore all pieces',
   'home.heroAlt': 'Explore the Jeweliette collection',
@@ -136,6 +137,9 @@ export const en = {
     'Start with a piece you love. Add the details that make it yours.',
   'home.discoverCollection': 'Discover the collection',
   'home.exploreCollections': 'Explore the collections',
+  'home.discoverEdit': 'Discover the edit',
+  'home.scrollPrevious': 'Scroll back',
+  'home.scrollNext': 'Scroll forward',
   'home.detailsTitle': 'Considered details',
   'home.detailsText':
     'Explore the materials and finishes listed on each product page.',

@@ -239,6 +239,72 @@ html:has([data-product-page]) {
     }
 }
 
+/*
+ * Landing page browsing polish (US-080). Section headings and desktop featured
+ * cards rise gently as they enter the viewport with native view timelines;
+ * the marquee sparkles drift a little. Transform only on content, gated behind
+ * view timeline support and no-preference motion, so unsupported browsers and
+ * reduced-motion visitors get the static landing page.
+ */
+@keyframes landing-rise {
+    from {
+        transform: translateY(18px);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes landing-spark-drift {
+    from {
+        transform: translateY(-4px) rotate(0deg);
+        opacity: 0.7;
+    }
+    to {
+        transform: translateY(4px) rotate(30deg);
+        opacity: 1;
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .landing-reveal {
+            animation: landing-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+
+        .landing-spark {
+            animation: landing-spark-drift linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 40%;
+        }
+    }
+
+    @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+        .landing-card-reveal {
+            animation: landing-rise linear both;
+            animation-timeline: view();
+        }
+
+        [data-landing-reveal='1'] {
+            animation-range: entry 0% entry 50%;
+        }
+
+        [data-landing-reveal='2'] {
+            animation-range: entry 10% entry 60%;
+        }
+
+        [data-landing-reveal='3'] {
+            animation-range: entry 20% entry 70%;
+        }
+
+        [data-landing-reveal='4'] {
+            animation-range: entry 30% entry 80%;
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after {
         scroll-behavior: auto !important;

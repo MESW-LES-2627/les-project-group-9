@@ -23,7 +23,17 @@ vi.mock('@shopify/hydrogen', () => ({
 }));
 
 vi.mock('~/components/product/ProductItem', () => ({
-  ProductItem: ({product}: {product: {title: string}}) => <p data-testid="product">{product.title}</p>,
+  ProductItem: ({
+    product,
+    featured,
+  }: {
+    product: {title: string};
+    featured?: boolean;
+  }) => (
+    <p data-testid="product" data-featured={featured ? 'true' : undefined}>
+      {product.title}
+    </p>
+  ),
 }));
 
 vi.mock('~/components/product/RecommendedProducts', () => ({
@@ -146,7 +156,9 @@ describe('Homepage', () => {
     const heroSection = heroLink.closest('section');
     expect(heroSection).not.toBeNull();
     expect(
-      within(heroSection as HTMLElement).getByRole('link', {name: t('home.viewAll')}),
+      within(heroSection as HTMLElement).getByRole('link', {
+        name: t('home.exploreFeatured'),
+      }),
     ).toHaveAttribute('href', '/collections/picks');
     expect(screen.getByRole('img', {name: 'Hero photo'})).toBeInTheDocument();
     // The story has no image of its own: its first product's image is used.
@@ -160,15 +172,33 @@ describe('Homepage', () => {
     expect(storySection?.querySelector('[data-story-media]')).toHaveClass('story-image');
     expect(storySection?.querySelectorAll('[data-story-rise]')).toHaveLength(4);
     expect(storySection?.querySelector('.story-spark')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getAllByTestId('product')).toHaveLength(2);
+    const featuredProducts = screen.getAllByTestId('product');
+    expect(featuredProducts).toHaveLength(2);
+    expect(featuredProducts[0]).toHaveAttribute('data-featured', 'true');
+    expect(featuredProducts[1]).not.toHaveAttribute('data-featured');
+    expect(featuredProducts[0].closest('[data-landing-reveal]')).toHaveAttribute(
+      'data-landing-reveal',
+      '1',
+    );
     for (const link of screen.getAllByRole('link', {name: t('home.viewAll')})) {
       expect(link).toHaveAttribute('href', '/collections/picks');
     }
+
+    expect(
+      screen.getByRole('link', {name: t('home.discoverEdit')}),
+    ).toHaveAttribute('href', '#featured');
+    expect(screen.getByRole('region', {name: t('home.coveted')})).toHaveAttribute(
+      'id',
+      'featured',
+    );
 
     const collections = screen.getByRole('region', {name: t('home.exploreCollections')});
     // Image without alt text falls back to the collection title; no image shows the title.
     expect(within(collections).getByRole('img', {name: 'Title rings'})).toBeInTheDocument();
     expect(within(collections).getAllByText('Title pearls')).toHaveLength(2);
+    expect(
+      within(collections).getByRole('group', {name: t('home.exploreCollections')}),
+    ).toHaveClass('overflow-x-auto', 'snap-x');
   });
 
   it('uses fallbacks when there are no hero, story, featured pieces or collections', () => {

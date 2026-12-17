@@ -6,6 +6,7 @@ import {ProductItem} from '~/components/product/ProductItem';
 import {ProductSlideshow} from '~/components/product/ProductSlideshow';
 import {RecommendedProducts} from '~/components/product/RecommendedProducts';
 import {HeroEnhancer} from '~/components/home/HeroEnhancer';
+import {ScrollRail} from '~/components/shared/ScrollRail';
 import {
   JEWELIETTE_PRODUCT_CARD_FRAGMENT,
 } from '~/lib/jeweliette-catalog';
@@ -122,10 +123,23 @@ export default function Homepage() {
               prefetch="intent"
               className="inline-flex min-h-11 items-center gap-2 border-b border-ink text-xs uppercase tracking-widest text-ink transition-colors hover:text-bark"
             >
-              {t('home.viewAll')}
+              {t('home.exploreFeatured')}
               <span aria-hidden="true">↗</span>
             </Link>
           </div>
+
+          <a
+            href="#featured"
+            className="hero-rise hero-rise-3 group mt-8 inline-flex min-h-[44px] items-center gap-2 text-[10px] font-medium uppercase tracking-[0.18em] text-bark transition-colors hover:text-primary"
+          >
+            {t('home.discoverEdit')}
+            <span
+              aria-hidden="true"
+              className="inline-block transition-transform duration-300 group-hover:translate-y-0.5"
+            >
+              ↓
+            </span>
+          </a>
         </div>
 
         {topSellingProducts.length ? (
@@ -178,18 +192,19 @@ export default function Homepage() {
 
       <div className="flex min-h-14 flex-wrap items-center justify-around gap-4 bg-primary px-6 py-4 text-xs uppercase tracking-[0.18em] text-white">
         <span>{t('home.madeToLayer')}</span>
-        <span aria-hidden="true">✦</span>
+        <span aria-hidden="true" className="landing-spark">✦</span>
         <span>{t('home.everydayFavorites')}</span>
-        <span aria-hidden="true">✦</span>
+        <span aria-hidden="true" className="landing-spark">✦</span>
         <span>{t('home.uniquelyYours')}</span>
       </div>
 
       <section
-        className="px-[5vw] py-14 tablet:py-20"
+        id="featured"
+        className="scroll-mt-[90px] px-[5vw] py-14 tablet:py-20"
         aria-labelledby="featured-heading"
       >
         <div className="mb-12 flex items-end justify-between gap-6">
-          <div>
+          <div className="landing-reveal">
             <p className="text-xs uppercase tracking-[0.2em] text-primary">
               {t('home.selection')}
             </p>
@@ -204,24 +219,42 @@ export default function Homepage() {
 
           <Link
             to={featuredUrl}
-            className="hidden min-h-11 items-center border-b border-ink text-xs uppercase tracking-widest sm:inline-flex"
+            className="hidden min-h-11 items-center gap-2 border-b border-ink text-xs uppercase tracking-widest sm:inline-flex"
           >
             {t('home.viewAll')}
+            <span aria-hidden="true">↗</span>
           </Link>
         </div>
 
         {featuredProducts.length ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
+          <div
+            className={`-mx-[5vw] flex snap-x snap-mandatory gap-4 overflow-x-auto px-[5vw] pb-4 [scrollbar-width:none] tablet:mx-0 tablet:grid tablet:gap-x-6 tablet:gap-y-12 tablet:overflow-visible tablet:px-0 tablet:pb-0 [&::-webkit-scrollbar]:hidden ${
+              featuredProducts.length === 1
+                ? 'tablet:grid-cols-1 tablet:max-w-[460px]'
+                : featuredProducts.length === 2
+                  ? 'tablet:grid-cols-2'
+                  : featuredProducts.length === 3
+                    ? 'tablet:grid-cols-2 lg:grid-cols-3'
+                    : 'tablet:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:items-start'
+            }`}
+          >
             {featuredProducts.map((product, index) => (
               <div
                 key={product.id}
-                className={
-                  index % 2 === 1
-                    ? 'pt-6 tablet:pt-10'
+                data-landing-reveal={String(Math.min(index + 1, 4))}
+                className={`landing-card-reveal w-[74vw] max-w-[320px] shrink-0 snap-start tablet:w-auto tablet:max-w-none ${
+                  featuredProducts.length === 4
+                    ? index === 1
+                      ? 'lg:mt-10'
+                      : index === 2
+                        ? 'lg:mt-20'
+                        : index === 3
+                          ? 'lg:mt-10'
+                          : ''
                     : ''
-                }
+                }`}
               >
-                <ProductItem product={product} />
+                <ProductItem product={product} featured={index === 0} />
               </div>
             ))}
           </div>
@@ -321,19 +354,25 @@ export default function Homepage() {
           className="px-[5vw] py-14 tablet:py-20"
           aria-labelledby="collections-heading"
         >
-          <p className="text-xs uppercase tracking-[0.2em] text-primary">
-            {t('catalog.nextFavorite')}
-          </p>
+          <div className="landing-reveal">
+            <p className="text-xs uppercase tracking-[0.2em] text-primary">
+              {t('catalog.nextFavorite')}
+            </p>
 
-          <h2
-            id="collections-heading"
-            className="mt-4 font-display text-[clamp(1.875rem,3vw,2.75rem)] leading-none tracking-tight"
+            <h2
+              id="collections-heading"
+              className="mt-4 font-display text-[clamp(1.875rem,3vw,2.75rem)] leading-none tracking-tight"
+            >
+              {t('home.exploreCollections')}
+            </h2>
+          </div>
+
+          <ScrollRail
+            label={t('home.exploreCollections')}
+            className="mt-10"
+            railClassName="-mx-[5vw] px-[5vw] scroll-px-[5vw]"
           >
-            {t('home.exploreCollections')}
-          </h2>
-
-          <div className="mt-10 grid grid-cols-2 md:grid-cols-3 gap-4 lg:grid-cols-4 xl:grid-cols-5">
-            {collections.map((collection) => {
+            {collections.map((collection, index) => {
               const image =
                 collection.image ??
                 collection.products.nodes[0]?.featuredImage;
@@ -343,34 +382,51 @@ export default function Homepage() {
                   key={collection.id}
                   to={`/collections/${collection.handle}`}
                   prefetch="intent"
-                  className="group block"
+                  className="group block w-[72vw] max-w-[300px] shrink-0 snap-start sm:w-[44vw] tablet:w-[34vw] lg:w-[26vw] xl:w-[22vw]"
                 >
-                  <div className="aspect-[0.9] overflow-hidden bg-secondary">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
                     {image ? (
                       <Image
                         data={image}
                         alt={image.altText || collection.title}
                         loading="lazy"
-                        sizes="(min-width: 1024px) 25vw, 50vw"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 72vw"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center px-4 text-center font-display text-xl text-primary">
                         {collection.title}
                       </div>
                     )}
+
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/45 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    />
+
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-4 top-4 bg-paper/90 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary"
+                    >
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-4">
-                    <h3 className="font-display text-xl">
+                  <div className="mt-4 flex items-start justify-between gap-4">
+                    <h3 className="font-display text-xl leading-tight transition-colors group-hover:text-bark">
                       {collection.title}
                     </h3>
-                    <span aria-hidden="true">↗</span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 text-sm transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5"
+                    >
+                      ↗
+                    </span>
                   </div>
                 </Link>
               );
             })}
-          </div>
+          </ScrollRail>
         </section>
       ) : null}
 

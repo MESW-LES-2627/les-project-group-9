@@ -101,6 +101,7 @@ export const fr: Messages = {
   'home.intro':
     'Trouvez les pièces qui vous ressemblent. Découvrez de nouveaux favoris, composez vos superpositions du quotidien et faites de chaque détail le vôtre.',
   'home.exploreCollection': 'Découvrir la collection',
+  'home.exploreFeatured': 'Découvrir les pièces en vedette',
   'home.exploreTitle': 'Découvrir {title}',
   'home.exploreAll': 'Découvrir toutes les pièces',
   'home.heroAlt': 'Découvrir la collection Jeweliette',
@@ -131,6 +132,9 @@ export const fr: Messages = {
     'Commencez par une pièce que vous aimez. Ajoutez les détails qui la rendent unique.',
   'home.discoverCollection': 'Découvrir la collection',
   'home.exploreCollections': 'Découvrir les collections',
+  'home.discoverEdit': 'Découvrir la sélection',
+  'home.scrollPrevious': 'Reculer',
+  'home.scrollNext': 'Avancer',
   'home.detailsTitle': 'Des détails soignés',
   'home.detailsText':
     'Découvrez les matières et finitions indiquées sur chaque fiche produit.',

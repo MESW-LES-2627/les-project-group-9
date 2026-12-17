@@ -43,6 +43,34 @@ The CTA arrow also shifts diagonally on hover and keyboard focus.
   ancestor becomes the nearest scroll container and freezes the banner's view timeline.
   Keep horizontal clipping on the individual framed sections if that wrapper changes.
 
+## Landing browsing and product display
+
+The landing page also focuses on browsing the pieces:
+
+- **Featured showcase**: "Currently coveted" is an asymmetric editorial grid on desktop
+  (the first product wider with a larger title, the others offset in a gentle stagger), a
+  two-column grid on tablet, and a native horizontal snap rail on phones. It adapts to one,
+  two, three or four products; the first product uses `ProductItem`'s `featured` treatment.
+- **Product cards** (`components/product/ProductItem.tsx`): primary image gently zooms on
+  hover and keyboard focus, the secondary image crossfades on hover/focus, quick-add buttons
+  carry the card shadow, and the shared card is used across homepage, collections, Trending
+  and recommendations.
+- **Collections rail**: "Explore the collections" uses `components/shared/ScrollRail.tsx`:
+  native horizontal scroll-snap with editorial 4:5 cards, index labels, hover/focus zoom and
+  arrow cues, plus 44px previous/next buttons for keyboard/precision users. The rail also
+  scrolls sideways while the mouse rests near its left or right edge (stopping when the mouse
+  leaves, moves toward the centre, drags, wheels or the rail reaches that end; disabled under
+  reduced motion), with a mouse wheel while it has room in that direction (at the ends the
+  wheel scrolls the page normally), by click-dragging with the mouse (suppressing accidental
+  link clicks), by touch swipe and by trackpad horizontal gestures. The buttons scroll by
+  about a viewport, disable at the ends and use instant scrolling under reduced motion.
+- **Scroll cue**: the hero copy includes a small "Discover the edit" anchor to `#featured`;
+  native smooth scrolling is used and reduced motion jumps instantly.
+- **Landing motion**: section headings and desktop featured cards rise in with native view
+  timelines (`landing-reveal`, `landing-card-reveal`); the marquee sparkles drift subtly.
+  Only transform is animated on content; reduced motion and browsers without view timelines
+  get the static layout. No new Shopify query is needed.
+
 ## Accessibility and motion rules
 
 - The hero copy, collection links and active featured product are present in the first
