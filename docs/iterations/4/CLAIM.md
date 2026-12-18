@@ -18,8 +18,8 @@ Previous tag: `iter-3`
 | | |
 | This tag (`iter-4`) | <https://github.com/MESW-LES-2627/les-project-group-9/tree/iter-4> |
 | | |
-| Production | https://jeweliette.tiagoanoliveira.pt/ |
-| Staging | https://01ma4hjdb2tyagbtpqkanfy1jb-40b7bbb96c8b22547cd9.myshopify.dev/ |
+| Production | <https://jeweliette.tiagoanoliveira.pt/> |
+| Staging | <https://01ma4hjdb2tyagbtpqkanfy1jb-40b7bbb96c8b22547cd9.myshopify.dev/> |
 | | |
 | CI/CD Pipeline | <https://github.com/MESW-LES-2627/les-project-group-9/actions> |
 | CI/CD and deployment | <https://github.com/MESW-LES-2627/les-project-group-9/blob/iter-4/docs/iterations/4/cicd.md> |
