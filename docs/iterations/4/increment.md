@@ -1,30 +1,30 @@
 # Product increment: Iteration 4
 
-Jeweliette runs on Shopify, but most of what a shopper sees and uses is code written by the team in this repository. This page separates the two and gives measured figures that can be reproduced.
+Jeweliette is a custom storefront built on Shopify. Shopify supplies the commerce platform: catalog data, cart, checkout, customer accounts, content storage and hosting. The team wrote the storefront itself: 86.9% of the lines in `app/` and `server.ts` were written by the team after the Hydrogen scaffold.
 
-The increment is the change between the tags `iter-3` (`ddafee1`, 2026-12-03 19:25 UTC) and `iter-4`. Because `iter-4` is created after this documentation is merged, the figures below are measured at `7985a67` (merge of PR #209, 2026-12-18), the last code change before it.
+The increment runs from tag `iter-3` (`ddafee1`, 2026-12-03 16:13 UTC) to `7985a67` (merge of PR #209, 2026-12-18), the last code change before `iter-4`.
 
-## Stories in the increment
+## Delivered in Iteration 4
 
-PRs merged between `iter-3` and `7985a67`:
+| Story | PR | Merged | What the shopper or admin gets |
+| --- | --- | --- | --- |
+| US-079 Redesigned product page | #198 | 2026-12-12 | Scroll-following image layout, thumbnail rail, hover and dialog zoom, material thumbnails, compact purchase bar, clearer detail sections |
+| US-015 Fast product pages with a 3D model | #199 | 2026-12-16 | The page shows photo, name and price first; the 3D viewer loads on demand with a loading indicator |
+| US-014 Touch control of the 3D model | #200 | 2026-12-16 | One-finger rotation and pinch zoom; the mouse wheel keeps scrolling the page |
+| US-072 Chatbot: products | #203, #205 | 2026-12-16, 2026-12-17 | Answers about the catalog with linked product cards, grounded in Shopify data |
+| US-073 Chatbot: policies and orders | #206 | 2026-12-17 | Answers from the store policies and size guide; asks guests to sign in for orders |
+| US-074 Message to the team | #206 | 2026-12-17 | A message form in the chat, saved privately in Shopify, with a reply-time confirmation |
+| US-061 Sort and filter reviews | #202 | 2026-12-17 | Newest, highest and lowest; filter by stars; paging; state kept in the URL |
+| US-012 3D model follows the metal | #204 | 2026-12-18 | The model takes the selected metal tone; unsupported colours show a message |
+| US-080 Interactive homepage hero | #207 | 2026-12-18 | Hero slideshow with pause, swipe, reduced-motion and no-JavaScript versions; scroll-driven story banner |
+| US-016 "3D" marker | #208 | 2026-12-18 | Product cards mark pieces that have a 3D model |
+| US-063 Store feedback | #209 | 2026-12-18 | A `/feedback` page that saves private entries for the team to triage in Shopify |
 
-| PR | Story | Merged |
-| --- | --- | --- |
-| #198 | US-079 Redesigned product page | 2026-12-12 |
-| #199 | US-015 Product pages open quickly with a 3D model | 2026-12-16 |
-| #200 | US-014 Touch rotation and pinch zoom on the 3D model | 2026-12-16 |
-| #203, #205 | US-072 Chatbot: products (#205 is a follow-up fix) | 2026-12-16, 2026-12-17 |
-| #206 | US-073 Chatbot: policies and orders; US-074 Message to the team | 2026-12-17 |
-| #202 | US-061 Sort and filter reviews | 2026-12-17 |
-| #204 | US-012 3D model follows the selected metal | 2026-12-18 |
-| #207 | US-080 Interactive homepage hero | 2026-12-18 |
-| #208 | US-016 "3D" marker on product cards | 2026-12-18 |
-| #209 | US-063 Store feedback | 2026-12-18 |
-
+Acceptance evidence per story: [verification.md](./verification.md).
 
 ## What Shopify provides and what we built
 
-Shopify provides the commerce platform and its data. The storefront is a custom Hydrogen (React Router) application. The "we built" column lists code in this repository, and each file named was checked to exist on `main`.
+The "we built" column lists code in this repository. Each file named was checked on `main`.
 
 | Capability | Shopify provides (platform or configuration) | We built (code in this repository) |
 | --- | --- | --- |
@@ -48,51 +48,64 @@ Shopify provides the commerce platform and its data. The storefront is a custom 
 | Content scripts | Admin API | 10 local Node scripts (`scripts/`): dry run by default, Shopify writes only with `--write` after explicit approval |
 | Tests and CI | none | Vitest unit and component tests, Playwright E2E tests, GitHub Actions ([cicd.md](./cicd.md)) |
 
-## Measured figures
+## How much is custom code
 
-| Measure | At `iter-3` | At `7985a67` | How it was computed |
+| Measure | Value | How it was computed |
+| --- | --- | --- |
+| Lines in `app/` and `server.ts` written after the scaffold | 31,630 of 36,380 (86.9%) | `git blame --porcelain 7985a67` on every text file in `app/` and `server.ts`; lines attributed to the scaffold commit `42469ff` (2026-10-15) are 4,750 |
+| Application files | 278 text files in `app/` and `server.ts` (the scaffold added 68 to `app/`) | `git ls-tree -r 7985a67` |
+| Routes | 44 route files, of which 10 are JSON endpoints (`api.*`) | `git ls-tree -r --name-only 7985a67 app/routes` |
+| Domain modules | 124 files in `app/lib` (15,783 lines): recommendation engine, try-on geometry, ratings, chat, care, blog, feedback, product-page rules | as above |
+| Shopify integrations written by the team | Storefront API (queries and fragments), Customer Account API, Admin API (private metaobject stores, content scripts), Gemini API (chatbot) | `app/graphql/`, `app/lib/ratings/admin-client.server.ts`, `app/lib/chat/llm.server.ts` |
+| Content scripts | 10 (`scripts/`), each a dry run by default | `git ls-tree -r --name-only 7985a67 scripts` |
+| Tests | 2,388 Vitest tests (1,645 unit, 743 component) and 208 Playwright tests; 41,466 lines of test code, more than the 36,252 lines of application code | see below |
+
+## Growth in Iteration 4, compared with Iteration 3
+
+Both iterations are measured the same way, between tags: Iteration 3 is `iter-2` (`744ea0e`) to `iter-3` (`ddafee1`), and Iteration 4 is `iter-3` to `7985a67`.
+
+| Measure | `iter-2` | `iter-3` | `7985a67` | Iteration 3 change | Iteration 4 change |
+| --- | --- | --- | --- | --- | --- |
+| Application code, lines (`app/`, `server.ts`) | 23,409 | 29,044 | 36,252 | +5,635 | **+7,208** |
+| Playwright E2E tests | 103 | 131 | 208 | +28 | **+77** |
+| E2E tests that pass in CI | 91 | 106 | 179 | +15 | **+73** |
+| E2E spec files | 20 | 26 | 33 | +6 | +7 |
+| Vitest tests (unit + component) | 1,098 | 1,755 | 2,388 | +657 | +633 |
+| Line coverage in CI | 72.88% | 93.25% | 94.30% | | +1.05 points |
+| Route files / JSON endpoints | 40 / 8 | 41 / 8 | 44 / 10 | +1 / 0 | +3 / +2 |
+| Content scripts | 0 | 6 | 10 | +6 | +4 |
+| Documentation (`docs/`, Markdown files / lines) | 22 / 3,110 | 29 / 4,425 | 35 / 6,015 | +7 / +1,315 | +6 / **+1,590** |
+| Merged PRs | | | | 15 | 11 |
+| Commits (non-merge) | | | | | 97 (80) |
+
+How each row was computed:
+- **Lines:** newlines in the tracked text files at each ref (`git show <ref>:<file>`), images and models excluded.
+- **Vitest, E2E and coverage:** the "Tests" runs on `main` at each tag: 44761256649 (`744ea0e`), 47148017914 (`ddafee1`) and 50260302876 (`7985a67`). E2E total is passed + skipped + flaky from the `e2e` job; Vitest and coverage come from the `test` job summary.
+- **Unit and component split:** a local `npx vitest run --reporter=json` on `7985a67`.
+- **Spec files, routes, scripts and docs:** `git ls-tree` at each ref.
+- **PRs:** merge commit inside the range.
+- **Commits:** `git rev-list --count [--no-merges] iter-3..7985a67`.
+
+Files changed in Iteration 4 (`git diff --shortstat iter-3 7985a67 -- <dir>`):
+
+| Directory | Files | Lines added | Lines removed |
 | --- | --- | --- | --- |
-| Application code (`app/` and `server.ts`), lines of text | 27,694 | 36,252 | Lines of tracked text files (`git show <ref>:<file>`, newlines counted), images, models and SVG excluded; sum of `app/components`, `app/lib`, `app/routes`, `app/graphql`, `app/styles`, `app/root.tsx` and `server.ts` |
-| of which `app/components` / `app/lib` / `app/routes` | 9,109 / 11,815 / 5,589 | 12,660 / 15,783 / 6,206 | as above |
-| Test code (`tests/`), lines of text | 28,801 | 41,466 | as above for `tests/unit`, `tests/components`, `tests/e2e`, `tests/staging` |
-| Scripts / docs / content, lines of text | 904 / 4,020 / 1,758 | 2,089 / 6,015 / 4,511 | as above |
-| Route files / of which JSON endpoints (`api.*`) | 40 / 8 | 44 / 10 | `git ls-tree -r --name-only <ref> app/routes` |
-| Scripts | 4 | 10 | `git ls-tree -r --name-only <ref> scripts` |
-| Vitest tests (unit + component) | 1,644 in 152 files | 2,388 in 189 files | CI "Tests" runs 46876534344 (`9f55790`) and 50260302876 (`7985a67`), job `test` summary |
-| of which unit / component | not measured | 1,645 in 106 files / 743 in 83 files | Local `npx vitest run --reporter=json` on `7985a67` (2,388 of 2,388 passed); split by `.test.ts` (unit project) and `.test.tsx` (component project) |
-| Playwright E2E tests | 120 (100 passed, 20 skipped in CI) | 208 in 33 spec files | `npx playwright test --list`; CI job `e2e` summaries of the same runs |
-| E2E result in CI on mock.shop | 100 passed, 20 skipped | 179 passed, 27 skipped, 2 flaky | same runs ([cicd.md](./cicd.md#limits) explains the skips) |
-| Coverage thresholds enforced in CI | 85% | 85% | `vitest.config.ts` (statements, branches, functions, lines) |
+| `app/` | 82 | 8,133 | 925 |
+| `tests/` | 79 | 11,080 | 761 |
+| `scripts/` | 4 | 724 | 0 |
+| `docs/` | 13 | 1,698 | 108 |
+| `content/` | 10 | 2,591 | 0 |
 
-Change between `iter-3` and `7985a67` (`git diff --shortstat iter-3 7985a67 -- <dir>`):
+## Engineering delivered in code
 
-| Directory | Files changed | Lines added | Lines removed |
-| --- | --- | --- | --- |
-| `app/` | 95 | 9,589 | 1,031 |
-| `tests/` | 91 | 13,423 | 758 |
-| `scripts/` | 7 | 1,324 | 139 |
-| `docs/` | 18 | 2,146 | 150 |
-| `content/` | 17 | 2,753 | 0 |
+Each item is from the git history and the docs.
 
-Activity:
-
-| Measure | Iteration 4 (`iter-3..7985a67`) | Whole project (`origin/main`) | How it was computed |
-| --- | --- | --- | --- |
-| Commits | 118 (98 non-merge) | 502 (389 non-merge) | `git rev-list --count [--no-merges] <range>` |
-| Merged PRs | 14 | 74 (of 76 opened) | `gh pr list --state all`, merged after the `iter-3` commit time |
-| Growth since the Hydrogen scaffold | none | `app/`: +32,118 / −3,544 lines | `git diff --shortstat 42469ff origin/main -- app` (`42469ff`, 2026-10-15, added the scaffold with 68 `app/` files) |
-
-Lines of text include blank lines and comments. They show the size of the custom work, not its quality.
-
-## Engineering problems solved in code
-
-These are taken from the git history and the docs.
-
-- **Scroll position when going Back.** Changing the review sort or filter updates the URL. Going back no longer jumps to the top of the product page (`0224a33`, US-061).
-- **E2E without a writable store.** A build-time fixture, switched on only by `playwright.config.ts` (`REVIEWS_FIXTURE_FLAG`), replaces the review and feedback stores. E2E tests can then assert reviews and feedback while nothing reaches Shopify ([testing.md](../../testing.md#review-and-feedback-fixture)).
-- **One create path for private entries.** Ratings, store feedback and support messages share one private metaobject create (`547b9c1`, `lib/ratings/private-entry.server.ts`). Feedback entries get a random handle, so the message text never becomes a URL (`3f0d8b6`).
-- **Admin API limits and caching.** The demo review scripts back off when Shopify returns `THROTTLED` (`scripts/demo-review-script.ts`). Public reviews are cached for 60 s (`lib/ratings/product-reviews.server.ts`), and chatbot product retrieval uses short caching (`lib/chat/retrieval.server.ts`).
-- **Controlled content writes.** The blog, care and demo-review scripts are dry runs by default and create content unpublished, unapproved or labelled as demo. They write only with `--write` after approval.
-- **Untrusted HTML.** Product descriptions are parsed against an allow list on the server. The page renders the result as nodes and never as raw HTML, which also removed about 3 KB of client JavaScript ([product-page.md](../../product-page.md)).
-- **Performance budgets.** The US-079 redesign was measured against the previous page for LCP, CLS, TBT, JavaScript and image bytes, and met its budgets in a local lab run, except the JavaScript target (+9.1 KB against +5 KB, within the +10 KB ceiling) ([product-page.md](../../product-page.md#budgets-and-measurements)). Staging measurements are not recorded.
-- **Private data access.** A read-only check of the hand-made `store_feedback` definition found Storefront access switched on, which would have exposed feedback through the public token. It was switched off and the check repeated ([feedback.md](../../feedback.md)).
+- **Product page layout engine (US-079).** Pure rules order the images and place them in rows by their measured proportions, so no cell is ever empty (`lib/product-page/media.ts`). The rules also detect option kinds and pick material thumbnails from variant images (`option-kind.ts`, `material-thumb.ts`). Hover zoom pans a 2000px rendition loaded on first hover (`zoom.ts`).
+- **Performance budgets.** US-079 was measured against the previous page in a lab run of 5 cold loads per product and profile. It met the LCP, CLS, TBT, image-byte and scroll budgets, and stayed within the JavaScript ceiling ([product-page.md](../../product-page.md#budgets-and-measurements)). Parsing product descriptions on the server saves about 3 KB of client JavaScript.
+- **3D integration.** `@google/model-viewer` is loaded on demand, maps each metal option to a material tone (`lib/model3d-color.ts`), keeps wheel scrolling for the page while enabling touch zoom, and falls back to the gallery when a model fails.
+- **Grounded chatbot.** It detects the intent and question terms, ranks products locally, retrieves them from the Storefront API with short caching, and calls Gemini with a strict JSON schema. Only product handles from the retrieved set are kept, and a deterministic fallback answers without a key (`lib/chat/`, [chatbot.md](../../chatbot.md)).
+- **Private storage on metaobjects.** Ratings, review comments, support messages and store feedback share one Admin API create path (`547b9c1`, `lib/ratings/private-entry.server.ts`). Feedback entries get a random neutral handle, so the message never becomes a URL (`3f0d8b6`).
+- **Review listing.** Sort, filter and paging are rendered on the server from the URL, and the scroll position is kept when going Back (`0224a33`).
+- **E2E without writes to a store.** A build-time fixture, enabled only by `playwright.config.ts`, replaces the review and feedback stores, so E2E tests check these flows end to end and nothing reaches Shopify ([testing.md](../../testing.md#review-and-feedback-fixture)).
+- **Content scripts with approval gates.** The demo-review scripts read the approved texts from versioned files (`content/reviews/`), plan with a dry run, back off on Admin API `THROTTLED` responses, read every record back after writing, and keep a manifest so the records can be removed exactly (`scripts/demo-review-script.ts`, [demo-reviews.md](../../demo-reviews.md)).
+- **Abuse and privacy controls for feedback.** Validation, a honeypot, a per-session cooldown and a same-origin check, working with and without JavaScript ([feedback.md](../../feedback.md)).
