@@ -65,6 +65,10 @@
 
 ## Board
 
+Start of Iteration 4:
+
+![Board at the start of Iteration 4](./board-start.png)
+
 End of Iteration 4:
 
-![Board at the end of Iteration 4](./board.png)
+![Board at the end of Iteration 4](./board-end.png)
