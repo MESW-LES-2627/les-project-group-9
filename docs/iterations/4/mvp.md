@@ -59,11 +59,11 @@ Counts of user stories by milestone and GitHub state on 2026-12-18. A closed iss
 | E10: Slideshow | 2 | 0 | 0 | 0 |
 | E11: Content | 2 | 0 | 0 | 0 |
 | E12: Language | 2 | 0 | 0 | 0 |
-| E13: Non-functional | 0 | 2 | 0 | 0 |
+| E13: Non-functional | 2 | 0 | 0 | 0 |
 | E14: Custom design builder | 0 | 0 | 0 | 8 |
-| E15: Feedback and ratings | 4 | 1 | 0 | 1 |
+| E15: Feedback and ratings | 5 | 0 | 0 | 1 |
 | E16: Preferences profile | 8 | 0 | 0 | 0 |
 | E17: Chatbot | 3 | 0 | 0 | 1 |
-| **Total** | **65** | **3** | **0** | **12** |
+| **Total** | **68** | **0** | **0** | **12** |
 
 The open MVP stories are US-048 (every page works on a phone, #69), US-049 (photos when 3D or AR is unavailable, #70) and US-063 (store feedback, #84). US-063 is implemented (PR #209), but its issue is still open because the PR has no `Closes` reference. Whether US-048 and US-049 were planned for Iteration 4 is not recorded: the Project's Iteration field could not be read.

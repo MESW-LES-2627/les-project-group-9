@@ -6,7 +6,7 @@ Source: GitHub issues of `MESW-LES-2627/les-project-group-9`, read on 2026-12-18
 
 | Milestone | Closed | Open |
 | --- | --- | --- |
-| MVP | 65 | 3 |
+| MVP | 68 | 0 |
 | Post-MVP | 0 | 12 |
 
 Since Iteration 3, US-012, US-061, US-063, US-072, US-073, US-074, US-079 and US-080 moved from the Post-MVP milestone to MVP.
@@ -101,8 +101,8 @@ Since Iteration 3, US-012, US-061, US-063, US-072, US-073, US-074, US-079 and US
 
 ## E13: Non-functional (#17)
 
-- [US-048: As a shopper, I want every page to work on a phone, so that I can shop on any device](https://github.com/MESW-LES-2627/les-project-group-9/issues/69): MVP, open
-- [US-049: As a shopper, I want to still see the piece in photos when my device cannot show 3D or AR, so that I can always judge the product](https://github.com/MESW-LES-2627/les-project-group-9/issues/70): MVP, open
+- [US-048: As a shopper, I want every page to work on a phone, so that I can shop on any device](https://github.com/MESW-LES-2627/les-project-group-9/issues/69): MVP, close
+- [US-049: As a shopper, I want to still see the piece in photos when my device cannot show 3D or AR, so that I can always judge the product](https://github.com/MESW-LES-2627/les-project-group-9/issues/70): MVP, close
 
 ## E14: Custom design builder (#18)
 
@@ -122,7 +122,7 @@ Since Iteration 3, US-012, US-061, US-063, US-072, US-073, US-074, US-079 and US
 - [US-060: As a shopper, I want to read other shoppers' ratings and comments on a product page, so that I can decide with more confidence](https://github.com/MESW-LES-2627/les-project-group-9/issues/81): MVP, closed
 - [US-061: As a shopper, I want to sort and filter reviews, so that I find the ones that matter to me](https://github.com/MESW-LES-2627/les-project-group-9/issues/82): MVP, closed
 - [US-062: As a store admin, I want to approve or hide reviews before they are shown, so that the store stays appropriate](https://github.com/MESW-LES-2627/les-project-group-9/issues/83): Post-MVP, open
-- [US-063: As a shopper, I want to send feedback about the store, so that the team can improve it](https://github.com/MESW-LES-2627/les-project-group-9/issues/84): MVP, open
+- [US-063: As a shopper, I want to send feedback about the store, so that the team can improve it](https://github.com/MESW-LES-2627/les-project-group-9/issues/84): MVP, close
 
 ## E16: Preferences profile (#20)
 

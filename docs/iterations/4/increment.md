@@ -2,7 +2,7 @@
 
 Jeweliette runs on Shopify, but most of what a shopper sees and uses is code written by the team in this repository. This page separates the two and gives measured figures that can be reproduced.
 
-The increment is the change between the tags `iter-3` (`9f55790`, 2026-12-02 11:58 UTC) and `iter-4`. Because `iter-4` is created after this documentation is merged, the figures below are measured at `7985a67` (merge of PR #209, 2026-12-18), the last code change before it.
+The increment is the change between the tags `iter-3` (`ddafee1`, 2026-12-03 19:25 UTC) and `iter-4`. Because `iter-4` is created after this documentation is merged, the figures below are measured at `7985a67` (merge of PR #209, 2026-12-18), the last code change before it.
 
 ## Stories in the increment
 
@@ -10,9 +10,6 @@ PRs merged between `iter-3` and `7985a67`:
 
 | PR | Story | Merged |
 | --- | --- | --- |
-| #194 | US-076 Trending page | 2026-12-02 |
-| #195 | US-077 Care instructions | 2026-12-03 |
-| #196 | Iteration 3 AI log and documentation | 2026-12-03 |
 | #198 | US-079 Redesigned product page | 2026-12-12 |
 | #199 | US-015 Product pages open quickly with a 3D model | 2026-12-16 |
 | #200 | US-014 Touch rotation and pinch zoom on the 3D model | 2026-12-16 |
@@ -24,7 +21,6 @@ PRs merged between `iter-3` and `7985a67`:
 | #208 | US-016 "3D" marker on product cards | 2026-12-18 |
 | #209 | US-063 Store feedback | 2026-12-18 |
 
-US-076 and US-077 are described as Iteration 3 work in the Iteration 3 documents, but they were merged after the `iter-3` tag, so their code is part of this increment. The planned iteration of each story is the `Iteration` field of the GitHub Project, which could not be read for this update (not recorded). Test and acceptance evidence per story: [verification.md](./verification.md).
 
 ## What Shopify provides and what we built
 
@@ -83,7 +79,6 @@ Activity:
 | Measure | Iteration 4 (`iter-3..7985a67`) | Whole project (`origin/main`) | How it was computed |
 | --- | --- | --- | --- |
 | Commits | 118 (98 non-merge) | 502 (389 non-merge) | `git rev-list --count [--no-merges] <range>` |
-| Non-merge commits by author | tiagoanoliveira 52, Beatriz Oziel de Lima 28, Pedro Castro 10, matilde-sousa 8 | see `git shortlog` | `git shortlog -sn --no-merges iter-3..7985a67`. 36 of these are US-079 commits counted three times: 12 pushed to `main`, their 12 reverts, and the 12 re-applied in PR #198 ([repo-health.md](./repo-health.md)) |
 | Merged PRs | 14 | 74 (of 76 opened) | `gh pr list --state all`, merged after the `iter-3` commit time |
 | Growth since the Hydrogen scaffold | none | `app/`: +32,118 / −3,544 lines | `git diff --shortstat 42469ff origin/main -- app` (`42469ff`, 2026-10-15, added the scaffold with 68 `app/` files) |
 
