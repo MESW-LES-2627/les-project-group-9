@@ -31,8 +31,10 @@ POST /feedback (action), in this order:
                                                      invalid_email | invalid_payload
   6. session cooldown: 5 sends per hour          429 too_many_requests
   7. Admin API configured?                       503 unavailable
-  8. createFeedbackStore().save() → createPrivateEntry() (metaobjectCreate)
+  8. createFeedbackStore().save() → createPrivateEntry() (metaobjectCreate) with a
+     neutral handle feedback-<random UUID>; a taken handle is retried once with a new one
                                                  503 unavailable when Shopify fails
+                                                     (or the handle is taken twice)
   9. 303 redirect to /feedback with a one-time session flag → focused confirmation
 ```
 
@@ -157,14 +159,27 @@ Nothing is created by the app or by a script. The app cannot create or change de
 - One marked test entry and one empty submission were sent through the real page; see
   [Staging check](#staging-check-manual-after-the-definition-exists).
 
-### What Shopify does with an entry (seen on 2026-12-18)
+### Handles and stored values
 
-- **Handle:** the app sends no handle, so Shopify derives one from the display name field
-  (`message`), for example `test-us-063-delete-me-testing-the-feedback-form`. The handle
-  and the admin list therefore show the start of the message. It is visible only in the
-  admin (Storefronts access is off), but a message that starts with personal data shows it
-  there too. Sending a neutral handle is a possible follow-up.
-- **`submitted_at`:** the app sends milliseconds; Shopify stores whole seconds (in UTC).
+- **Neutral handle.** Each entry is created with the handle `feedback-` + a random UUID
+  (`newFeedbackHandle()`, `crypto.randomUUID()`, available on Oxygen), for example
+  `feedback-0f8fad5b-d9cb-469f-a165-70867728950e`. It is URL-safe, unique, and carries
+  nothing of the message, the email or the time. Without an explicit handle Shopify derives
+  one from the display name field, so the first test entry on 2026-12-18 (created before
+  this change) has the handle `test-us-063-delete-me-testing-the-feedback-form`; this is
+  what the neutral handle avoids.
+- **Taken handle.** If Shopify refuses the handle as taken (`TAKEN`), the store retries once
+  with a new UUID; a second refusal is a failed save (503, log `[feedback] Not saved:
+  handle_taken`). `createPrivateEntry()` only reports `handle_taken` when a handle was sent,
+  so the US-074 messages (which send none) behave as before. Whether Shopify answers a taken
+  explicit handle with `TAKEN` or another way is not documented (see
+  [architecture.md → Storage](architecture.md#storage-private-metaobjects)); with a random
+  UUID a collision is not expected in practice.
+- **Admin list unchanged.** The definition's display name field is still `message`
+  (checked read-only on 2026-12-18), so the admin list shows each entry by its message and
+  triage works the same way; the handle only appears in the entry's URL and settings.
+- **`submitted_at`** is stored in **whole seconds** (UTC): the app sends milliseconds and
+  Shopify drops them.
 - **No email:** the field is left out of the create and reads back as empty (`null`).
 
 ## For the team: reading and triaging feedback
@@ -197,17 +212,18 @@ Reference: [Metaobject entry created trigger](https://help.shopify.com/en/manual
 
 | Layer | File | What it proves |
 | --- | --- | --- |
-| Unit | `tests/unit/feedback.test.ts` | Normalising, empty and whitespace-only, 1000 vs 1001 code points with emoji, optional and invalid email, message checked first, malformed values, error-to-field mapping, honeypot, cooldown window and tampered lists |
-| Route integration | `tests/unit/feedback-route.test.ts` | The real action and loader with a real signed cookie session and a fake Admin API: the exact `store_feedback` fields (with and without email), the one-time confirmation and no resend on reload, AC2 with the text echoed back, too long, invalid email, body over 16 KB, non-form bodies, cross-origin, 405, honeypot (no write), 429 after five sends and again after an hour, 503 without configuration and for each Shopify failure, no message, email or Shopify text in the logs |
+| Unit | `tests/unit/feedback.test.ts` | The neutral handle (format, URL-safe, unique over 500 calls, only the random identifier, non-UUIDs refused); normalising, empty and whitespace-only, 1000 vs 1001 code points with emoji, optional and invalid email, message checked first, malformed values, error-to-field mapping, honeypot, cooldown window and tampered lists |
+| Route integration | `tests/unit/feedback-route.test.ts` | The real action and loader with a real signed cookie session and a fake Admin API: the exact `store_feedback` input (neutral handle and fields, with and without email), a new handle per entry with nothing of the message or email, one retry with a new handle after `TAKEN` and 503 after a second (code-only log), no retry for other refusals, the one-time confirmation and no resend on reload, AC2 with the text echoed back, too long, invalid email, body over 16 KB, non-form bodies, cross-origin, 405, honeypot (no write), 429 after five sends and again after an hour, 503 without configuration and for each Shopify failure, no message, email or Shopify text in the logs |
 | Plugin | `tests/unit/reviews-fixture-plugin.test.ts` | The E2E build replaces only the feedback store's Admin client import; a normal build fails if the fixture is in it |
 | Component | `tests/components/feedback/FeedbackPage.test.tsx` | The real page through a router stub: labels, counter, privacy link, honeypot hidden from assistive technology and the tab order, AC2 (alert, focus, `aria-invalid`/`aria-describedby`, text kept, no post), clearing the error, too long, invalid email, pending and double submit, focused confirmation, 503 and 429 keeping the text, server-side empty message, PT and FR |
 | Titles | `tests/unit/route-meta.test.ts`, `messages.test.ts` | Page title and every string in EN, PT and FR |
-| E2E | `tests/e2e/feedback.spec.ts` | Footer link to the page; AC1 with a single post and no resend on reload; AC2 empty and whitespace-only with no post; failure and retry; 429; honeypot; cross-site, no-Origin and PUT rejected; without JavaScript (AC2 with focus, a send, a failure); PT and FR; axe (serious and critical) on the form, the error and the confirmation; 44px targets and no sideways scroll at 375px and on desktop |
+| E2E | `tests/e2e/feedback.spec.ts` | Footer link to the page; AC1 with a single post and no resend on reload; AC2 empty and whitespace-only with no post; failure and retry; a taken handle retried without the shopper noticing; 429; honeypot; cross-site, no-Origin and PUT rejected; without JavaScript (AC2 with focus, a send, a failure); PT and FR; axe (serious and critical) on the form, the error and the confirmation; 44px targets and no sideways scroll at 375px and on desktop |
 
 **E2E never writes to a store.** The build that Playwright serves replaces the Admin client
 of `feedback-store.server.ts` with `tests/e2e/fixtures/feedback-admin-client.ts`, which
-accepts each create without a connection and refuses feedback containing the marker in
-`feedback-data.ts` (to test the failure). It uses the same switch and guard as the review
+accepts each create without a connection. It refuses a create without a neutral handle, and
+markers in `feedback-data.ts` make it refuse a save (to test the failure) or answer the first
+handle as taken (to test the retry). It uses the same switch and guard as the review
 fixture ([testing.md → Review and feedback fixture](testing.md#review-and-feedback-fixture)).
 
 **Not automated:** the real `store_feedback` definition and write, how the admin shows the

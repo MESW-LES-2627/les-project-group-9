@@ -85,6 +85,23 @@ export function parseFeedback(input: {
   return {submission: {message: text, email: address || null}};
 }
 
+/** Prefix of every feedback entry handle. */
+export const FEEDBACK_HANDLE_PREFIX = 'feedback-';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * A neutral metaobject handle for one feedback entry: the prefix and a random
+ * UUID, so nothing of the message, the email or the time shows in the handle
+ * (without one, Shopify derives it from the message). URL-safe and unique per
+ * call. `randomId` is for tests only.
+ */
+export function newFeedbackHandle(randomId: () => string = () => crypto.randomUUID()): string {
+  const id = randomId().toLowerCase();
+  if (!UUID.test(id)) throw new Error('Feedback handle needs a UUID');
+  return `${FEEDBACK_HANDLE_PREFIX}${id}`;
+}
+
 /** Whether the hidden honeypot field was filled in (only bots do). */
 export function isHoneypotFilled(value: unknown): boolean {
   return typeof value === 'string' && value.trim() !== '';

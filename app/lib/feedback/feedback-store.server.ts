@@ -5,8 +5,9 @@ import {
   type AdminClient,
   type RatingStoreEnv,
 } from '../ratings/admin-client.server';
-import {createPrivateEntry} from '~/lib/ratings/private-entry.server';
-import type {FeedbackSubmission} from './feedback';
+import {RatingStoreError} from '~/lib/ratings/admin-client.server';
+import {createPrivateEntry, HANDLE_TAKEN} from '~/lib/ratings/private-entry.server';
+import {newFeedbackHandle, type FeedbackSubmission} from './feedback';
 
 /** Metaobject definition type that holds the feedback (docs/feedback.md → Shopify setup). */
 export const STORE_FEEDBACK_METAOBJECT_TYPE = 'store_feedback';
@@ -26,13 +27,20 @@ export interface FeedbackStore {
   ): Promise<void>;
 }
 
+/** Create attempts per save: a taken handle is retried once with a new one. */
+const SAVE_ATTEMPTS = 2;
+
 /** Creates the Shopify-backed store, or `null` when the Admin API is not configured. */
 export function createFeedbackStore(env: RatingStoreEnv): FeedbackStore | null {
   const client = createAdminClient(env);
   return client ? new ShopifyFeedbackStore(client) : null;
 }
 
-/** Feedback as private `store_feedback` metaobjects, one per submission. */
+/**
+ * Feedback as private `store_feedback` metaobjects, one per submission, each
+ * under a neutral random handle (`feedback-<uuid>`). The display name in the
+ * admin is still the message field of the definition.
+ */
 class ShopifyFeedbackStore implements FeedbackStore {
   constructor(private readonly client: AdminClient) {}
 
@@ -49,10 +57,18 @@ class ShopifyFeedbackStore implements FeedbackStore {
     // An optional field is left out rather than sent empty.
     if (email) fields.splice(1, 0, {key: 'email', value: email});
 
-    await createPrivateEntry(
-      this.client,
-      {type: STORE_FEEDBACK_METAOBJECT_TYPE, fields},
-      'storeFeedbackCreate',
-    );
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await createPrivateEntry(
+          this.client,
+          {type: STORE_FEEDBACK_METAOBJECT_TYPE, handle: newFeedbackHandle(), fields},
+          'storeFeedbackCreate',
+        );
+        return;
+      } catch (error) {
+        const taken = error instanceof RatingStoreError && error.code === HANDLE_TAKEN;
+        if (!taken || attempt >= SAVE_ATTEMPTS) throw error;
+      }
+    }
   }
 }

@@ -120,13 +120,27 @@ async function load(cookie: string) {
   };
 }
 
+/** A neutral handle: the prefix and a random lower-case UUID, nothing else. */
+const HANDLE = /^feedback-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 function savedVariables(call = 0) {
   return (
     JSON.parse(String(adminFetch.mock.calls[call]![1]?.body)) as {
-      variables: {metaobject: {type: string; fields: Array<{key: string; value: string}>}};
+      variables: {
+        metaobject: {type: string; handle: string; fields: Array<{key: string; value: string}>};
+      };
     }
   ).variables.metaobject;
 }
+
+const TAKEN = {
+  data: {
+    metaobjectCreate: {
+      metaobject: null,
+      userErrors: [{field: ['metaobject', 'handle'], code: 'TAKEN', message: 'Handle has already been taken'}],
+    },
+  },
+};
 
 describe('POST /feedback', () => {
   it('saves the feedback for the team and confirms it once (AC1)', async () => {
@@ -140,6 +154,7 @@ describe('POST /feedback', () => {
       expect(adminFetch).toHaveBeenCalledTimes(1);
       expect(savedVariables()).toEqual({
         type: 'store_feedback',
+        handle: expect.stringMatching(HANDLE),
         fields: [
           {key: 'message', value: MESSAGE},
           {key: 'language', value: 'pt'},
@@ -283,6 +298,61 @@ describe('POST /feedback', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('sends a new neutral handle each time, with nothing of the message or email', async () => {
+    await post({
+      fields: {[FEEDBACK_FIELD.message]: MESSAGE, [FEEDBACK_FIELD.email]: EMAIL},
+    });
+    await post();
+    const [first, second] = [savedVariables(0).handle, savedVariables(1).handle];
+    expect(first).toMatch(HANDLE);
+    expect(second).toMatch(HANDLE);
+    expect(first).not.toBe(second);
+    for (const handle of [first, second]) {
+      expect(handle).not.toMatch(/size|guide|ana|example/i);
+    }
+  });
+
+  it('retries once with a new handle when Shopify says the handle is taken', async () => {
+    adminFetch
+      .mockImplementationOnce(async () => Response.json(TAKEN))
+      .mockImplementationOnce(async () => Response.json(SAVED));
+    const result = await post();
+
+    expect(result.status).toBe(303);
+    expect(adminFetch).toHaveBeenCalledTimes(2);
+    expect(savedVariables(1).handle).toMatch(HANDLE);
+    expect(savedVariables(1).handle).not.toBe(savedVariables(0).handle);
+    expect(savedVariables(1).fields).toEqual(savedVariables(0).fields);
+  });
+
+  it('fails with 503 and only a code in the logs when the handle is taken twice', async () => {
+    adminFetch.mockImplementation(async () => Response.json(TAKEN));
+    const result = await post({
+      fields: {[FEEDBACK_FIELD.message]: MESSAGE, [FEEDBACK_FIELD.email]: EMAIL},
+    });
+
+    expect(result.status).toBe(503);
+    expect(result.body).toMatchObject({error: 'unavailable'});
+    expect(adminFetch).toHaveBeenCalledTimes(2);
+    expect(errorLog).toHaveBeenCalledWith('[feedback] Not saved:', 'handle_taken');
+    const logs = JSON.stringify(errorLog.mock.calls);
+    expect(logs).not.toContain(MESSAGE);
+    expect(logs).not.toContain(EMAIL);
+    expect(logs).not.toContain('already been taken');
+    expect(logs).not.toContain(savedVariables(0).handle);
+  });
+
+  it('does not retry other refusals', async () => {
+    adminFetch.mockImplementation(async () =>
+      Response.json({
+        data: {metaobjectCreate: {metaobject: null, userErrors: [{field: ['metaobject'], code: 'INVALID', message: 'x'}]}},
+      }),
+    );
+    expect((await post()).status).toBe(503);
+    expect(adminFetch).toHaveBeenCalledTimes(1);
+    expect(errorLog).toHaveBeenCalledWith('[feedback] Not saved:', 'save_rejected');
   });
 
   it('is unavailable when the Admin API is not configured', async () => {

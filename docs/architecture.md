@@ -664,7 +664,8 @@ send feedback about the store: a message and an optional email. The page posts a
 to its own action, so it works without JavaScript. The action checks the origin, the size
 (16 KB), a honeypot, `parseFeedback()` (`app/lib/feedback/feedback.ts`, also run by the form)
 and a cooldown of five sends per hour kept in the session cookie. It then saves a private
-`store_feedback` metaobject through the ratings Admin client (`feedback-store.server.ts` →
+`store_feedback` metaobject under a neutral `feedback-<uuid>` handle (one retry if Shopify
+reports it taken) through the ratings Admin client (`feedback-store.server.ts` →
 `createPrivateEntry()` in `app/lib/ratings/private-entry.server.ts`, shared with the US-074
 messages) and redirects (303) to the page, which shows a one-time confirmation. Only error
 codes are logged. The team reads and triages entries in the Shopify admin. The definition

@@ -6,17 +6,26 @@ import {
   type AdminUserError,
 } from './admin-client.server';
 
-/** A private metaobject entry: its type and field values by key. */
+/**
+ * A private metaobject entry: its type and field values by key. Without a
+ * `handle`, Shopify derives one from the display name field.
+ */
 export type PrivateEntry = {
   type: string;
   fields: Array<{key: string; value: string}>;
+  handle?: string;
 };
+
+/** Error code when Shopify refused an explicit handle because it is in use. */
+export const HANDLE_TAKEN = 'handle_taken';
 
 /**
  * Creates one metaobject entry that only the team reads in the Shopify admin
  * (messages and feedback from shoppers). `operation` names the call in the
  * logs, which carry only error codes and field paths, never values.
- * @throws RatingStoreError when Shopify did not confirm the save.
+ * @throws RatingStoreError when Shopify did not confirm the save: with the
+ * code {@link HANDLE_TAKEN} when an explicit handle was refused as taken,
+ * otherwise `save_rejected`.
  */
 export async function createPrivateEntry(
   client: AdminClient,
@@ -30,8 +39,11 @@ export async function createPrivateEntry(
     } | null;
   }>(ADMIN_PRIVATE_ENTRY_CREATE_MUTATION, {metaobject: entry});
 
-  logUserErrors(operation, metaobjectCreate?.userErrors ?? []);
+  const userErrors = metaobjectCreate?.userErrors ?? [];
+  logUserErrors(operation, userErrors);
   if (!metaobjectCreate?.metaobject) {
-    throw new RatingStoreError('save_rejected');
+    const taken =
+      entry.handle !== undefined && userErrors.some((error) => error.code === 'TAKEN');
+    throw new RatingStoreError(taken ? HANDLE_TAKEN : 'save_rejected');
   }
 }

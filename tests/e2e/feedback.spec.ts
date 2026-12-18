@@ -2,7 +2,7 @@ import {expect, test, type Browser, type Page} from '@playwright/test';
 import {en} from '../../app/lib/messages/en';
 import {fr} from '../../app/lib/messages/fr';
 import {pt} from '../../app/lib/messages/pt';
-import {E2E_FEEDBACK_FAILURE} from './fixtures/feedback-data';
+import {E2E_FEEDBACK_FAILURE, E2E_FEEDBACK_HANDLE_TAKEN_ONCE} from './fixtures/feedback-data';
 import {seriousViolations} from './support/a11y';
 import {sendForm} from './support/api';
 import {expectTouchTarget} from './support/layout';
@@ -114,6 +114,15 @@ test('a failed save keeps the text and lets the shopper try again', async ({page
 
   await send(page, 'Please stock more rings');
   await expect(confirmation(page)).toBeVisible();
+});
+
+test('a taken handle is retried once with a new one and the shopper sees no difference', async ({page}) => {
+  await openFeedback(page);
+  const posts = countPosts(page);
+  // Unique per run, so a reused preview server cannot have seen it.
+  await send(page, `Nice shop ${E2E_FEEDBACK_HANDLE_TAKEN_ONCE} ${Date.now()}`);
+  await expect(confirmation(page)).toBeVisible();
+  expect(posts).toHaveLength(1);
 });
 
 test('a session that sent 5 times in an hour is asked to wait (429)', async ({page}) => {

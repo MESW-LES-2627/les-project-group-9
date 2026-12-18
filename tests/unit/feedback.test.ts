@@ -8,6 +8,7 @@ import {
   isHoneypotFilled,
   MAX_EMAIL_LENGTH,
   MAX_FEEDBACK_LENGTH,
+  newFeedbackHandle,
   parseFeedback,
   recentFeedbackSends,
 } from '../../app/lib/feedback/feedback';
@@ -113,5 +114,32 @@ describe('feedback cooldown', () => {
     expect(recentFeedbackSends([...sends, ...sends], now)).toHaveLength(
       FEEDBACK_SENDS_PER_WINDOW,
     );
+  });
+});
+
+describe('newFeedbackHandle', () => {
+  const HANDLE = /^feedback-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+  it('is the prefix and a random UUID: URL-safe and short', () => {
+    const handle = newFeedbackHandle();
+    expect(handle).toMatch(HANDLE);
+    expect(encodeURIComponent(handle)).toBe(handle);
+    expect(handle.length).toBe(45);
+  });
+
+  it('is different on every call', () => {
+    const handles = new Set(Array.from({length: 500}, () => newFeedbackHandle()));
+    expect(handles.size).toBe(500);
+  });
+
+  it('takes nothing from the feedback, only the random identifier', () => {
+    expect(newFeedbackHandle(() => '0F8FAD5B-D9CB-469F-A165-70867728950E')).toBe(
+      'feedback-0f8fad5b-d9cb-469f-a165-70867728950e',
+    );
+  });
+
+  it('refuses an identifier that is not a UUID', () => {
+    expect(() => newFeedbackHandle(() => 'Lovely shop')).toThrow('UUID');
+    expect(() => newFeedbackHandle(() => '')).toThrow('UUID');
   });
 });
