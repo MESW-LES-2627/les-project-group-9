@@ -1,8 +1,8 @@
 import {useId} from 'react';
 import {Link} from 'react-router';
 import {StarRatingValue} from '~/components/account/StarRating';
-import {formatDate, formatNumber, useLocale, useTranslation} from '~/lib/i18n';
-import type {PublicComment} from '~/lib/ratings/comment-store.server';
+import {ReviewList} from '~/components/product/ReviewList';
+import {formatNumber, useLocale, useTranslation} from '~/lib/i18n';
 import type {ProductReviewsView} from '~/lib/ratings/product-reviews.server';
 import {filledStars, type RatingSummary} from '~/lib/ratings/reviews';
 
@@ -69,7 +69,7 @@ function ReviewsBody({view}: {view: ProductReviewsView}) {
   return (
     <div className="space-y-8">
       <ReviewSummary summary={view.summary} />
-      <ReviewComments comments={view.comments} />
+      <ReviewList list={view.reviews} />
     </div>
   );
 }
@@ -103,43 +103,6 @@ function ReviewSummary({summary}: {summary: RatingSummary}) {
       <p className="text-sm text-primary">
         {t('reviews.count', {count: summary.count})}
       </p>
-    </div>
-  );
-}
-
-function ReviewComments({comments}: {comments: PublicComment[]}) {
-  const t = useTranslation();
-  const {tag} = useLocale();
-  const headingId = useId();
-  if (comments.length === 0) {
-    return <p className="text-sm text-primary">{t('reviews.noComments')}</p>;
-  }
-  return (
-    <div>
-      <h3 id={headingId} className="font-display text-xl">
-        {t('reviews.commentsHeading')}
-      </h3>
-      <ul aria-labelledby={headingId} className="mt-4 divide-y divide-line border-y border-line">
-        {comments.map((comment, index) => (
-          // Comments have no public ID (it would identify the record), and the
-          // list is rendered once per load, so the position is a stable key.
-          // eslint-disable-next-line react/no-array-index-key
-          <li key={index} className="space-y-2 py-5">
-            <StarRatingValue
-              value={comment.rating}
-              label={t('reviews.commentRating', {value: comment.rating})}
-            />
-            <p className="whitespace-pre-line break-words text-sm leading-7 text-ink">
-              {comment.text}
-            </p>
-            <p className="text-xs uppercase tracking-wider text-primary">
-              {t('reviews.verifiedBuyer')}
-              {' · '}
-              <time dateTime={comment.date}>{formatDate(comment.date, tag)}</time>
-            </p>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

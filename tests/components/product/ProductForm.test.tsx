@@ -178,6 +178,20 @@ describe('ProductForm option radio groups (US-079)', () => {
     });
   });
 
+  it('keeps the review list state when the variant changes (US-061)', async () => {
+    window.history.replaceState({}, '', '/?Color=Gold&review_sort=highest&review_rating=5&review_page=2');
+    try {
+      renderForm();
+      await userEvent.click(screen.getByRole('radio', {name: 'Silver'}));
+      expect(mocks.navigate).toHaveBeenCalledWith(
+        '?Color=Silver&review_sort=highest&review_rating=5&review_page=2',
+        {replace: true, preventScrollReset: true},
+      );
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+  });
+
   it('does not navigate when the already selected value is picked', async () => {
     renderForm();
 

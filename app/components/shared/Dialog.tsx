@@ -13,6 +13,8 @@ type DialogProps = {
   children: ReactNode;
   /** Buttons rendered in a row at the bottom of the panel. */
   footer?: ReactNode;
+  /** Optional control aligned with the dialog title (e.g. a visible close button). */
+  headerAction?: ReactNode;
   /** Extra classes for the panel (width, padding). */
   className?: string;
   /** Classes for the content wrapper; empty for full-bleed content. */
@@ -29,6 +31,7 @@ export function Dialog({
   onClose,
   children,
   footer,
+  headerAction,
   className = 'max-w-md p-6',
   bodyClassName = 'mt-3 text-sm leading-7 text-primary',
 }: DialogProps) {
@@ -114,9 +117,12 @@ export function Dialog({
         role="dialog"
         tabIndex={-1}
       >
-        <h2 className="font-display text-2xl text-ink" id={titleId}>
-          {title}
-        </h2>
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="font-display text-2xl text-ink" id={titleId}>
+            {title}
+          </h2>
+          {headerAction}
+        </div>
         <div className={bodyClassName}>{children}</div>
         {footer ? (
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

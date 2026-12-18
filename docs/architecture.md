@@ -13,12 +13,14 @@ the code; anything that was not is marked **unverified**.
 - [Product page (US-079)](#product-page-us-079)
 - [Order ratings (US-058)](#order-ratings-us-058)
 - [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
+- [Sort and filter reviews (US-061)](#sort-and-filter-reviews-us-061)
 - [Session and cart](#session-and-cart)
 - [Customer authentication](#customer-authentication)
 - [Customer profile: favorites, fitting room, preferences](#customer-profile-favorites-fitting-room-preferences)
 - [Front-camera try-on](#front-camera-try-on)
 - [Recommendation engine](#recommendation-engine)
 - [Search and filters](#search-and-filters)
+- [Chatbot (US-072 to US-074)](#chatbot-us-072-to-us-074)
 - [Trending page (US-076)](#trending-page-us-076)
 - [Internationalisation](#internationalisation)
 - [Styling](#styling)
@@ -100,7 +102,7 @@ Request
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
 | Personal | `favorites`, `fitting-room` |
 | Language | `locale` (POST only: sets the language cookie and redirects back) |
-| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
+| JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.chat` (POST only, chatbot, US-072 and US-073), `api.support-messages` (POST only, message to the team, US-074), `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
 | Content | `pages.$handle`, `policies._index`, `policies.$handle`, `blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle` |
 | SEO | `[robots.txt]`, `[sitemap.xml]`, `sitemap.$type.$page[.xml]` |
 | Fallback | `$` (404) |
@@ -626,6 +628,32 @@ surface placement: the piece is drawn on a live selfie face.
   `app/lib/catalog-sort.ts`; `resolveCatalogSort()` falls back to `featured` (the
   collection's default order in the admin) for unknown or disallowed values.
 
+## Chatbot (US-072 to US-074)
+
+`POST /api/chat` (`app/routes/api.chat.tsx`) answers product questions. It extracts
+search terms (`app/lib/chat/question.ts`, EN/PT/FR stopwords) and detects best-selling
+questions (ranked via `products(sortKey: BEST_SELLING)`), retrieves up to 8 Shopify products
+(`search(types: [PRODUCT], unavailableProducts: SHOW)` in the active language/country, or the
+best-selling list), ranks named-product matches locally (`answer.ts`), then either asks
+Gemini for a grounded answer from the top 6 records (with `bestSellerRank` for best-selling
+questions)
+(`llm.server.ts`, only if `CHAT_LLM_API_KEY` is set) or uses the deterministic top-3
+product fallback. Model JSON is validated and handles are mapped back to trusted Shopify
+records; unknown/malformed/insufficient answers become `{kind: 'unknown'}`, provider
+failures fall back to product cards. Bodies are capped at 4096 bytes, messages at 300
+characters; responses are `private, no-store`. `ChatWidget`
+(`app/components/chat/ChatWidget.tsx`) is mounted in `PageLayout` and uses the shared
+`Dialog`.
+
+`app/lib/chat/intent.ts` first decides what a question is about. Shipping, returns
+and sizing questions quote the store policy or the `size-guide` page
+(`store-info.ts`, never reworded by the model); order questions link to the login or
+the orders page without reading order data (US-073). A shopper who wants a person, or
+gets no answer, can send a message: `POST /api/support-messages` validates it
+(`app/lib/support/message.ts`) and saves a private `support_message` metaobject
+through the Admin client shared with the ratings (`message-store.server.ts`, US-074).
+See [chatbot.md](chatbot.md), including the Shopify setup.
+
 ## Trending page (US-076)
 
 `/trending` (`app/routes/trending.tsx`) shows the store's **editorial** Trending selection:
@@ -754,7 +782,8 @@ repository; the decision below is the reference.
 - **Later stories:** comments (US-059) and showing ratings, averages and comments to other
   shoppers (US-060) are described in
   [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060).
-  Still out of scope: sorting/filtering (US-061), a moderation screen in the app (US-062;
+  Sorting and filtering are in [Sort and filter reviews](#sort-and-filter-reviews-us-061).
+  Still out of scope: a moderation screen in the app (US-062;
   comments are reviewed in the Shopify admin for now), store feedback (US-063). No
   `reviews.rating`/`reviews.rating_count` metafields are written.
 
@@ -1051,8 +1080,9 @@ number of **all** verified ratings, plus the published comments (US-060).
   Draft = in review, active = published. The team publishes or hides comments in the Shopify
   admin (Content → Metaobjects). There is no moderation screen in the app (US-062).
 - **Product page:** average (one decimal) and count of every verified rating of the product,
-  with or without a comment. Comments: only published ones, newest first, at most 20, each
-  with its stars, text, "Verified buyer" and the date of its last change. No names, customer
+  with or without a comment. Comments: only published ones, ten at a time with sort and star
+  filter ([US-061](#sort-and-filter-reviews-us-061)), each with its stars, text, "Verified
+  buyer" and its date. No names, customer
   or order IDs are shown or sent to the browser. Without ratings, the page invites the first
   review and links to `/account/orders`.
 
@@ -1066,7 +1096,7 @@ number of **all** verified ratings, plus the published comments (US-060).
 | Product page: reviews as a deferred promise (the page renders first) | `routes/products.$handle.tsx` → `loadProductReviews()` (`lib/ratings/product-reviews.server.ts`) |
 | Average | `listProductRatingValues()` (`rating-store.server.ts`), `summarizeRatings()` (`reviews.ts`) |
 | Published comments | `CommentStore.listPublished()` (`comment-store.server.ts`) |
-| Reviews section | `components/product/ProductReviews.tsx` (reuses `StarRatingValue`) |
+| Reviews section | `components/product/ProductReviews.tsx` (reuses `StarRatingValue`), `ReviewList.tsx` (US-061) |
 
 `POST /api/rating-comments` checks, in this order: method (405, `Allow: POST`), same-origin
 (403 `cross_origin`, same rule as ratings), login (401), Admin configured (503
@@ -1106,8 +1136,8 @@ filter only works on fields marked **filterable** in the definition (Admin API, 
 `product_review_comment`. The ratings listing selects only `product_id` and `rating`
 (aliased `field(key:)`), never customer or order IDs. More than 20 pages of 250 ratings fail
 closed (the section shows an error) rather than show an average of part of the ratings.
-Comments are read newest first (`sortKey: "updated_at"`, at most 4 pages) and filtered to
-published ones in code.
+Comments are read by last edit (`sortKey: "updated_at"`, at most 4 pages of 250, so the 1000
+most recently edited) and filtered to published ones and sorted by review date in code.
 
 ### Shopify setup for comments and reviews (manual, by a store admin)
 
@@ -1141,6 +1171,53 @@ In addition to the [ratings setup](#shopify-setup-manual-by-a-store-admin):
    product page (after the cache expires) until it is published again.
 5. A product without ratings shows the invitation and the link to the orders page.
 
+## Sort and filter reviews (US-061)
+
+On the product page a shopper sorts the written reviews by newest (default), highest or
+lowest rating, shows only one star rating, and loads ten more at a time.
+
+| URL parameter | Values | Default (left out of the URL) |
+| --- | --- | --- |
+| `review_sort` | `highest`, `lowest` | `newest` |
+| `review_rating` | `1` to `5` | every rating |
+| `review_page` | `N`: the first N x 10 reviews | `1` |
+
+- **Where it runs:** on the server, in the product loader. `loadProductReviews()` caches
+  **all** published comments of a product in one entry (key `product-reviews-v2`, same 60 s
+  rules as before) and `listReviews()` (`lib/ratings/review-listing.ts`) sorts, filters and
+  cuts them per request. A link therefore renders the same list for everybody, also without
+  JavaScript, and a choice never reads Shopify again.
+- **Unknown values** are ignored, each on its own. A page past the end shows the whole list.
+- **Order:** by date, newest first; equal dates by record ID. Highest and lowest keep that
+  order between equal ratings. The record ID is used on the server only.
+- **Date:** the comment's `submitted_at` field when it is present and valid, otherwise
+  Shopify's `updatedAt`. The field is optional and the storefront never writes it: real
+  comments keep the date of their last edit. Only the
+  [demo reviews](demo-reviews.md), seeded on 16 December 2026, use it.
+- **Average and total** always cover every rating. The **counts per star** and "Showing X of
+  Y" cover written reviews only: a rating without a comment has nothing to list.
+- **History:** each choice is a history entry, so Back undoes it; none scrolls the page.
+  `useSelectedOptionsInUrl()` (`lib/variant-url.ts`) replaces Hydrogen's hook for this: that one
+  empties `history.state`, so Back to a product page always scrolled to the top.
+  Changing the sort or the filter goes back to the first ten.
+- **Variants:** choosing a colour, material or size keeps all three parameters
+  (`withReviewParams()`), because reviews belong to the product. The loader does not pass
+  them to Shopify as product options.
+- **Labels:** a record whose customer or order ID starts with `demo-customer-` or
+  `demo-order-` shows "Example review" instead of "Verified buyer". This is decided on the
+  server (`isDemoRecord()` in `review-model.ts`); no ID is sent to the browser.
+
+**Accessibility:** the star filter is a labelled group of links (`aria-current` marks the
+choice) and the sort is a native select, all at least 44px. A status region announces the
+result count and the order. Focus stays on the control used; "Show more" moves it to the first
+new review and "Clear filter" to "All". While a choice loads, the old list stays, marked
+`aria-busy`; its fade is off with reduced motion.
+
+**Manual checks** (after a deployment, on a product with more than ten written reviews):
+sort each way; filter by a rating with and without reviews; show more with the keyboard;
+copy the URL to a private window; use Back; change the variant; repeat on a phone and with a
+screen reader in EN, PT and FR.
+
 ## Testing
 
 See [testing.md](testing.md). In short:
@@ -1170,6 +1247,7 @@ See [testing.md](testing.md). In short:
 | Add a product trait for recommendations | `JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT`, `recommendation/types.ts`, `traits.ts`, `weights.ts`, `signals.ts`, plus tests. |
 | Add a catalog filter | Shopify admin (Search & Discovery filters). If it needs a new filter key, extend `allowedKeys` in `readCatalogFilters()` (`app/lib/search.ts`). UI changes go in `CatalogFilters.tsx`. Values backed by metaobjects with a colour or image (e.g. the Color category metafield) show Shopify's `swatch` beside the label. |
 | Gem / colour swatch pictures | Shopify only: the `swatch` field of each `Gem option` entry (Personalize dialog) and the image of the option value's `shopify--color-pattern` entry (variant swatches and filters). |
+| Change the review sort, filter or page size | `REVIEW_SORTS`, `REVIEWS_PER_PAGE` and `listReviews()` in `app/lib/ratings/review-listing.ts`; UI in `components/product/ReviewList.tsx`. See [Sort and filter reviews](#sort-and-filter-reviews-us-061). |
 | Add a sort option | `CATALOG_SORT_OPTIONS` in `app/lib/catalog-sort.ts` (collection and Trending toolbars; Trending excludes options outside `TRENDING_SORTS` in `app/lib/trending.ts`). |
 | Change the Trending selection | Shopify admin only: the `trending` collection's products and sort order. Page and states: `app/routes/trending.tsx`, rules in `app/lib/trending.ts`. See [Trending page](#trending-page-us-076). |
 | Change the home hero slideshow | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)`; UI and autoplay are in `components/product/ProductSlideshow.tsx`. |
@@ -1194,6 +1272,7 @@ See [testing.md](testing.md). In short:
 | Change header/footer navigation | Shopify admin menus `main-menu` / `footer`. The code fallback is `fallbackHeaderMenu()` in `Header.tsx` (footer: `fallbackFooterMenu()` in `Footer.tsx`). Layout is in `components/layout/`. Menu URLs become app paths in `toMenuPath()` (`app/lib/menu.ts`). |
 | Add a test | Unit: `tests/unit/<module>.test.ts`. Component: `tests/components/<group>/<Component>.test.tsx`. E2E: `tests/e2e/<flow>.spec.ts`. See [testing.md](testing.md). |
 | Add an environment variable | `.env.example` (no real secrets), `env.d.ts` if it needs typing (`interface Env`, as for `PRIVATE_ADMIN_API_TOKEN`), and the Oxygen environment. |
+| Change the chatbot | Which source answers: `app/lib/chat/intent.ts`; policy excerpts: `store-info.ts`; message to the team and promised reply time: `app/lib/support/message.ts`, `routes/api.support-messages.tsx`; stopwords: `question.ts`; ranking and answer validation: `answer.ts`; retrieval: `retrieval.server.ts`; Gemini prompt/config/API: `prompt.ts`, `llm.server.ts`; endpoint: `routes/api.chat.tsx`; UI: `components/chat/`; strings: `chat.*`, `support.*`. Env: `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL`. See [chatbot.md](chatbot.md). |
 
 ## Known issues
 

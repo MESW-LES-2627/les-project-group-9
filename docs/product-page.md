@@ -36,6 +36,8 @@ written to Shopify.
   gemstone, gem colour; empty and sentinel metafields are left out. Materials are those of the
   selected colour.
 - **Rating summary**: only when the product has at least one verified rating (US-060 data).
+- **Reviews**: sorted, filtered and paged on the server from the URL (US-061, see
+  [architecture.md](architecture.md#sort-and-filter-reviews-us-061)).
 - **Availability**: "In stock" or "Sold out" from the selected variant; no stock counts.
 - **Shipping**: the existing sentence only. No delivery, return or guarantee claims.
 
@@ -87,7 +89,7 @@ Sold-out values are muted and struck through, and named "{value} (sold out)"
 ## Interaction and accessibility
 
 - **One variant state**: picking a value navigates in place (`?Color=Silver`, `replace`, no
-  scroll reset), as before; the Personalize dialog and the compact bar use the same state.
+  scroll reset), as before, and keeps the review list parameters (US-061); the Personalize dialog and the compact bar use the same state.
 - **One Add to bag**: `ProductForm` with `AddToBagGuard` (allergen confirmation, disabled while
   the profile loads). The compact bar's button clicks that button; it mirrors its label and
   disabled state ("Add to bag", "Adding…", "Sold out").

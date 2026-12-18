@@ -3,6 +3,7 @@ import {Link, useNavigate} from 'react-router';
 import type {MappedProductOptions} from '@shopify/hydrogen';
 import {useTranslation} from '~/lib/i18n';
 import {isColorOption} from '~/lib/options';
+import {withReviewParams} from '~/lib/ratings/review-listing';
 
 type ProductOptionPickerProps = {
   option: MappedProductOptions;
@@ -97,7 +98,11 @@ export function ProductOptionPicker({option, children}: ProductOptionPickerProps
               style={style}
               onClick={() => {
                 if (!selected) {
-                  void navigate(`?${variantUriQuery}`, {
+                  const query = withReviewParams(
+                    variantUriQuery,
+                    new URLSearchParams(window.location.search),
+                  );
+                  void navigate(`?${query}`, {
                     replace: true,
                     preventScrollReset: true,
                   });

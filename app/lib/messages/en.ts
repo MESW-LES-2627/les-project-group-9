@@ -93,6 +93,61 @@ export const en = {
     other: 'View all {count} results',
   },
 
+  // Chatbot (US-072)
+  'chat.open': 'Ask the assistant',
+  'chat.title': 'Shopping assistant',
+  'chat.close': 'Close assistant',
+  'chat.messages': 'Assistant conversation',
+  'chat.intro':
+    'Ask me about a piece, sizing, shipping, returns or your orders.',
+  'chat.inputLabel': 'Your question',
+  'chat.placeholder': 'Ask a question…',
+  'chat.send': 'Send question',
+  'chat.thinking': 'Looking for an answer…',
+  'chat.results': 'Here is what I found:',
+  'chat.unknown':
+    'I do not know the answer to that yet. Try asking in another way, or send your question to our team.',
+  'chat.error':
+    'The assistant is unavailable right now. Please try again.',
+  'chat.retry': 'Try again',
+
+  // Store information, orders and messages to the team (US-073, US-074)
+  'chat.source.shipping': 'From our shipping policy:',
+  'chat.source.returns': 'From our refund policy:',
+  'chat.source.sizing': 'From our size guide:',
+  'chat.sourceLink.shipping': 'Read the full shipping policy',
+  'chat.sourceLink.returns': 'Read the full refund policy',
+  'chat.sourceLink.sizing': 'See the full size guide',
+  'chat.ordersLogin': 'Log in to see your orders and their status.',
+  'chat.loginLink': 'Log in',
+  'chat.ordersReady':
+    'You can see your orders and their status in your account.',
+  'chat.ordersLink': 'See my orders',
+  'chat.handoff':
+    'Of course. Send a message to our team and a person will reply by email.',
+  'support.open': 'Talk to a person',
+  'support.title': 'Message our team',
+  'support.email': 'Your email address',
+  'support.emailHelp': 'We will reply to this address.',
+  'support.message': 'Your message',
+  'support.send': 'Send message',
+  'support.sending': 'Sending…',
+  'support.cancel': 'Back to the assistant',
+  'support.sent': {
+    one: 'Your message was sent to our team. You will get a reply by email within {count} business day.',
+    other:
+      'Your message was sent to our team. You will get a reply by email within {count} business days.',
+  },
+  'support.error.invalid_payload':
+    'We could not read your message. Check it and try again.',
+  'support.error.invalid_email':
+    'Enter a valid email address, such as name@example.com.',
+  'support.error.empty_message': 'Write your message before sending it.',
+  'support.error.message_too_long':
+    'Your message can have at most {max} characters.',
+  'support.error.failed':
+    'Your message was not sent. Please try again in a moment.',
+
   // Cart (shared layout)
   'cart.loading': 'Loading cart',
 
@@ -528,6 +583,22 @@ export const en = {
   'reviews.commentsHeading': 'What shoppers say',
   'reviews.commentRating': 'Rated {value} out of 5',
   'reviews.verifiedBuyer': 'Verified buyer',
+  'reviews.exampleReview': 'Example review',
+  'reviews.sortLabel': 'Sort by',
+  'reviews.sort.newest': 'Newest',
+  'reviews.sort.highest': 'Highest rating',
+  'reviews.sort.lowest': 'Lowest rating',
+  'reviews.filterLabel': 'Filter by rating',
+  'reviews.filter.all': 'All ({count})',
+  'reviews.filter.clear': 'Clear filter',
+  'reviews.showing': {one: 'Showing {shown} of {count} review', other: 'Showing {shown} of {count} reviews'},
+  'reviews.showingFiltered': {
+    one: 'Showing {shown} of {count} review rated {stars} out of 5',
+    other: 'Showing {shown} of {count} reviews rated {stars} out of 5',
+  },
+  'reviews.noneForRating': 'No reviews rated {stars} out of 5.',
+  'reviews.sortedBy': 'Sorted by: {sort}',
+  'reviews.showMore': 'Show more reviews',
   'reviews.noComments': 'No written comments yet.',
   'reviews.empty':
     'No reviews yet. Bought this piece? Rate it from your orders once it has been delivered.',

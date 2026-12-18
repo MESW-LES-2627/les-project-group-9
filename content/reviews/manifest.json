@@ -1,0 +1,1699 @@
+{
+  "store": "xujg7b-as.myshopify.com",
+  "records": [
+    {
+      "number": 55,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-30fd052337065ec5f506565db02772d22fe9c5016c9682ea61123a7425ffa216",
+      "id": "gid://shopify/Metaobject/739894755669"
+    },
+    {
+      "number": 55,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-30fd052337065ec5f506565db02772d22fe9c5016c9682ea61123a7425ffa216",
+      "id": "gid://shopify/Metaobject/739894788437"
+    },
+    {
+      "number": 56,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-9b4d2599c503201ac7cfc50245b66812f1b7ee9854a0fcaaee5182c361df12e2",
+      "id": "gid://shopify/Metaobject/739894821205"
+    },
+    {
+      "number": 56,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-9b4d2599c503201ac7cfc50245b66812f1b7ee9854a0fcaaee5182c361df12e2",
+      "id": "gid://shopify/Metaobject/739894853973"
+    },
+    {
+      "number": 57,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-2b6817be49a5b6d9c845af572b16840f31639e0e3a8aeeca709f670f4a711afb",
+      "id": "gid://shopify/Metaobject/739894886741"
+    },
+    {
+      "number": 57,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-2b6817be49a5b6d9c845af572b16840f31639e0e3a8aeeca709f670f4a711afb",
+      "id": "gid://shopify/Metaobject/739894919509"
+    },
+    {
+      "number": 58,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-559379042e0f7be63fa08c9a3fe3d0bb8f1c4bcaa0208ae3401d0c4fab4a721d",
+      "id": "gid://shopify/Metaobject/739894952277"
+    },
+    {
+      "number": 58,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-559379042e0f7be63fa08c9a3fe3d0bb8f1c4bcaa0208ae3401d0c4fab4a721d",
+      "id": "gid://shopify/Metaobject/739894985045"
+    },
+    {
+      "number": 59,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-642d3b3bbcfd3571473b3f918c1f98e52fb35529d1d0e5895bd458ec81697d15",
+      "id": "gid://shopify/Metaobject/739895017813"
+    },
+    {
+      "number": 59,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-642d3b3bbcfd3571473b3f918c1f98e52fb35529d1d0e5895bd458ec81697d15",
+      "id": "gid://shopify/Metaobject/739895050581"
+    },
+    {
+      "number": 60,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-1589d12c48385e4bda1e62e4a4ff4f05f71cdbfaaf2054d3903b3ab17aceb428",
+      "id": "gid://shopify/Metaobject/739895148885"
+    },
+    {
+      "number": 60,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-1589d12c48385e4bda1e62e4a4ff4f05f71cdbfaaf2054d3903b3ab17aceb428",
+      "id": "gid://shopify/Metaobject/739895181653"
+    },
+    {
+      "number": 61,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-9c340684f6399b1f005f6328f0eaef9583c1cc4f6ac31e57ec196b053b7579a4",
+      "id": "gid://shopify/Metaobject/739895214421"
+    },
+    {
+      "number": 61,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-9c340684f6399b1f005f6328f0eaef9583c1cc4f6ac31e57ec196b053b7579a4",
+      "id": "gid://shopify/Metaobject/739895279957"
+    },
+    {
+      "number": 62,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-5e202ea02fd0a6691097f9f1df1fabd60a406087d30c6ad4a2448ba4fe035d51",
+      "id": "gid://shopify/Metaobject/739895312725"
+    },
+    {
+      "number": 62,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-5e202ea02fd0a6691097f9f1df1fabd60a406087d30c6ad4a2448ba4fe035d51",
+      "id": "gid://shopify/Metaobject/739895345493"
+    },
+    {
+      "number": 63,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-8ec1644078a239d353342706a4bad827e5ceb7b0858bff93b4401b054d8d425b",
+      "id": "gid://shopify/Metaobject/739895378261"
+    },
+    {
+      "number": 63,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-8ec1644078a239d353342706a4bad827e5ceb7b0858bff93b4401b054d8d425b",
+      "id": "gid://shopify/Metaobject/739895411029"
+    },
+    {
+      "number": 64,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-5ea182fc714b88d32ce1558d1c8cb45f9709f1446937da114902906f86933924",
+      "id": "gid://shopify/Metaobject/739895443797"
+    },
+    {
+      "number": 64,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-5ea182fc714b88d32ce1558d1c8cb45f9709f1446937da114902906f86933924",
+      "id": "gid://shopify/Metaobject/739895476565"
+    },
+    {
+      "number": 65,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-07b4df324de764d23071d9f6c82893fd241ffd9736cca2d0f1dc512be1815a95",
+      "id": "gid://shopify/Metaobject/739895509333"
+    },
+    {
+      "number": 65,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-07b4df324de764d23071d9f6c82893fd241ffd9736cca2d0f1dc512be1815a95",
+      "id": "gid://shopify/Metaobject/739895542101"
+    },
+    {
+      "number": 66,
+      "product": "aura-bracelet",
+      "kind": "rating",
+      "handle": "rating-aef5f8eb52c92eeda879d89a04b7e05a183978bca8d0b4e5b980eeeed0839009",
+      "id": "gid://shopify/Metaobject/739895574869"
+    },
+    {
+      "number": 66,
+      "product": "aura-bracelet",
+      "kind": "comment",
+      "handle": "comment-aef5f8eb52c92eeda879d89a04b7e05a183978bca8d0b4e5b980eeeed0839009",
+      "id": "gid://shopify/Metaobject/739895607637"
+    },
+    {
+      "number": 1,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-8bf674eb938ea1b172710e052fbb5b73dfa61381a786491a67bffeb0648c5235",
+      "id": "gid://shopify/Metaobject/739895640405"
+    },
+    {
+      "number": 1,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-8bf674eb938ea1b172710e052fbb5b73dfa61381a786491a67bffeb0648c5235",
+      "id": "gid://shopify/Metaobject/739895673173"
+    },
+    {
+      "number": 2,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-4521b39f4bf8acde4fcb08166e194b3757ec5cf1eb259cee9c66c602dcefd3a5",
+      "id": "gid://shopify/Metaobject/739895705941"
+    },
+    {
+      "number": 2,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-4521b39f4bf8acde4fcb08166e194b3757ec5cf1eb259cee9c66c602dcefd3a5",
+      "id": "gid://shopify/Metaobject/739895738709"
+    },
+    {
+      "number": 3,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-1658488e2fd09c1823608b9a908f66afde9cf82764c07f3898dc5d2171293557",
+      "id": "gid://shopify/Metaobject/739895771477"
+    },
+    {
+      "number": 3,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-1658488e2fd09c1823608b9a908f66afde9cf82764c07f3898dc5d2171293557",
+      "id": "gid://shopify/Metaobject/739895804245"
+    },
+    {
+      "number": 4,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-64d884b7932c89283b1ad405a282a72f0d5b73d54a6f9abfc97b98d470541bf4",
+      "id": "gid://shopify/Metaobject/739895837013"
+    },
+    {
+      "number": 4,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-64d884b7932c89283b1ad405a282a72f0d5b73d54a6f9abfc97b98d470541bf4",
+      "id": "gid://shopify/Metaobject/739895869781"
+    },
+    {
+      "number": 5,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-1f9790e5ac17a0e8e5a30706eecbb53bbdbbc05b5f5b65e04ae5a841828d8bb9",
+      "id": "gid://shopify/Metaobject/739895902549"
+    },
+    {
+      "number": 5,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-1f9790e5ac17a0e8e5a30706eecbb53bbdbbc05b5f5b65e04ae5a841828d8bb9",
+      "id": "gid://shopify/Metaobject/739895935317"
+    },
+    {
+      "number": 6,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-458136cc93fb42edfd4793f6a7faf68939df9ab4ea60d6753701fe74d60c320b",
+      "id": "gid://shopify/Metaobject/739895968085"
+    },
+    {
+      "number": 6,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-458136cc93fb42edfd4793f6a7faf68939df9ab4ea60d6753701fe74d60c320b",
+      "id": "gid://shopify/Metaobject/739896000853"
+    },
+    {
+      "number": 7,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-803b16d4f924750513b9747154fcb8d0d7c3e0704690b9bba568cae44b1329b7",
+      "id": "gid://shopify/Metaobject/739896033621"
+    },
+    {
+      "number": 7,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-803b16d4f924750513b9747154fcb8d0d7c3e0704690b9bba568cae44b1329b7",
+      "id": "gid://shopify/Metaobject/739896066389"
+    },
+    {
+      "number": 8,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-33dedccf8242e5aff869149745829c76730b0a93fe87c11b41f90240b33e1c70",
+      "id": "gid://shopify/Metaobject/739896099157"
+    },
+    {
+      "number": 8,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-33dedccf8242e5aff869149745829c76730b0a93fe87c11b41f90240b33e1c70",
+      "id": "gid://shopify/Metaobject/739896131925"
+    },
+    {
+      "number": 9,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-0ae99189b409c708c7ed7a7919ed04519b443bb4da72999eb277ea24d1bcf871",
+      "id": "gid://shopify/Metaobject/739896164693"
+    },
+    {
+      "number": 9,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-0ae99189b409c708c7ed7a7919ed04519b443bb4da72999eb277ea24d1bcf871",
+      "id": "gid://shopify/Metaobject/739896197461"
+    },
+    {
+      "number": 10,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-e54eb0c0c6680a6ad25f10c0aa0ef24ced30c14d7ff5c4572b9792ec5e2d5de8",
+      "id": "gid://shopify/Metaobject/739896230229"
+    },
+    {
+      "number": 10,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-e54eb0c0c6680a6ad25f10c0aa0ef24ced30c14d7ff5c4572b9792ec5e2d5de8",
+      "id": "gid://shopify/Metaobject/739896262997"
+    },
+    {
+      "number": 11,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-f056607de4986eb606e4482b3f5834dad723abbbce09934cd6ef1165e1ed9df9",
+      "id": "gid://shopify/Metaobject/739896295765"
+    },
+    {
+      "number": 11,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-f056607de4986eb606e4482b3f5834dad723abbbce09934cd6ef1165e1ed9df9",
+      "id": "gid://shopify/Metaobject/739896328533"
+    },
+    {
+      "number": 12,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-db91180068644e61b5c49b6be03dc64f37728f61baa3d97da0dd678d1efa703b",
+      "id": "gid://shopify/Metaobject/739896361301"
+    },
+    {
+      "number": 12,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-db91180068644e61b5c49b6be03dc64f37728f61baa3d97da0dd678d1efa703b",
+      "id": "gid://shopify/Metaobject/739896394069"
+    },
+    {
+      "number": 13,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-a2503f72c18d15edcc04082cad4c6740007ad1b6797e2908657b7c77d681dff0",
+      "id": "gid://shopify/Metaobject/739896426837"
+    },
+    {
+      "number": 13,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-a2503f72c18d15edcc04082cad4c6740007ad1b6797e2908657b7c77d681dff0",
+      "id": "gid://shopify/Metaobject/739896459605"
+    },
+    {
+      "number": 14,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-2fc3dce82f03c61f20338176415d76f5487335f719c90c0f4ab61c86fc3c40ca",
+      "id": "gid://shopify/Metaobject/739896492373"
+    },
+    {
+      "number": 14,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-2fc3dce82f03c61f20338176415d76f5487335f719c90c0f4ab61c86fc3c40ca",
+      "id": "gid://shopify/Metaobject/739896525141"
+    },
+    {
+      "number": 15,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-2901df4966db6f8f83c1f20e4df860e0ec990792c7a52049c2f879575d195f81",
+      "id": "gid://shopify/Metaobject/739896557909"
+    },
+    {
+      "number": 15,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-2901df4966db6f8f83c1f20e4df860e0ec990792c7a52049c2f879575d195f81",
+      "id": "gid://shopify/Metaobject/739896590677"
+    },
+    {
+      "number": 16,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-fdda7ed4dd40846f0d7d18c6d06d088ef04660c1250a681a334fb646cfe19fc7",
+      "id": "gid://shopify/Metaobject/739896623445"
+    },
+    {
+      "number": 16,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-fdda7ed4dd40846f0d7d18c6d06d088ef04660c1250a681a334fb646cfe19fc7",
+      "id": "gid://shopify/Metaobject/739896656213"
+    },
+    {
+      "number": 17,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-3ad5983c32a4c7b362a3c096c44c6db7ca9ac3bccba7db47b3010a49058e5fcc",
+      "id": "gid://shopify/Metaobject/739896688981"
+    },
+    {
+      "number": 17,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-3ad5983c32a4c7b362a3c096c44c6db7ca9ac3bccba7db47b3010a49058e5fcc",
+      "id": "gid://shopify/Metaobject/739896721749"
+    },
+    {
+      "number": 18,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-f4d7dde69896c5cad72ff963b8525612b0fe9b833c92fd574bf3a93a4f774e3f",
+      "id": "gid://shopify/Metaobject/739896754517"
+    },
+    {
+      "number": 18,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-f4d7dde69896c5cad72ff963b8525612b0fe9b833c92fd574bf3a93a4f774e3f",
+      "id": "gid://shopify/Metaobject/739896787285"
+    },
+    {
+      "number": 19,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-1953e8ba6b503cfd177876c2b33b2db4fad03cc3bc6867dd7a14271cbe4a9f22",
+      "id": "gid://shopify/Metaobject/739896820053"
+    },
+    {
+      "number": 19,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-1953e8ba6b503cfd177876c2b33b2db4fad03cc3bc6867dd7a14271cbe4a9f22",
+      "id": "gid://shopify/Metaobject/739896852821"
+    },
+    {
+      "number": 20,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-abe74a7f55bc02d2be21db224357cb11125b41f1ac5c212c148baad33da516d4",
+      "id": "gid://shopify/Metaobject/739896885589"
+    },
+    {
+      "number": 20,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-abe74a7f55bc02d2be21db224357cb11125b41f1ac5c212c148baad33da516d4",
+      "id": "gid://shopify/Metaobject/739896918357"
+    },
+    {
+      "number": 21,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-6975bb4c3403d97f1c3ed4e4a5249672d3cf398d49d8740d896ebcc3970f1328",
+      "id": "gid://shopify/Metaobject/739896983893"
+    },
+    {
+      "number": 21,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-6975bb4c3403d97f1c3ed4e4a5249672d3cf398d49d8740d896ebcc3970f1328",
+      "id": "gid://shopify/Metaobject/739897016661"
+    },
+    {
+      "number": 22,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-237fbbe553b1dd983603ae83a9e8ce2a0c1f1441b402ea1637b20cf83d71c32c",
+      "id": "gid://shopify/Metaobject/739897049429"
+    },
+    {
+      "number": 22,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-237fbbe553b1dd983603ae83a9e8ce2a0c1f1441b402ea1637b20cf83d71c32c",
+      "id": "gid://shopify/Metaobject/739897082197"
+    },
+    {
+      "number": 23,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-0ca3a2368a191ed81a8695a79e60758eb4b29333a732b1e59af7e34037fbcd70",
+      "id": "gid://shopify/Metaobject/739897114965"
+    },
+    {
+      "number": 23,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-0ca3a2368a191ed81a8695a79e60758eb4b29333a732b1e59af7e34037fbcd70",
+      "id": "gid://shopify/Metaobject/739897147733"
+    },
+    {
+      "number": 24,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-f31ee93242e6b38630086ff7772bcc1cfba10982697369a572e124d0564a3d38",
+      "id": "gid://shopify/Metaobject/739897180501"
+    },
+    {
+      "number": 24,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-f31ee93242e6b38630086ff7772bcc1cfba10982697369a572e124d0564a3d38",
+      "id": "gid://shopify/Metaobject/739897213269"
+    },
+    {
+      "number": 25,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-e96dde7d582a0840c1c8c859f1ba12eb8c3cc23938326996b64560d046fa2a3f",
+      "id": "gid://shopify/Metaobject/739897246037"
+    },
+    {
+      "number": 25,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-e96dde7d582a0840c1c8c859f1ba12eb8c3cc23938326996b64560d046fa2a3f",
+      "id": "gid://shopify/Metaobject/739897278805"
+    },
+    {
+      "number": 26,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-c749162bff49e6e8b3caec73d9406e21af8ecc0b8908d50c06617d9017f084f0",
+      "id": "gid://shopify/Metaobject/739897311573"
+    },
+    {
+      "number": 26,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-c749162bff49e6e8b3caec73d9406e21af8ecc0b8908d50c06617d9017f084f0",
+      "id": "gid://shopify/Metaobject/739897344341"
+    },
+    {
+      "number": 27,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-a51dc8108ed8154a4c9b9e845898ff3a2d3729e4353e7bd53ea67eb872edadd6",
+      "id": "gid://shopify/Metaobject/739897377109"
+    },
+    {
+      "number": 27,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-a51dc8108ed8154a4c9b9e845898ff3a2d3729e4353e7bd53ea67eb872edadd6",
+      "id": "gid://shopify/Metaobject/739897409877"
+    },
+    {
+      "number": 28,
+      "product": "crystal-necklace",
+      "kind": "rating",
+      "handle": "rating-60ac88d8fe0628e113a5d5bf247d82724a9f96c0c9681bb607aea8478f1a787d",
+      "id": "gid://shopify/Metaobject/739897442645"
+    },
+    {
+      "number": 28,
+      "product": "crystal-necklace",
+      "kind": "comment",
+      "handle": "comment-60ac88d8fe0628e113a5d5bf247d82724a9f96c0c9681bb607aea8478f1a787d",
+      "id": "gid://shopify/Metaobject/739897475413"
+    },
+    {
+      "number": 67,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-15e16acdfd7d54b12b2c023b4bb75f6f9ae0cf4164497fa0d703c60496b7daa9",
+      "id": "gid://shopify/Metaobject/739897508181"
+    },
+    {
+      "number": 67,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-15e16acdfd7d54b12b2c023b4bb75f6f9ae0cf4164497fa0d703c60496b7daa9",
+      "id": "gid://shopify/Metaobject/739897540949"
+    },
+    {
+      "number": 68,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-813a86a53ca143cbd2300e8b4afaa85f3ea58ef24726c154689d95efa3dbbe65",
+      "id": "gid://shopify/Metaobject/739897573717"
+    },
+    {
+      "number": 68,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-813a86a53ca143cbd2300e8b4afaa85f3ea58ef24726c154689d95efa3dbbe65",
+      "id": "gid://shopify/Metaobject/739897606485"
+    },
+    {
+      "number": 69,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-1e48bd6b714a5e2239f2373539f5d8d718d7457657f1f515385f2b08c3766022",
+      "id": "gid://shopify/Metaobject/739897639253"
+    },
+    {
+      "number": 69,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-1e48bd6b714a5e2239f2373539f5d8d718d7457657f1f515385f2b08c3766022",
+      "id": "gid://shopify/Metaobject/739897672021"
+    },
+    {
+      "number": 70,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-c0dd89bc048aa4c79b8eadd2b4cac599d3e8a6737586d83e0f8dbf1032e35f93",
+      "id": "gid://shopify/Metaobject/739897704789"
+    },
+    {
+      "number": 70,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-c0dd89bc048aa4c79b8eadd2b4cac599d3e8a6737586d83e0f8dbf1032e35f93",
+      "id": "gid://shopify/Metaobject/739897737557"
+    },
+    {
+      "number": 71,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-d6b70e1f208e28fe211e739c85a0380a1fadd866da3306f5a7b8f55188388bce",
+      "id": "gid://shopify/Metaobject/739897770325"
+    },
+    {
+      "number": 71,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-d6b70e1f208e28fe211e739c85a0380a1fadd866da3306f5a7b8f55188388bce",
+      "id": "gid://shopify/Metaobject/739897803093"
+    },
+    {
+      "number": 72,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-00a48d31a1c9c2543127f96fe47fb85c74c67fd17f1b62fbb8e2489294ac9152",
+      "id": "gid://shopify/Metaobject/739897835861"
+    },
+    {
+      "number": 72,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-00a48d31a1c9c2543127f96fe47fb85c74c67fd17f1b62fbb8e2489294ac9152",
+      "id": "gid://shopify/Metaobject/739897868629"
+    },
+    {
+      "number": 73,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-0433102011b6ed9cd0da2d3b680651004131a3e3d2f236a74e15e076dea5e8cb",
+      "id": "gid://shopify/Metaobject/739897901397"
+    },
+    {
+      "number": 73,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-0433102011b6ed9cd0da2d3b680651004131a3e3d2f236a74e15e076dea5e8cb",
+      "id": "gid://shopify/Metaobject/739897934165"
+    },
+    {
+      "number": 74,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-177d85dd35271e4fd92d971092e16f40e422eb17b23431cd3c75b73eb1063e41",
+      "id": "gid://shopify/Metaobject/739897966933"
+    },
+    {
+      "number": 74,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-177d85dd35271e4fd92d971092e16f40e422eb17b23431cd3c75b73eb1063e41",
+      "id": "gid://shopify/Metaobject/739897999701"
+    },
+    {
+      "number": 75,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-b5cb976891a52b821091eadce3dc2827e7ac3658f3155e470bd5f8f715fec504",
+      "id": "gid://shopify/Metaobject/739898032469"
+    },
+    {
+      "number": 75,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-b5cb976891a52b821091eadce3dc2827e7ac3658f3155e470bd5f8f715fec504",
+      "id": "gid://shopify/Metaobject/739898065237"
+    },
+    {
+      "number": 76,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-58b35f97c09441eaa58ade8be545749188477d236b55eab62336cf78a589884c",
+      "id": "gid://shopify/Metaobject/739898098005"
+    },
+    {
+      "number": 76,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-58b35f97c09441eaa58ade8be545749188477d236b55eab62336cf78a589884c",
+      "id": "gid://shopify/Metaobject/739898130773"
+    },
+    {
+      "number": 77,
+      "product": "customizable-round-signet-ring",
+      "kind": "rating",
+      "handle": "rating-8422ed40e653845d4bd3d2a3d7ccca8a93d32c1e4c07b01eabe097fefe5084d9",
+      "id": "gid://shopify/Metaobject/739898163541"
+    },
+    {
+      "number": 77,
+      "product": "customizable-round-signet-ring",
+      "kind": "comment",
+      "handle": "comment-8422ed40e653845d4bd3d2a3d7ccca8a93d32c1e4c07b01eabe097fefe5084d9",
+      "id": "gid://shopify/Metaobject/739898196309"
+    },
+    {
+      "number": 29,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-73a1352c3ca04db56c4da9d3f77c7048661e7b4c4aef2e80a7566fe9cbe64022",
+      "id": "gid://shopify/Metaobject/739898229077"
+    },
+    {
+      "number": 29,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-73a1352c3ca04db56c4da9d3f77c7048661e7b4c4aef2e80a7566fe9cbe64022",
+      "id": "gid://shopify/Metaobject/739898261845"
+    },
+    {
+      "number": 30,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-3cb33b13f0b274b55fa94973ffbec30dd6d7726df69ba8f09c0f4bddd32692cf",
+      "id": "gid://shopify/Metaobject/739898294613"
+    },
+    {
+      "number": 30,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-3cb33b13f0b274b55fa94973ffbec30dd6d7726df69ba8f09c0f4bddd32692cf",
+      "id": "gid://shopify/Metaobject/739898327381"
+    },
+    {
+      "number": 31,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-9c57532067cc0fe464b8ce1a22b8e082e2a2ab4ef2ab339e9b3d4298620defa6",
+      "id": "gid://shopify/Metaobject/739898360149"
+    },
+    {
+      "number": 31,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-9c57532067cc0fe464b8ce1a22b8e082e2a2ab4ef2ab339e9b3d4298620defa6",
+      "id": "gid://shopify/Metaobject/739898392917"
+    },
+    {
+      "number": 32,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-4561d404f07e9e82dd847d8b49b7b2100d61ef0d79836a4068deb2d97f135641",
+      "id": "gid://shopify/Metaobject/739898425685"
+    },
+    {
+      "number": 32,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-4561d404f07e9e82dd847d8b49b7b2100d61ef0d79836a4068deb2d97f135641",
+      "id": "gid://shopify/Metaobject/739898458453"
+    },
+    {
+      "number": 33,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-fb711f1162542f2911da517ff36e84be5dd81f7db305050e4bfd978f941842e1",
+      "id": "gid://shopify/Metaobject/739898491221"
+    },
+    {
+      "number": 33,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-fb711f1162542f2911da517ff36e84be5dd81f7db305050e4bfd978f941842e1",
+      "id": "gid://shopify/Metaobject/739898523989"
+    },
+    {
+      "number": 34,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-c54f7360d2197dc00a3b4cb9877aa1f3e61cf3a0bc1e6e432fd9a0cb11c9cc58",
+      "id": "gid://shopify/Metaobject/739898556757"
+    },
+    {
+      "number": 34,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-c54f7360d2197dc00a3b4cb9877aa1f3e61cf3a0bc1e6e432fd9a0cb11c9cc58",
+      "id": "gid://shopify/Metaobject/739898589525"
+    },
+    {
+      "number": 35,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-792b17d4f3b04c1afe3074aac1410897cedb8e2112e8f4ced2ddfe998fb9d656",
+      "id": "gid://shopify/Metaobject/739898622293"
+    },
+    {
+      "number": 35,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-792b17d4f3b04c1afe3074aac1410897cedb8e2112e8f4ced2ddfe998fb9d656",
+      "id": "gid://shopify/Metaobject/739898655061"
+    },
+    {
+      "number": 36,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-d30bac7e72e95c649a687b5e393a6d6b05d7d701e65ccf9ac1bf21695a88d8cd",
+      "id": "gid://shopify/Metaobject/739898687829"
+    },
+    {
+      "number": 36,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-d30bac7e72e95c649a687b5e393a6d6b05d7d701e65ccf9ac1bf21695a88d8cd",
+      "id": "gid://shopify/Metaobject/739898720597"
+    },
+    {
+      "number": 37,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-077c0af426a68925f34ed97e5787dde4f3721ce6a030260f3bf0d6e30c460803",
+      "id": "gid://shopify/Metaobject/739898753365"
+    },
+    {
+      "number": 37,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-077c0af426a68925f34ed97e5787dde4f3721ce6a030260f3bf0d6e30c460803",
+      "id": "gid://shopify/Metaobject/739898786133"
+    },
+    {
+      "number": 38,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-b142d9604e22603e8069a5baffdd6b7feaf72e0d10c790122be2af8ab06da0e4",
+      "id": "gid://shopify/Metaobject/739898818901"
+    },
+    {
+      "number": 38,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-b142d9604e22603e8069a5baffdd6b7feaf72e0d10c790122be2af8ab06da0e4",
+      "id": "gid://shopify/Metaobject/739898851669"
+    },
+    {
+      "number": 39,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-5f93079569992199c3d597dcbaad6d9337f5c784aa5f0d7c053a8ee446125cd8",
+      "id": "gid://shopify/Metaobject/739898884437"
+    },
+    {
+      "number": 39,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-5f93079569992199c3d597dcbaad6d9337f5c784aa5f0d7c053a8ee446125cd8",
+      "id": "gid://shopify/Metaobject/739898917205"
+    },
+    {
+      "number": 40,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-2cd7194fedb85038df0d228278164a1b992280332857bdc8c5a25f6bfba9a77a",
+      "id": "gid://shopify/Metaobject/739898949973"
+    },
+    {
+      "number": 40,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-2cd7194fedb85038df0d228278164a1b992280332857bdc8c5a25f6bfba9a77a",
+      "id": "gid://shopify/Metaobject/739898982741"
+    },
+    {
+      "number": 41,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-a694557a8005bb02179712f1a35d5490d2a78600d383543026235cd6902690ac",
+      "id": "gid://shopify/Metaobject/739899015509"
+    },
+    {
+      "number": 41,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-a694557a8005bb02179712f1a35d5490d2a78600d383543026235cd6902690ac",
+      "id": "gid://shopify/Metaobject/739899048277"
+    },
+    {
+      "number": 42,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-44398b341b0daa5a5276dfe5867262ae2f6cccd27770ee932b43734868b6cd54",
+      "id": "gid://shopify/Metaobject/739899081045"
+    },
+    {
+      "number": 42,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-44398b341b0daa5a5276dfe5867262ae2f6cccd27770ee932b43734868b6cd54",
+      "id": "gid://shopify/Metaobject/739899113813"
+    },
+    {
+      "number": 43,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-2e8f05cb11eba7fd902616904ea73a716ad9014be7e90face1e88061ebcfcb3b",
+      "id": "gid://shopify/Metaobject/739899146581"
+    },
+    {
+      "number": 43,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-2e8f05cb11eba7fd902616904ea73a716ad9014be7e90face1e88061ebcfcb3b",
+      "id": "gid://shopify/Metaobject/739899179349"
+    },
+    {
+      "number": 44,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-396e2c1ae83fd6fbb7a4d716be84a3c6663978779d19ed43cf1713bc7febbca9",
+      "id": "gid://shopify/Metaobject/739899212117"
+    },
+    {
+      "number": 44,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-396e2c1ae83fd6fbb7a4d716be84a3c6663978779d19ed43cf1713bc7febbca9",
+      "id": "gid://shopify/Metaobject/739899244885"
+    },
+    {
+      "number": 45,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-a97876f1b454eeba61815d4d6f8ce8966d703588d75dc65045146e4cf6a94fc6",
+      "id": "gid://shopify/Metaobject/739899277653"
+    },
+    {
+      "number": 45,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-a97876f1b454eeba61815d4d6f8ce8966d703588d75dc65045146e4cf6a94fc6",
+      "id": "gid://shopify/Metaobject/739899310421"
+    },
+    {
+      "number": 46,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-6f62704be62c768bb10cf02bb9ef7ed3a60811d92b715bcad065aee79847b022",
+      "id": "gid://shopify/Metaobject/739899343189"
+    },
+    {
+      "number": 46,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-6f62704be62c768bb10cf02bb9ef7ed3a60811d92b715bcad065aee79847b022",
+      "id": "gid://shopify/Metaobject/739899375957"
+    },
+    {
+      "number": 47,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-567d752d5e1920719e6e1309782d325e1059d1de9601a3a7c2409d94eec43044",
+      "id": "gid://shopify/Metaobject/739899408725"
+    },
+    {
+      "number": 47,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-567d752d5e1920719e6e1309782d325e1059d1de9601a3a7c2409d94eec43044",
+      "id": "gid://shopify/Metaobject/739899441493"
+    },
+    {
+      "number": 48,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-6094b788ecb7b49e974c78e2f9b0dd5a46128b2b68b7cea85073ec235dedb29a",
+      "id": "gid://shopify/Metaobject/739899474261"
+    },
+    {
+      "number": 48,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-6094b788ecb7b49e974c78e2f9b0dd5a46128b2b68b7cea85073ec235dedb29a",
+      "id": "gid://shopify/Metaobject/739899507029"
+    },
+    {
+      "number": 49,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-54ef9fb1f5819c3e1faf07a9d4539d3b2e719acbc0a50328d4cc48a9dd0a436a",
+      "id": "gid://shopify/Metaobject/739899539797"
+    },
+    {
+      "number": 49,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-54ef9fb1f5819c3e1faf07a9d4539d3b2e719acbc0a50328d4cc48a9dd0a436a",
+      "id": "gid://shopify/Metaobject/739899572565"
+    },
+    {
+      "number": 50,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-2ae28335f1d46fdd593cd30df3d4ba2f471d25ea7890a4359fb1af757dce079d",
+      "id": "gid://shopify/Metaobject/739899605333"
+    },
+    {
+      "number": 50,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-2ae28335f1d46fdd593cd30df3d4ba2f471d25ea7890a4359fb1af757dce079d",
+      "id": "gid://shopify/Metaobject/739899638101"
+    },
+    {
+      "number": 51,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-45d0b880f8cb49f38e4ac67fbc0706d27c4f360d4a7cf6dac2a3f6b758803b32",
+      "id": "gid://shopify/Metaobject/739899670869"
+    },
+    {
+      "number": 51,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-45d0b880f8cb49f38e4ac67fbc0706d27c4f360d4a7cf6dac2a3f6b758803b32",
+      "id": "gid://shopify/Metaobject/739899703637"
+    },
+    {
+      "number": 52,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-f745f93d2ba0c2dfa1f6f4be3ca0d2c341928705e1bd742c4e47da862aab4689",
+      "id": "gid://shopify/Metaobject/739899736405"
+    },
+    {
+      "number": 52,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-f745f93d2ba0c2dfa1f6f4be3ca0d2c341928705e1bd742c4e47da862aab4689",
+      "id": "gid://shopify/Metaobject/739899769173"
+    },
+    {
+      "number": 53,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-bab308cbda441e88a86ae68014e6a3401912a160f8abd8aa9ae91bf3a61eb1ff",
+      "id": "gid://shopify/Metaobject/739899801941"
+    },
+    {
+      "number": 53,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-bab308cbda441e88a86ae68014e6a3401912a160f8abd8aa9ae91bf3a61eb1ff",
+      "id": "gid://shopify/Metaobject/739899834709"
+    },
+    {
+      "number": 54,
+      "product": "gold-butterfly-earrings",
+      "kind": "rating",
+      "handle": "rating-d821debe79259bc75f2e77c5ec00cbc347dbd84daeb4566394b0e7b5bc982aa1",
+      "id": "gid://shopify/Metaobject/739899867477"
+    },
+    {
+      "number": 54,
+      "product": "gold-butterfly-earrings",
+      "kind": "comment",
+      "handle": "comment-d821debe79259bc75f2e77c5ec00cbc347dbd84daeb4566394b0e7b5bc982aa1",
+      "id": "gid://shopify/Metaobject/739899900245"
+    },
+    {
+      "number": 88,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-fd5f4ad970b5dd99e336ad08124a25028e331770859da49b1a33963a494da70a",
+      "id": "gid://shopify/Metaobject/739899933013"
+    },
+    {
+      "number": 88,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-fd5f4ad970b5dd99e336ad08124a25028e331770859da49b1a33963a494da70a",
+      "id": "gid://shopify/Metaobject/739899965781"
+    },
+    {
+      "number": 89,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-7aeb34976ca4b8ce9fcda458dd025333c39a7688626d31f36d8f427efb8b54d4",
+      "id": "gid://shopify/Metaobject/739899998549"
+    },
+    {
+      "number": 89,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-7aeb34976ca4b8ce9fcda458dd025333c39a7688626d31f36d8f427efb8b54d4",
+      "id": "gid://shopify/Metaobject/739900064085"
+    },
+    {
+      "number": 90,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-9275e33eb01de852633bbb6adb5510344e2636100fb03603612269dcebc98cec",
+      "id": "gid://shopify/Metaobject/739900096853"
+    },
+    {
+      "number": 90,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-9275e33eb01de852633bbb6adb5510344e2636100fb03603612269dcebc98cec",
+      "id": "gid://shopify/Metaobject/739900129621"
+    },
+    {
+      "number": 91,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-744c1574dbb5aac6c42768e3bd5cfe628084239282c51deb7ddb68504966480f",
+      "id": "gid://shopify/Metaobject/739900227925"
+    },
+    {
+      "number": 91,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-744c1574dbb5aac6c42768e3bd5cfe628084239282c51deb7ddb68504966480f",
+      "id": "gid://shopify/Metaobject/739900260693"
+    },
+    {
+      "number": 92,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-8524e11eb9b18fa9a8d5bf956c57ff4245ccaafcd83fb523f0e78add36f14d1f",
+      "id": "gid://shopify/Metaobject/739900293461"
+    },
+    {
+      "number": 92,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-8524e11eb9b18fa9a8d5bf956c57ff4245ccaafcd83fb523f0e78add36f14d1f",
+      "id": "gid://shopify/Metaobject/739900326229"
+    },
+    {
+      "number": 93,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-80a548d3559cc2757e47268a5d789eb2a1ef7f24a4adc6f9333ec22de128e387",
+      "id": "gid://shopify/Metaobject/739900358997"
+    },
+    {
+      "number": 93,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-80a548d3559cc2757e47268a5d789eb2a1ef7f24a4adc6f9333ec22de128e387",
+      "id": "gid://shopify/Metaobject/739900391765"
+    },
+    {
+      "number": 94,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-b7ec163d18a8d06c2f62ee185b7babd8afffc992e9b832aad0122a3ec41864d3",
+      "id": "gid://shopify/Metaobject/739900424533"
+    },
+    {
+      "number": 94,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-b7ec163d18a8d06c2f62ee185b7babd8afffc992e9b832aad0122a3ec41864d3",
+      "id": "gid://shopify/Metaobject/739900457301"
+    },
+    {
+      "number": 95,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-0c5b7154fdfa4c608249742923e4ce2508897d53c75770eb0d212eafcbd78196",
+      "id": "gid://shopify/Metaobject/739900490069"
+    },
+    {
+      "number": 95,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-0c5b7154fdfa4c608249742923e4ce2508897d53c75770eb0d212eafcbd78196",
+      "id": "gid://shopify/Metaobject/739900522837"
+    },
+    {
+      "number": 96,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-f13054470ee1a3197a72232121db12a27041e05da1fa9c64a1c970dcbc3a141c",
+      "id": "gid://shopify/Metaobject/739900555605"
+    },
+    {
+      "number": 96,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-f13054470ee1a3197a72232121db12a27041e05da1fa9c64a1c970dcbc3a141c",
+      "id": "gid://shopify/Metaobject/739900588373"
+    },
+    {
+      "number": 97,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "rating",
+      "handle": "rating-1fbc9683bc122bd320d2e6172b16a0177420924286772b364cf8a6e784a048e4",
+      "id": "gid://shopify/Metaobject/739900621141"
+    },
+    {
+      "number": 97,
+      "product": "heart-watch-with-animal-engraving",
+      "kind": "comment",
+      "handle": "comment-1fbc9683bc122bd320d2e6172b16a0177420924286772b364cf8a6e784a048e4",
+      "id": "gid://shopify/Metaobject/739900653909"
+    },
+    {
+      "number": 98,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-917405ed448fcd1318f0542d31a21dbe763334c8aa5c22f36ef09cdff5044055",
+      "id": "gid://shopify/Metaobject/739900719445"
+    },
+    {
+      "number": 98,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-917405ed448fcd1318f0542d31a21dbe763334c8aa5c22f36ef09cdff5044055",
+      "id": "gid://shopify/Metaobject/739900752213"
+    },
+    {
+      "number": 99,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-82ca847e5d22a0eda0dbd6d234aeff73e01601a43af16c2809401e2748e91462",
+      "id": "gid://shopify/Metaobject/739900784981"
+    },
+    {
+      "number": 99,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-82ca847e5d22a0eda0dbd6d234aeff73e01601a43af16c2809401e2748e91462",
+      "id": "gid://shopify/Metaobject/739900817749"
+    },
+    {
+      "number": 100,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-2744cc90682fa42cdbf2192e8778ea80d180a85f91d0a31bc0f62bbd419076e2",
+      "id": "gid://shopify/Metaobject/739900850517"
+    },
+    {
+      "number": 100,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-2744cc90682fa42cdbf2192e8778ea80d180a85f91d0a31bc0f62bbd419076e2",
+      "id": "gid://shopify/Metaobject/739900883285"
+    },
+    {
+      "number": 101,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-b72a3b70d59a06ea23c506699a652efb7d480013ba8b0f251fa37cefb8c5e2c5",
+      "id": "gid://shopify/Metaobject/739900916053"
+    },
+    {
+      "number": 101,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-b72a3b70d59a06ea23c506699a652efb7d480013ba8b0f251fa37cefb8c5e2c5",
+      "id": "gid://shopify/Metaobject/739900948821"
+    },
+    {
+      "number": 102,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-5c8b63a1ceb1dd787a367799b20a7116a4ac52d2ce786d5987b40538da43b334",
+      "id": "gid://shopify/Metaobject/739900981589"
+    },
+    {
+      "number": 102,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-5c8b63a1ceb1dd787a367799b20a7116a4ac52d2ce786d5987b40538da43b334",
+      "id": "gid://shopify/Metaobject/739901014357"
+    },
+    {
+      "number": 103,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-08d820340233adcfc797d87f3d637b6cb3f819360515b84ab5c38bab56c46d28",
+      "id": "gid://shopify/Metaobject/739901047125"
+    },
+    {
+      "number": 103,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-08d820340233adcfc797d87f3d637b6cb3f819360515b84ab5c38bab56c46d28",
+      "id": "gid://shopify/Metaobject/739901079893"
+    },
+    {
+      "number": 104,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-a1f44d5451666e63164dfd30707a94c198588d26670e5dabbe86ffc2275cb6c8",
+      "id": "gid://shopify/Metaobject/739901112661"
+    },
+    {
+      "number": 104,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-a1f44d5451666e63164dfd30707a94c198588d26670e5dabbe86ffc2275cb6c8",
+      "id": "gid://shopify/Metaobject/739901145429"
+    },
+    {
+      "number": 105,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-fec8387d263dca97a0372528cc0f395de077aaf239794787398e6fd8a3813442",
+      "id": "gid://shopify/Metaobject/739901178197"
+    },
+    {
+      "number": 105,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-fec8387d263dca97a0372528cc0f395de077aaf239794787398e6fd8a3813442",
+      "id": "gid://shopify/Metaobject/739901210965"
+    },
+    {
+      "number": 106,
+      "product": "marea-earrings",
+      "kind": "rating",
+      "handle": "rating-de7a6eb06227fcbaf1ab27dc71e1c1b482d08be34f04ad61cecd85f6452ce8f5",
+      "id": "gid://shopify/Metaobject/739901243733"
+    },
+    {
+      "number": 106,
+      "product": "marea-earrings",
+      "kind": "comment",
+      "handle": "comment-de7a6eb06227fcbaf1ab27dc71e1c1b482d08be34f04ad61cecd85f6452ce8f5",
+      "id": "gid://shopify/Metaobject/739901276501"
+    },
+    {
+      "number": 107,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-7cea6c129233d8f84bdbaf1e3d74aa0267486e73b2aab419dd4ba631989c7345",
+      "id": "gid://shopify/Metaobject/739901342037"
+    },
+    {
+      "number": 107,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-7cea6c129233d8f84bdbaf1e3d74aa0267486e73b2aab419dd4ba631989c7345",
+      "id": "gid://shopify/Metaobject/739901374805"
+    },
+    {
+      "number": 108,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-d8c1276cf5cdc62f3e78df626b6c49f7e7161a701ad3ffb1f37eb3a946112a8f",
+      "id": "gid://shopify/Metaobject/739901407573"
+    },
+    {
+      "number": 108,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-d8c1276cf5cdc62f3e78df626b6c49f7e7161a701ad3ffb1f37eb3a946112a8f",
+      "id": "gid://shopify/Metaobject/739901440341"
+    },
+    {
+      "number": 109,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-24a7b358c77570185fd6b13edfa3e69ca19a053348ff87d413c3de71c7e09c1a",
+      "id": "gid://shopify/Metaobject/739901473109"
+    },
+    {
+      "number": 109,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-24a7b358c77570185fd6b13edfa3e69ca19a053348ff87d413c3de71c7e09c1a",
+      "id": "gid://shopify/Metaobject/739901505877"
+    },
+    {
+      "number": 110,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-b4d7e0fd4b4f34e7ef96a095e74be62e4edafc286351bbd7b4ab3edfed4a1af7",
+      "id": "gid://shopify/Metaobject/739901538645"
+    },
+    {
+      "number": 110,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-b4d7e0fd4b4f34e7ef96a095e74be62e4edafc286351bbd7b4ab3edfed4a1af7",
+      "id": "gid://shopify/Metaobject/739901571413"
+    },
+    {
+      "number": 111,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-da51a9304053dfb1e6f963c589ec4cb69b284d11ae86cc85512433e2c1f7a274",
+      "id": "gid://shopify/Metaobject/739901604181"
+    },
+    {
+      "number": 111,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-da51a9304053dfb1e6f963c589ec4cb69b284d11ae86cc85512433e2c1f7a274",
+      "id": "gid://shopify/Metaobject/739901636949"
+    },
+    {
+      "number": 112,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-cf54c9b4b25cb5c950db23ad1022cd976af4e63e29fc3357451006311e59980d",
+      "id": "gid://shopify/Metaobject/739901669717"
+    },
+    {
+      "number": 112,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-cf54c9b4b25cb5c950db23ad1022cd976af4e63e29fc3357451006311e59980d",
+      "id": "gid://shopify/Metaobject/739901702485"
+    },
+    {
+      "number": 113,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-6054a3d7610c6158a85c67ae06dfeb7182cc87dd21d3a19739ed6d5523ff6a1f",
+      "id": "gid://shopify/Metaobject/739901735253"
+    },
+    {
+      "number": 113,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-6054a3d7610c6158a85c67ae06dfeb7182cc87dd21d3a19739ed6d5523ff6a1f",
+      "id": "gid://shopify/Metaobject/739901768021"
+    },
+    {
+      "number": 114,
+      "product": "moonlight-eye-bangle",
+      "kind": "rating",
+      "handle": "rating-4937be4d30625abc7c2e9735a238c2154c36ec09d31e064180d6e98eb37517d3",
+      "id": "gid://shopify/Metaobject/739901800789"
+    },
+    {
+      "number": 114,
+      "product": "moonlight-eye-bangle",
+      "kind": "comment",
+      "handle": "comment-4937be4d30625abc7c2e9735a238c2154c36ec09d31e064180d6e98eb37517d3",
+      "id": "gid://shopify/Metaobject/739901833557"
+    },
+    {
+      "number": 78,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-9b1b7307d4863be18c2f506ca98d8e6c208f7cfd063da3f2f67d94ffd2ade791",
+      "id": "gid://shopify/Metaobject/739901866325"
+    },
+    {
+      "number": 78,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-9b1b7307d4863be18c2f506ca98d8e6c208f7cfd063da3f2f67d94ffd2ade791",
+      "id": "gid://shopify/Metaobject/739901899093"
+    },
+    {
+      "number": 79,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-702b8f4cef04c472d0f0643600536442ea3fc3e74b43a4902c8f6f5b1406130e",
+      "id": "gid://shopify/Metaobject/739901931861"
+    },
+    {
+      "number": 79,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-702b8f4cef04c472d0f0643600536442ea3fc3e74b43a4902c8f6f5b1406130e",
+      "id": "gid://shopify/Metaobject/739901964629"
+    },
+    {
+      "number": 80,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-2a978af3e1307ce8527aeb67776d421646a0fe2e794f160e108977907c6eaa7b",
+      "id": "gid://shopify/Metaobject/739901997397"
+    },
+    {
+      "number": 80,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-2a978af3e1307ce8527aeb67776d421646a0fe2e794f160e108977907c6eaa7b",
+      "id": "gid://shopify/Metaobject/739902030165"
+    },
+    {
+      "number": 81,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-c2d375613a4dc4f52ded24fe9d622374a2ebe18da6379d1bd465d90a0e6abebe",
+      "id": "gid://shopify/Metaobject/739902062933"
+    },
+    {
+      "number": 81,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-c2d375613a4dc4f52ded24fe9d622374a2ebe18da6379d1bd465d90a0e6abebe",
+      "id": "gid://shopify/Metaobject/739902095701"
+    },
+    {
+      "number": 82,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-274a19b20243a5bb8f200e771cf7f60ae68b6748b631c6b9a1318f5d1c51204e",
+      "id": "gid://shopify/Metaobject/739902128469"
+    },
+    {
+      "number": 82,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-274a19b20243a5bb8f200e771cf7f60ae68b6748b631c6b9a1318f5d1c51204e",
+      "id": "gid://shopify/Metaobject/739902161237"
+    },
+    {
+      "number": 83,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-97390ebb461addf01c9bf7848428f90cee38e00e3c172e46b410655460608009",
+      "id": "gid://shopify/Metaobject/739902194005"
+    },
+    {
+      "number": 83,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-97390ebb461addf01c9bf7848428f90cee38e00e3c172e46b410655460608009",
+      "id": "gid://shopify/Metaobject/739902226773"
+    },
+    {
+      "number": 84,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-464f2ed6afc682d84154c318af37ccdd120438276a6207c2e25af495d338dfb3",
+      "id": "gid://shopify/Metaobject/739902292309"
+    },
+    {
+      "number": 84,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-464f2ed6afc682d84154c318af37ccdd120438276a6207c2e25af495d338dfb3",
+      "id": "gid://shopify/Metaobject/739902357845"
+    },
+    {
+      "number": 85,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-95bd105a7f7b806defe16265381a8c476b9d4a329084f0369150d8cdd91bfb5a",
+      "id": "gid://shopify/Metaobject/739902390613"
+    },
+    {
+      "number": 85,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-95bd105a7f7b806defe16265381a8c476b9d4a329084f0369150d8cdd91bfb5a",
+      "id": "gid://shopify/Metaobject/739902423381"
+    },
+    {
+      "number": 86,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-3caa70b77977120ec6bf0046c5aad4c68a296869319bbc95410e1b32d506bde3",
+      "id": "gid://shopify/Metaobject/739902456149"
+    },
+    {
+      "number": 86,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-3caa70b77977120ec6bf0046c5aad4c68a296869319bbc95410e1b32d506bde3",
+      "id": "gid://shopify/Metaobject/739902488917"
+    },
+    {
+      "number": 87,
+      "product": "teardrop-pave-necklace",
+      "kind": "rating",
+      "handle": "rating-558b31b716d0667ab7a58640834074d3a65a00a09b7cd647f68a1dd81490f3d8",
+      "id": "gid://shopify/Metaobject/739902521685"
+    },
+    {
+      "number": 87,
+      "product": "teardrop-pave-necklace",
+      "kind": "comment",
+      "handle": "comment-558b31b716d0667ab7a58640834074d3a65a00a09b7cd647f68a1dd81490f3d8",
+      "id": "gid://shopify/Metaobject/739902554453"
+    },
+    {
+      "number": 115,
+      "product": "turtle-hoop-charm",
+      "kind": "rating",
+      "handle": "rating-40bf96def8e03a281551cd45934ca6daf31266d5d43b57aa45b19bcd91db6c60",
+      "id": "gid://shopify/Metaobject/739902587221"
+    },
+    {
+      "number": 115,
+      "product": "turtle-hoop-charm",
+      "kind": "comment",
+      "handle": "comment-40bf96def8e03a281551cd45934ca6daf31266d5d43b57aa45b19bcd91db6c60",
+      "id": "gid://shopify/Metaobject/739902619989"
+    },
+    {
+      "number": 116,
+      "product": "turtle-hoop-charm",
+      "kind": "rating",
+      "handle": "rating-ee036becd8422ddedb7e107e7a2a1c8807ab2eaf0b8abdc5e6a7ae792d9dabb0",
+      "id": "gid://shopify/Metaobject/739902685525"
+    },
+    {
+      "number": 116,
+      "product": "turtle-hoop-charm",
+      "kind": "comment",
+      "handle": "comment-ee036becd8422ddedb7e107e7a2a1c8807ab2eaf0b8abdc5e6a7ae792d9dabb0",
+      "id": "gid://shopify/Metaobject/739902718293"
+    },
+    {
+      "number": 117,
+      "product": "turtle-hoop-charm",
+      "kind": "rating",
+      "handle": "rating-4f416612b763c285223dfcf6865c0ed250481d1ccf18fbf2a2900c8ed637e417",
+      "id": "gid://shopify/Metaobject/739902751061"
+    },
+    {
+      "number": 117,
+      "product": "turtle-hoop-charm",
+      "kind": "comment",
+      "handle": "comment-4f416612b763c285223dfcf6865c0ed250481d1ccf18fbf2a2900c8ed637e417",
+      "id": "gid://shopify/Metaobject/739902783829"
+    },
+    {
+      "number": 118,
+      "product": "turtle-hoop-charm",
+      "kind": "rating",
+      "handle": "rating-7d9cb7889d867cc9fada36f8530e741a01c5d825da248908245019835cdcd462",
+      "id": "gid://shopify/Metaobject/739902816597"
+    },
+    {
+      "number": 118,
+      "product": "turtle-hoop-charm",
+      "kind": "comment",
+      "handle": "comment-7d9cb7889d867cc9fada36f8530e741a01c5d825da248908245019835cdcd462",
+      "id": "gid://shopify/Metaobject/739902849365"
+    },
+    {
+      "number": 119,
+      "product": "turtle-hoop-charm",
+      "kind": "rating",
+      "handle": "rating-d18baa1ca4000029cce78e3b8b3131a2685d5c8b4b96255f0403ca7a0167034e",
+      "id": "gid://shopify/Metaobject/739902882133"
+    },
+    {
+      "number": 119,
+      "product": "turtle-hoop-charm",
+      "kind": "comment",
+      "handle": "comment-d18baa1ca4000029cce78e3b8b3131a2685d5c8b4b96255f0403ca7a0167034e",
+      "id": "gid://shopify/Metaobject/739902914901"
+    },
+    {
+      "number": 120,
+      "product": "turtle-hoop-charm",
+      "kind": "rating",
+      "handle": "rating-49ed6f956d336862a1cc92126ef3f165c3138529aecfde5dad64b2374ce19602",
+      "id": "gid://shopify/Metaobject/739902947669"
+    },
+    {
+      "number": 120,
+      "product": "turtle-hoop-charm",
+      "kind": "comment",
+      "handle": "comment-49ed6f956d336862a1cc92126ef3f165c3138529aecfde5dad64b2374ce19602",
+      "id": "gid://shopify/Metaobject/739902980437"
+    },
+    {
+      "number": 121,
+      "product": "turtle-hoop-charm",
+      "kind": "rating",
+      "handle": "rating-044a1f04e3eb7bec7a8d6c41c08229feae4f53765f3c5abdae0577763f9e5e46",
+      "id": "gid://shopify/Metaobject/739903013205"
+    },
+    {
+      "number": 121,
+      "product": "turtle-hoop-charm",
+      "kind": "comment",
+      "handle": "comment-044a1f04e3eb7bec7a8d6c41c08229feae4f53765f3c5abdae0577763f9e5e46",
+      "id": "gid://shopify/Metaobject/739903045973"
+    }
+  ]
+}
