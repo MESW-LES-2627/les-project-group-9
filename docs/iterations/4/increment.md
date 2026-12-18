@@ -83,7 +83,7 @@ Activity:
 | Measure | Iteration 4 (`iter-3..7985a67`) | Whole project (`origin/main`) | How it was computed |
 | --- | --- | --- | --- |
 | Commits | 118 (98 non-merge) | 502 (389 non-merge) | `git rev-list --count [--no-merges] <range>` |
-| Non-merge commits by author | tiagoanoliveira 52, Beatriz Oziel de Lima 28, Pedro Castro 10, matilde-sousa 8 | see `git shortlog` | `git shortlog -sn --no-merges iter-3..7985a67`. 24 of these commits are the US-079 commits pushed to `main` and reverted, with their re-application ([repo-health.md](./repo-health.md)) |
+| Non-merge commits by author | tiagoanoliveira 52, Beatriz Oziel de Lima 28, Pedro Castro 10, matilde-sousa 8 | see `git shortlog` | `git shortlog -sn --no-merges iter-3..7985a67`. 36 of these are US-079 commits counted three times: 12 pushed to `main`, their 12 reverts, and the 12 re-applied in PR #198 ([repo-health.md](./repo-health.md)) |
 | Merged PRs | 14 | 74 (of 76 opened) | `gh pr list --state all`, merged after the `iter-3` commit time |
 | Growth since the Hydrogen scaffold | none | `app/`: +32,118 / −3,544 lines | `git diff --shortstat 42469ff origin/main -- app` (`42469ff`, 2026-10-15, added the scaffold with 68 `app/` files) |
 
