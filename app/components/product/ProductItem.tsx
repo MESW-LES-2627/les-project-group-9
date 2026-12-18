@@ -11,9 +11,18 @@ import {ProductBadge} from '~/components/product/ProductBadge';
 import {AllergenBadge} from '~/components/product/AllergenBadge';
 import {AddToBagGuard} from '~/components/product/AddToBagGuard';
 
-type Props = {product: CatalogProduct; loading?: 'eager' | 'lazy'};
+type Props = {
+  product: CatalogProduct;
+  loading?: 'eager' | 'lazy';
+  /** Larger editorial card used for the homepage spotlight (US-080). */
+  featured?: boolean;
+};
 
-export function ProductItem({product, loading = 'lazy'}: Props) {
+export function ProductItem({
+  product,
+  loading = 'lazy',
+  featured = false,
+}: Props) {
   const t = useTranslation();
   const [variantImage, setVariantImage] = useState<CatalogImage | null>(null);
 
@@ -45,7 +54,7 @@ export function ProductItem({product, loading = 'lazy'}: Props) {
     '[@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100';
 
   const buttonBase =
-    'flex min-h-10 w-full items-center justify-center px-3 text-[11px] font-medium uppercase tracking-widest transition-colors';
+    'flex min-h-10 w-full items-center justify-center px-3 text-[11px] font-medium uppercase tracking-widest shadow-stack transition-colors';
 
   return (
     <article className="group min-w-0">
@@ -62,7 +71,7 @@ export function ProductItem({product, loading = 'lazy'}: Props) {
               alt={primary.altText || product.title}
               loading={loading}
               sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] group-focus-within:scale-[1.03]"
             />
           ) : null}
 
@@ -72,7 +81,7 @@ export function ProductItem({product, loading = 'lazy'}: Props) {
               alt=""
               loading="lazy"
               sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw"
-              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100"
+              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100"
             />
           ) : null}
         </Link>
@@ -134,13 +143,17 @@ export function ProductItem({product, loading = 'lazy'}: Props) {
           <Link
             to={url}
             prefetch="intent"
-            className="block truncate font-display text-base leading-tight text-ink hover:text-bark"
+            className={`block truncate font-display leading-tight text-ink transition-colors hover:text-bark ${
+              featured ? 'text-lg lg:text-xl' : 'text-base'
+            }`}
           >
             {product.title}
           </Link>
         </div>
 
-        <div className="shrink-0 text-sm text-ink">
+        <div
+          className={`shrink-0 text-ink ${featured ? 'text-base' : 'text-sm'}`}
+        >
           {isRange ? (
             <span className="mr-1 text-xs text-primary">
               {t('product.from')}

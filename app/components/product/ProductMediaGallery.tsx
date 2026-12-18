@@ -2,6 +2,7 @@ import {lazy, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {Image} from '@shopify/hydrogen';
 import type {CatalogImage} from '~/lib/jeweliette-catalog';
 import type {Product3dModel} from '~/lib/model3d';
+import {resolveModelColor} from '~/lib/model3d-color';
 import {useTranslation} from '~/lib/i18n';
 import {MEDIA, mediaMatches} from '~/lib/media-query';
 import {Icon} from '~/components/shared/Icon';
@@ -27,6 +28,8 @@ type Props = {
   /** Product images in display order (selected variant image first). */
   images: CatalogImage[];
   model?: Product3dModel | null;
+  selectedColor?: string | null;
+  defaultColor?: string | null;
   title: string;
   /** Called once the lead image has loaded and decoded (the page's loading gate). */
   onLeadReady?: () => void;
@@ -64,6 +67,8 @@ const RAIL_THUMB = 44;
 export function ProductMediaGallery({
   images,
   model,
+  selectedColor,
+  defaultColor,
   title,
   onLeadReady,
 }: Props) {
@@ -174,6 +179,8 @@ export function ProductMediaGallery({
               single={total === 1}
               title={title}
               model={usableModel}
+              selectedColor={selectedColor}
+              defaultColor={defaultColor}
               onZoom={() => openZoom(cell.item)}
               onLeadReady={index === 0 ? onLeadReady : undefined}
               onImageError={(image) =>
@@ -291,6 +298,8 @@ function GalleryFrame({
   single,
   title,
   model,
+  selectedColor,
+  defaultColor,
   onZoom,
   onLeadReady,
   onImageError,
@@ -302,6 +311,8 @@ function GalleryFrame({
   single: boolean;
   title: string;
   model: Product3dModel | null;
+  selectedColor?: string | null;
+  defaultColor?: string | null;
   onZoom: () => void;
   onLeadReady?: () => void;
   onImageError: (image: CatalogImage) => void;
@@ -340,7 +351,13 @@ function GalleryFrame({
           }}
         />
       ) : model ? (
-        <ModelTile model={model} title={title} onError={onModelError} />
+        <ModelTile
+          model={model}
+          title={title}
+          selectedColor={selectedColor}
+          defaultColor={defaultColor}
+          onError={onModelError}
+        />
       ) : null}
     </div>
   );
@@ -372,9 +389,16 @@ function ZoomableImage({
   const [large, setLarge] = useState<'idle' | 'loading' | 'ready'>('idle');
   const [dismissed, setDismissed] = useState(false);
   const frame = useRef<number | null>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const mounted = useRef(true);
   const largeSrc = cdnImageUrl(image.url, 2000);
+
+  const endHover = useCallback(() => {
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    setHover(null);
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -410,6 +434,36 @@ function ZoomableImage({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [hover]);
+
+  // The browser sends no pointerleave when the pointer goes straight out of
+  // the window or another app takes over (Alt+Tab, a screenshot tool), which
+  // left the image magnified. While zoomed, any of these ends the hover too.
+  const hovering = hover !== null;
+  useEffect(() => {
+    if (!hovering) return;
+    const onPageMove = (event: PointerEvent) => {
+      const area = areaRef.current;
+      if (area && event.target instanceof Node && !area.contains(event.target)) {
+        endHover();
+      }
+    };
+    const onPageOut = (event: MouseEvent) => {
+      if (event.relatedTarget === null) endHover();
+    };
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') endHover();
+    };
+    document.addEventListener('pointermove', onPageMove);
+    document.addEventListener('mouseout', onPageOut);
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('blur', endHover);
+    return () => {
+      document.removeEventListener('pointermove', onPageMove);
+      document.removeEventListener('mouseout', onPageOut);
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('blur', endHover);
+    };
+  }, [hovering, endHover]);
 
   const canHoverZoom = (event: React.PointerEvent) =>
     event.pointerType === 'mouse' && mediaMatches(MEDIA.finePointer);
@@ -447,10 +501,8 @@ function ZoomableImage({
       onPointerMove={(event) => {
         if (canHoverZoom(event)) track(event);
       }}
-      onPointerLeave={() => {
-        if (frame.current) cancelAnimationFrame(frame.current);
-        setHover(null);
-      }}
+      onPointerLeave={endHover}
+      ref={areaRef}
       className="group relative block h-full w-full cursor-zoom-in"
       data-zoom={zoomShown ? 'on' : 'off'}
     >
@@ -503,28 +555,46 @@ function ZoomableImage({
 function ModelTile({
   model,
   title,
+  selectedColor,
+  defaultColor,
   onError,
 }: {
   model: Product3dModel;
   title: string;
+  selectedColor?: string | null;
+  defaultColor?: string | null;
   onError: () => void;
 }) {
   const t = useTranslation();
   const [on, setOn] = useState(false);
+  const unsupportedColor =
+    resolveModelColor(selectedColor, defaultColor).kind === 'unsupported';
 
   return (
     <div className="relative h-full w-full bg-[#f4f4f2]">
+      {unsupportedColor ? (
+        <p
+          role="status"
+          className="pointer-events-none absolute inset-x-3 top-3 z-10 rounded-[4px] bg-paper/95 px-3 py-2 text-xs leading-snug text-ink shadow-sm"
+        >
+          {t('product.modelColorUnsupported')}
+        </p>
+      ) : null}
       {on ? (
         <>
           <Product3dViewer
             model={model}
             title={title}
+            selectedColor={selectedColor}
+            defaultColor={defaultColor}
             onError={onError}
             disableWheelZoom
           />
-          <p className="pointer-events-none absolute left-3 top-3 text-[11px] uppercase tracking-widest text-primary">
-            {t('product.rotate3dHint')}
-          </p>
+          {unsupportedColor ? null : (
+            <p className="pointer-events-none absolute left-3 top-3 text-[11px] uppercase tracking-widest text-primary">
+              {t('product.rotate3dHint')}
+            </p>
+          )}
         </>
       ) : (
         <>

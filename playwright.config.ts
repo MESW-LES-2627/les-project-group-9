@@ -1,4 +1,5 @@
 import {defineConfig, devices} from '@playwright/test';
+import {REVIEWS_FIXTURE_FLAG} from './tests/e2e/fixtures/reviews-fixture-plugin';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -16,6 +17,9 @@ export default defineConfig({
   projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
   webServer: {
     command: 'npm run preview',
+    // Builds with fixed reviews (docs/testing.md → Review fixture). Only here:
+    // no workflow or deployment sets this.
+    env: {[REVIEWS_FIXTURE_FLAG]: '1'},
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

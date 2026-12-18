@@ -1,12 +1,10 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {createWithCache, InMemoryCache} from '@shopify/hydrogen';
 import {createAdminClient, productFieldQuery} from '~/lib/ratings/admin-client.server';
-import {createCommentStore} from '~/lib/ratings/comment-store.server';
-import {
-  COMMENTS_PER_PRODUCT,
-  loadProductReviews,
-} from '~/lib/ratings/product-reviews.server';
+import {createCommentStore, MAX_COMMENT_PAGES} from '~/lib/ratings/comment-store.server';
+import {loadProductReviews} from '~/lib/ratings/product-reviews.server';
 import {commentHandle} from '~/lib/ratings/rating';
+import {parseReviewQuery, REVIEWS_PER_PAGE} from '~/lib/ratings/review-listing';
 import {
   createRatingStore,
   listProductRatingValues,
@@ -63,7 +61,7 @@ type Admin = ReturnType<typeof fakeAdminApi>;
 
 async function seed(
   admin: Admin,
-  entries: Array<{customer: string; order: string; product?: string; rating: number; comment?: string; publish?: boolean}>,
+  entries: Array<{customer: string; order: string; product?: string; rating: number; comment?: string; publish?: boolean; orderId?: string; submittedAt?: string}>,
 ) {
   const fetchImpl = workersStrictFetch(admin.fetch);
   const ratings = createRatingStore(ADMIN_ENV, fetchImpl);
@@ -71,16 +69,31 @@ async function seed(
   for (const entry of entries) {
     const key = {
       customerId: entry.customer,
-      orderId: `gid://shopify/Order/${entry.order}`,
+      orderId: entry.orderId ?? `gid://shopify/Order/${entry.order}`,
       productId: entry.product ?? PRODUCT_A,
     };
     await ratings?.createRating(key, entry.rating);
     if (entry.comment) {
       await comments?.saveComment(key, entry.rating, entry.comment);
-      if (entry.publish) admin.publish(await commentHandle(key));
+      const handle = await commentHandle(key);
+      if (entry.publish) admin.publish(handle);
+      if (entry.submittedAt) {
+        admin.records.get(handle)?.fields.push({key: 'submitted_at', value: entry.submittedAt});
+      }
     }
   }
   admin.requests.length = 0;
+}
+
+/** Published comments "Comment 1"… in order of writing, all from one customer. */
+function manyComments(count: number) {
+  return Array.from({length: count}, (_, index) => ({
+    customer: CUSTOMER_A,
+    order: String(index + 1),
+    rating: (index % 5) + 1,
+    comment: `Comment ${index + 1}`,
+    publish: true,
+  }));
 }
 
 function clientFor(admin: Admin) {
@@ -161,31 +174,119 @@ describe('published comments', () => {
     ]);
     const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
 
-    const comments = await store?.listPublished(PRODUCT_A, 10);
+    const comments = await store?.listPublished(PRODUCT_A);
 
     expect(comments).toEqual([
-      {rating: 3, text: 'Newest published', date: expect.any(String)},
-      {rating: 5, text: 'Oldest published', date: expect.any(String)},
+      {rating: 3, text: 'Newest published', date: expect.any(String), source: 'buyer'},
+      {rating: 5, text: 'Oldest published', date: expect.any(String), source: 'buyer'},
     ]);
     expect(JSON.stringify(comments)).not.toMatch(/Customer|Order/);
   });
 
-  it('stops at the requested number of comments', async () => {
+  it('reads every page, so older comments can be sorted and filtered', async () => {
     const admin = fakeAdminApi({listPageSize: 2});
-    await seed(
-      admin,
-      Array.from({length: 5}, (_, index) => ({
-        customer: CUSTOMER_A,
-        order: String(index + 1),
-        rating: 4,
-        comment: `Comment ${index + 1}`,
-        publish: true,
-      })),
-    );
+    await seed(admin, manyComments(5));
     const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
 
-    expect(await store?.listPublished(PRODUCT_A, 3)).toHaveLength(3);
-    expect(admin.requests).toHaveLength(2);
+    expect(await store?.listPublished(PRODUCT_A)).toHaveLength(5);
+    expect(admin.requests).toHaveLength(3);
+  });
+
+  it('stops at the page limit and keeps what it read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const admin = fakeAdminApi({listPageSize: 1});
+    await seed(admin, manyComments(MAX_COMMENT_PAGES + 1));
+    const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
+
+    expect(await store?.listPublished(PRODUCT_A)).toHaveLength(MAX_COMMENT_PAGES);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('dates and orders comments by submitted_at, else by the last edit', async () => {
+    const admin = fakeAdminApi();
+    // The fake clock edits these on 1 November 2026, in this order.
+    await seed(admin, [
+      {customer: CUSTOMER_A, order: '1', rating: 5, comment: 'No field', publish: true},
+      {customer: CUSTOMER_A, order: '2', rating: 4, comment: 'With offset', publish: true, submittedAt: '2026-11-20T10:00:00+01:00'},
+      {customer: CUSTOMER_A, order: '3', rating: 3, comment: 'Without offset', publish: true, submittedAt: '2026-09-01T08:30:00'},
+      {customer: CUSTOMER_A, order: '4', rating: 2, comment: 'Invalid field', publish: true, submittedAt: 'last week'},
+    ]);
+    const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
+
+    const comments = (await store?.listPublished(PRODUCT_A)) ?? [];
+
+    expect(comments.map((comment) => comment.text)).toEqual([
+      'With offset',
+      'Invalid field',
+      'No field',
+      'Without offset',
+    ]);
+    expect(comments[0].date).toBe('2026-11-20T09:00:00.000Z');
+    expect(comments[3].date).toBe('2026-09-01T08:30:00.000Z');
+    expect(comments[1].date).toMatch(/^2026-11-01T/);
+  });
+
+  it('orders equal dates by record ID, whatever order Shopify returns', async () => {
+    const admin = fakeAdminApi();
+    const submittedAt = '2026-10-05T12:00:00Z';
+    await seed(admin, manyComments(4).map((entry) => ({...entry, submittedAt})));
+    const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
+    const texts = async () => (await store?.listPublished(PRODUCT_A))?.map((comment) => comment.text);
+
+    const before = await texts();
+    // An unrelated change moves one record to the front of Shopify's order.
+    for (const record of admin.records.values()) {
+      if (record.fields.some((field) => field.value === 'Comment 1')) record.updatedAt = '2026-12-01T00:00:00Z';
+    }
+
+    expect(before).toEqual(['Comment 1', 'Comment 2', 'Comment 3', 'Comment 4']);
+    expect(await texts()).toEqual(before);
+  });
+
+  it('marks demo reviews as examples from their synthetic IDs, without sending the IDs', async () => {
+    const admin = fakeAdminApi();
+    await seed(admin, [
+      {customer: CUSTOMER_A, order: '1', rating: 5, comment: 'Real', publish: true},
+      {customer: 'demo-customer-0001', orderId: 'demo-order-0001', order: '', rating: 4, comment: 'Demo', publish: true},
+    ]);
+    const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
+
+    const comments = (await store?.listPublished(PRODUCT_A)) ?? [];
+
+    expect(Object.fromEntries(comments.map(({text, source}) => [text, source]))).toEqual({
+      Real: 'buyer',
+      Demo: 'example',
+    });
+    expect(JSON.stringify(comments)).not.toMatch(/demo-|gid:/);
+  });
+
+  it('skips incomplete published records and still lists the others', async () => {
+    const admin = fakeAdminApi();
+    await seed(admin, [
+      {customer: CUSTOMER_A, order: '1', rating: 5, comment: 'Complete', publish: true},
+      {customer: CUSTOMER_A, order: '2', rating: 4, comment: 'Bad rating', publish: true},
+      {customer: CUSTOMER_A, order: '3', rating: 3, comment: 'No text', publish: true},
+      {customer: CUSTOMER_A, order: '4', rating: 2, comment: 'No date', publish: true},
+    ]);
+    const field = (text: string) => {
+      const record = [...admin.records.values()].find((stored) =>
+        stored.fields.some((entry) => entry.key === 'comment' && entry.value === text),
+      );
+      if (!record) throw new Error(`no record for ${text}`);
+      return record;
+    };
+    const set = (text: string, key: string, value: string) => {
+      const entry = field(text).fields.find((stored) => stored.key === key);
+      if (entry) entry.value = value;
+    };
+    set('Bad rating', 'rating', '9');
+    set('No text', 'comment', '');
+    field('No date').updatedAt = '';
+    const store = createCommentStore(ADMIN_ENV, workersStrictFetch(admin.fetch));
+
+    expect((await store?.listPublished(PRODUCT_A))?.map((comment) => comment.text)).toEqual([
+      'Complete',
+    ]);
   });
 
   it('hides a published comment again once its author edits it', async () => {
@@ -198,7 +299,7 @@ describe('published comments', () => {
       'Edited',
     );
 
-    expect(await store?.listPublished(PRODUCT_A, 10)).toEqual([]);
+    expect(await store?.listPublished(PRODUCT_A)).toEqual([]);
   });
 });
 
@@ -207,6 +308,7 @@ describe('loadProductReviews', () => {
     loadProductReviews({
       env: ADMIN_ENV,
       productId: PRODUCT_A,
+      query: parseReviewQuery(new URLSearchParams()),
       fetchImpl: workersStrictFetch(admin.fetch),
       ...options,
     });
@@ -222,7 +324,13 @@ describe('loadProductReviews', () => {
     expect(await load(admin)).toEqual({
       status: 'ready',
       summary: {average: 4.3, count: 3},
-      comments: [{rating: 5, text: 'Gorgeous', date: expect.any(String)}],
+      reviews: {
+        items: [{rating: 5, text: 'Gorgeous', date: expect.any(String), source: 'buyer'}],
+        matching: 1,
+        total: 1,
+        counts: {1: 0, 2: 0, 3: 0, 4: 0, 5: 1},
+        query: {sort: 'newest', rating: null, page: 1},
+      },
     });
   });
 
@@ -230,7 +338,7 @@ describe('loadProductReviews', () => {
     expect(await load(fakeAdminApi())).toEqual({
       status: 'ready',
       summary: {average: null, count: 0},
-      comments: [],
+      reviews: expect.objectContaining({items: [], matching: 0, total: 0}),
     });
   });
 
@@ -251,21 +359,46 @@ describe('loadProductReviews', () => {
     },
   );
 
-  it(`shows at most ${COMMENTS_PER_PRODUCT} comments`, async () => {
+  it('reports an unexpected error as an error instead of throwing', async () => {
     const admin = fakeAdminApi();
+    // A response of the wrong shape makes the store throw a TypeError, not a RatingStoreError.
+    const fetchImpl: typeof fetch = async (input, init) =>
+      String(init?.body).includes('metaobjects(')
+        ? new Response(JSON.stringify({data: {metaobjects: null}}))
+        : admin.fetch(input, init);
+
+    expect(await load(admin, {fetchImpl: workersStrictFetch(fetchImpl)})).toEqual({
+      status: 'error',
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      '[ratings] unexpected error loading product reviews:',
+      'TypeError',
+    );
+  });
+
+  it('sorts and filters all the comments, not just the newest ones', async () => {
+    const admin = fakeAdminApi({listPageSize: 10});
+    // 25 comments; the only 5-star one is the oldest.
     await seed(
       admin,
-      Array.from({length: COMMENTS_PER_PRODUCT + 2}, (_, index) => ({
-        customer: CUSTOMER_A,
-        order: String(index + 1),
-        rating: 5,
-        comment: `Comment ${index + 1}`,
-        publish: true,
-      })),
+      manyComments(25).map((entry, index) => ({...entry, rating: index === 0 ? 5 : 2})),
     );
-    const view = await load(admin);
-    expect(view.status === 'ready' && view.comments).toHaveLength(COMMENTS_PER_PRODUCT);
-    expect(view.status === 'ready' && view.summary.count).toBe(COMMENTS_PER_PRODUCT + 2);
+    const view = await load(admin, {
+      query: parseReviewQuery(new URLSearchParams('review_rating=5')),
+    });
+
+    if (view.status !== 'ready') throw new Error('reviews should be ready');
+    expect(view.reviews.items.map((comment) => comment.text)).toEqual(['Comment 1']);
+    expect(view.reviews.total).toBe(25);
+    // The average and count still cover every rating.
+    expect(view.summary).toEqual({average: 2.1, count: 25});
+
+    const highest = await load(admin, {
+      query: parseReviewQuery(new URLSearchParams('review_sort=highest')),
+    });
+    if (highest.status !== 'ready') throw new Error('reviews should be ready');
+    expect(highest.reviews.items).toHaveLength(REVIEWS_PER_PAGE);
+    expect(highest.reviews.items[0].text).toBe('Comment 1');
   });
 
   describe('with the worker cache', () => {
@@ -295,6 +428,35 @@ describe('loadProductReviews', () => {
       expect(admin.requests.length).toBe(calls);
     });
 
+    it('shares one cache entry between sorts, filters and pages', async () => {
+      const admin = fakeAdminApi();
+      await seed(admin, manyComments(12));
+      const {withCache, settle} = cacheFor();
+      await load(admin, {withCache});
+      await settle();
+      const calls = admin.requests.length;
+
+      const filtered = await load(admin, {
+        withCache,
+        query: parseReviewQuery(new URLSearchParams('review_rating=2&review_sort=lowest')),
+      });
+
+      expect(admin.requests.length).toBe(calls);
+      expect(filtered.status === 'ready' && filtered.reviews.matching).toBe(3);
+    });
+
+    it('keeps products apart in the cache', async () => {
+      const admin = fakeAdminApi();
+      await seed(admin, [{customer: CUSTOMER_A, order: '1', rating: 5}]);
+      const {withCache, settle} = cacheFor();
+      await load(admin, {withCache});
+      await settle();
+
+      expect(await load(admin, {withCache, productId: PRODUCT_B})).toMatchObject({
+        summary: {count: 0},
+      });
+    });
+
     it('does not cache an error', async () => {
       const admin = fakeAdminApi();
       const {withCache, settle} = cacheFor();
@@ -304,6 +466,15 @@ describe('loadProductReviews', () => {
 
       admin.fail(null);
       expect(await load(admin, {withCache})).toMatchObject({status: 'ready'});
+    });
+
+    it('reports a failing cache as an error instead of throwing', async () => {
+      const admin = fakeAdminApi();
+      const withCache = {
+        run: () => Promise.reject(new Error('cache down')),
+      } as unknown as Parameters<typeof loadProductReviews>[0]['withCache'];
+
+      expect(await load(admin, {withCache})).toEqual({status: 'error'});
     });
   });
 });

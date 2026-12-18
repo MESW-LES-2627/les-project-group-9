@@ -8,6 +8,7 @@ import {
 } from '~/components/product/ProductReviews';
 import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
 import type {ProductReviewsView} from '~/lib/ratings/product-reviews.server';
+import {listReviews} from '~/lib/ratings/review-listing';
 
 const LANGUAGE = {en: 'EN', pt: 'PT_PT', fr: 'FR'} as const;
 
@@ -15,7 +16,14 @@ const ready = (
   average: number | null,
   count: number,
   comments: Array<{rating: number; text: string; date: string}> = [],
-): ProductReviewsView => ({status: 'ready', summary: {average, count}, comments});
+): ProductReviewsView => ({
+  status: 'ready',
+  summary: {average, count},
+  reviews: listReviews(
+    comments.map((comment) => ({...comment, source: 'buyer' as const})),
+    {sort: 'newest', rating: null, page: 1},
+  ),
+});
 
 function renderReviews(view: ProductReviewsView, code: LocaleCode = 'en') {
   const locale = toAppLocale({language: LANGUAGE[code], country: 'US'});

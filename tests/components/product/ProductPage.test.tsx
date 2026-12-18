@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   loadProductReviews: vi.fn(),
   tryOnButton: vi.fn(),
   productForm: vi.fn(),
+  gallery: vi.fn(),
 }));
 
 vi.mock('react-router', async (importOriginal) => {
@@ -34,7 +35,6 @@ vi.mock('@shopify/hydrogen', async (importOriginal) => {
     ...actual,
     Analytics: {ProductView: () => null},
     useOptimisticVariant: <T,>(variant: T) => variant,
-    useSelectedOptionInUrlParam: () => {},
     getAdjacentAndFirstAvailableVariants: () => [],
     getProductOptions: () => [],
   };
@@ -45,7 +45,12 @@ vi.mock('~/lib/ratings/product-reviews.server', () => ({
 }));
 
 // Child components have their own tests.
-vi.mock('~/components/product/ProductMediaGallery', () => ({ProductMediaGallery: () => <div data-testid="gallery" />}));
+vi.mock('~/components/product/ProductMediaGallery', () => ({
+  ProductMediaGallery: (props: unknown) => {
+    mocks.gallery(props);
+    return <div data-testid="gallery" />;
+  },
+}));
 vi.mock('~/components/product/ProductPrice', () => ({ProductPrice: () => <div data-testid="price" />}));
 vi.mock('~/components/product/ProductForm', () => ({
   // Renders what the page hands it beside and under Add to bag (US-079).
@@ -174,6 +179,19 @@ describe('product loader', () => {
     expect(mocks.loadProductReviews).toHaveBeenCalledWith(expect.objectContaining({productId: item.id}));
   });
 
+  it('passes the review list state from the URL to the reviews, never to the product options (US-061)', async () => {
+    const query = vi.fn().mockResolvedValueOnce({product: product()}).mockResolvedValueOnce({});
+
+    await loader(
+      args('http://localhost/products/halo-hoops?Color=Gold&review_sort=highest&review_rating=4&review_page=2', query),
+    );
+
+    expect(mocks.loadProductReviews).toHaveBeenCalledWith(
+      expect.objectContaining({query: {sort: 'highest', rating: 4, page: 2}}),
+    );
+    expect(query.mock.calls[0][1].variables.selectedOptions).toEqual([{name: 'Color', value: 'Gold'}]);
+  });
+
   it('sanitizes the description on the server and returns nodes, never raw HTML (US-079)', async () => {
     const item = product({
       descriptionHtml: '<p onclick="steal()">Hand <strong>finished</strong>.</p><script>alert(1)</script>',
@@ -283,6 +301,7 @@ describe('product page', () => {
   beforeEach(() => {
     mocks.tryOnButton.mockReset();
     mocks.productForm.mockReset();
+    mocks.gallery.mockReset();
   });
 
   function renderProduct(item: ReturnType<typeof product>, extra: Record<string, unknown> = {}) {
@@ -299,6 +318,25 @@ describe('product page', () => {
     };
     render(<Product />);
   }
+
+  it('gives the gallery the selected colour and the first colour as the 3D default (US-012)', () => {
+    renderProduct(product({selectedOrFirstAvailableVariant: variant({selectedOptions: [{name: 'Color', value: 'Silver'}]})}));
+    expect(mocks.gallery).toHaveBeenLastCalledWith(
+      expect.objectContaining({selectedColor: 'Silver', defaultColor: 'Gold'}),
+    );
+  });
+
+  it('gives the gallery no 3D colour for a product without a colour option (US-012)', () => {
+    renderProduct(
+      product({
+        options: [{name: 'Size', optionValues: [{name: '5'}, {name: '6'}]}],
+        selectedOrFirstAvailableVariant: variant({selectedOptions: [{name: 'Size', value: '5'}]}),
+      }),
+    );
+    expect(mocks.gallery).toHaveBeenLastCalledWith(
+      expect.objectContaining({selectedColor: null, defaultColor: null}),
+    );
+  });
 
   it('shows the breadcrumb, description, details, shipping and the materials of the selected color', () => {
     renderProduct(product(), {

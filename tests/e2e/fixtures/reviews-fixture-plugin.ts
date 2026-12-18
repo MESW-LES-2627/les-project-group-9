@@ -1,0 +1,50 @@
+import {fileURLToPath} from 'node:url';
+import type {Plugin} from 'vite';
+
+/** Build-time switch for the E2E reviews; set only by playwright.config.ts. */
+export const REVIEWS_FIXTURE_FLAG = 'E2E_REVIEWS_FIXTURE';
+
+const FIXTURE_CLIENT = fileURLToPath(
+  new URL('./reviews-admin-client.ts', import.meta.url),
+);
+const FIXTURE_FOLDER = '/tests/e2e/fixtures/';
+
+const posix = (path: string) => path.replace(/\\/g, '/');
+
+/**
+ * Gives the public reviews loader an Admin client with fixed records (US-061).
+ * CI runs on mock.shop, which has no Admin API. Only that one import is
+ * replaced, and only in a build made with {@link REVIEWS_FIXTURE_FLAG}: the
+ * real loader, cache, date rules, sorting and filtering run on the records,
+ * and the app has no test code.
+ *
+ * Any other build stops if a fixture module ends up in it, so a production
+ * bundle cannot contain one.
+ */
+export function reviewsFixture(env: Record<string, string | undefined>): Plugin {
+  const enabled = env[REVIEWS_FIXTURE_FLAG] === '1';
+  if (enabled && env.SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN) {
+    throw new Error(`${REVIEWS_FIXTURE_FLAG} must never be set for a deployment.`);
+  }
+  if (!enabled) {
+    return {
+      name: 'no-e2e-fixture-in-bundle',
+      generateBundle(_options, bundle) {
+        for (const output of Object.values(bundle)) {
+          if (output.type !== 'chunk') continue;
+          const fixture = output.moduleIds.find((id) => posix(id).includes(FIXTURE_FOLDER));
+          if (fixture) this.error(`E2E fixture in a production bundle: ${posix(fixture)}`);
+        }
+      },
+    };
+  }
+  return {
+    name: 'e2e-reviews-fixture',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      const fromLoader =
+        importer && posix(importer).endsWith('/app/lib/ratings/product-reviews.server.ts');
+      return fromLoader && source === './admin-client.server' ? FIXTURE_CLIENT : null;
+    },
+  };
+}

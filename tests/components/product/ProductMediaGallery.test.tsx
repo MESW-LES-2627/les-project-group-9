@@ -10,6 +10,7 @@ import {
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {ProductMediaGallery} from '~/components/product/ProductMediaGallery';
 import {LocaleContext, toAppLocale, type LocaleCode} from '~/lib/i18n';
+import {finishLoading} from './support/model-viewer';
 
 vi.mock('@shopify/hydrogen', () => ({
   Image: forwardRef<
@@ -358,6 +359,68 @@ describe('ProductMediaGallery zoom', () => {
       expect(loads).toHaveLength(1);
     });
 
+    describe('goes back to the plain image', () => {
+      async function zoomIn() {
+        render(
+          <>
+            <ProductMediaGallery images={images(1)} title="Ring" />
+            <p data-testid="elsewhere" />
+          </>,
+        );
+        const area = document.querySelector<HTMLElement>('[data-zoom]');
+        if (!area) throw new Error('No zoom area');
+        fireEvent.pointerEnter(area, {pointerType: 'mouse', clientX: 10, clientY: 10});
+        act(() => loads[0]());
+        fireEvent.pointerMove(area, {pointerType: 'mouse', clientX: 20, clientY: 20});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'on'));
+        return area;
+      }
+
+      it('when the pointer leaves the image', async () => {
+        const area = await zoomIn();
+        fireEvent.pointerLeave(area);
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the pointer moves over the rest of the page, even if the leave was missed', async () => {
+        const area = await zoomIn();
+        // Moving over the image itself keeps the zoom.
+        fireEvent.pointerMove(area, {pointerType: 'mouse', clientX: 30, clientY: 30});
+        expect(area).toHaveAttribute('data-zoom', 'on');
+
+        fireEvent.pointerMove(screen.getByTestId('elsewhere'), {pointerType: 'mouse'});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the mouse leaves the browser window', async () => {
+        const area = await zoomIn();
+        fireEvent.mouseOut(area, {relatedTarget: null});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the window loses focus (another app or a screenshot tool)', async () => {
+        const area = await zoomIn();
+        fireEvent.blur(window);
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the tab is hidden', async () => {
+        const area = await zoomIn();
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+        fireEvent(document, new Event('visibilitychange'));
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('and zooms again on the next hover', async () => {
+        const area = await zoomIn();
+        fireEvent.blur(window);
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+        fireEvent.pointerEnter(area, {pointerType: 'mouse', clientX: 10, clientY: 10});
+        fireEvent.pointerMove(area, {pointerType: 'mouse', clientX: 20, clientY: 20});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'on'));
+      });
+    });
+
     it('does not zoom on touch', () => {
       render(<ProductMediaGallery images={images(1)} title="Ring" />);
       const area = document.querySelector<HTMLElement>('[data-zoom]')!;
@@ -426,13 +489,85 @@ describe('ProductMediaGallery with a 3D model', () => {
       screen.getByRole('status', {name: 'Loading the 3D view…'}),
     ).toBeInTheDocument();
 
-    fireEvent(viewer, new Event('load'));
+    finishLoading(viewer);
 
     await waitFor(() =>
       expect(
         screen.queryByRole('status', {name: 'Loading the 3D view…'}),
       ).not.toBeInTheDocument(),
     );
+  });
+
+  it('shows a clear message when the selected option cannot be shown on the model', () => {
+    render(
+      <ProductMediaGallery
+        images={images(1)}
+        title="Ring"
+        model={model}
+        selectedColor="Blue"
+        defaultColor="Gold"
+      />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'This option cannot be previewed in 3D. Showing the default finish.',
+    );
+  });
+
+  it('has no unsupported message for a supported metal colour', () => {
+    render(
+      <ProductMediaGallery
+        images={images(1)}
+        title="Ring"
+        model={model}
+        selectedColor="Silver"
+        defaultColor="Gold"
+      />,
+    );
+    expect(
+      screen.queryByText(/cannot be previewed in 3D/),
+    ).not.toBeInTheDocument();
+  });
+
+  async function openViewer(container: HTMLElement) {
+    fireEvent.click(screen.getByRole('button', {name: 'Rotate in 3D'}));
+    return waitFor(() => {
+      const element = container.querySelector('model-viewer');
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+  }
+
+  it('replaces the drag hint with the message while the 3D view is open (US-012)', async () => {
+    const {container, rerender} = render(
+      <ProductMediaGallery images={images(1)} title="Ring" model={model} selectedColor="Blue" defaultColor="Gold" />,
+    );
+    await openViewer(container);
+    expect(screen.getByText(/cannot be previewed in 3D/)).toBeInTheDocument();
+    expect(screen.queryByText('Drag to turn the piece')).not.toBeInTheDocument();
+
+    rerender(
+      <ProductMediaGallery images={images(1)} title="Ring" model={model} selectedColor="Silver" defaultColor="Gold" />,
+    );
+    expect(screen.queryByText(/cannot be previewed in 3D/)).not.toBeInTheDocument();
+    expect(screen.getByText('Drag to turn the piece')).toBeInTheDocument();
+  });
+
+  it('passes the selected colour on to the 3D model (US-012)', async () => {
+    const {container} = render(
+      <ProductMediaGallery images={images(1)} title="Ring" model={model} selectedColor="Silver" defaultColor="Gold" />,
+    );
+    const viewer = await openViewer(container);
+    const setBaseColorFactor = vi.fn();
+    Object.assign(viewer, {
+      model: {
+        materials: [
+          {pbrMetallicRoughness: {baseColorFactor: [1, 1, 1, 1], baseColorTexture: null, setBaseColorFactor}},
+        ],
+      },
+    });
+    finishLoading(viewer);
+
+    await waitFor(() => expect(setBaseColorFactor).toHaveBeenCalledWith('#bfc2c5'));
   });
 
   it('falls back to the photos when the model fails to load', async () => {
@@ -542,4 +677,19 @@ describe('ProductMediaGallery in each language', () => {
       expect(screen.getByText(TEXT[code].noImage)).toBeInTheDocument();
     },
   );
+});
+
+describe('ProductMediaGallery unsupported 3D colour in each language (US-012)', () => {
+  it.each([
+    ['en', 'This option cannot be previewed in 3D. Showing the default finish.'],
+    ['pt', 'Esta opção não pode ser mostrada em 3D. A mostrar o acabamento predefinido.'],
+    ['fr', 'Cette option ne peut pas être affichée en 3D. Affichage de la finition par défaut.'],
+  ] as const)('%s', (code, message) => {
+    render(
+      <LocaleContext.Provider value={toAppLocale({language: LANGUAGE[code], country: 'US'})}>
+        <ProductMediaGallery images={images(1)} title="Ring" model={model} selectedColor="Blue" defaultColor="Gold" />
+      </LocaleContext.Provider>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(message);
+  });
 });

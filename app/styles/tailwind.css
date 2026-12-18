@@ -19,12 +19,52 @@
     --shadow-toast: 0 12px 40px rgb(0 0 0 / 20%);
     --ease-jewel: cubic-bezier(0.77, 0, 0.18, 1);
     --animate-hero-reveal: hero-reveal 0.7s ease both;
+    --animate-hero-slide: hero-slide 0.55s var(--ease-jewel) both;
 }
 
 @keyframes hero-reveal {
     from {
         opacity: 0.35;
         transform: scale(1.025);
+    }
+}
+
+@keyframes hero-slide {
+    from {
+        transform: translateX(12px);
+    }
+}
+
+@keyframes hero-rise {
+    from {
+        transform: translateY(14px);
+    }
+}
+
+.hero-rise {
+    animation: hero-rise 0.65s var(--ease-jewel) both;
+}
+
+.hero-rise-1 {
+    animation-delay: 70ms;
+}
+
+.hero-rise-2 {
+    animation-delay: 140ms;
+}
+
+.hero-rise-3 {
+    animation-delay: 210ms;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-hero-media] {
+        transform: translate3d(
+            calc(var(--hero-shift-x, 0) * -8px),
+            calc(var(--hero-shift-y, 0) * -8px),
+            0
+        );
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 }
 
@@ -121,11 +161,157 @@ html:has([data-product-page]) {
     }
 }
 
+/*
+ * Homepage story banner (US-080). Scroll-driven editorial motion: the image
+ * drifts inside its frame and the copy rises in as the banner enters, with a
+ * small decorative sparkle. Transform only (no opacity on text), so content
+ * stays readable, never waits for an animation and remains still where view
+ * timelines are unavailable or reduced motion is requested.
+ */
+@keyframes story-drift {
+    from {
+        transform: translate3d(0, -3%, 0) scale(1.07);
+    }
+    to {
+        transform: translate3d(0, 3%, 0) scale(1.07);
+    }
+}
+
+@keyframes story-rise {
+    from {
+        transform: translateY(22px);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes story-spark {
+    from {
+        opacity: 0.55;
+        transform: translateY(-16px) rotate(0deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(16px) rotate(30deg);
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .story-stage {
+            view-timeline-name: --story-stage;
+            view-timeline-axis: block;
+        }
+
+        .story-image {
+            animation: story-drift linear both;
+            animation-timeline: --story-stage;
+            animation-range: cover 0% cover 100%;
+        }
+
+        .story-spark {
+            animation: story-spark linear both;
+            animation-timeline: --story-stage;
+            animation-range: cover 10% cover 90%;
+        }
+
+        .story-rise {
+            animation: story-rise linear both;
+            animation-timeline: --story-stage;
+        }
+
+        [data-story-rise='1'] {
+            animation-range: entry 0% entry 55%;
+        }
+
+        [data-story-rise='2'] {
+            animation-range: entry 10% entry 65%;
+        }
+
+        [data-story-rise='3'] {
+            animation-range: entry 20% entry 75%;
+        }
+
+        [data-story-rise='4'] {
+            animation-range: entry 30% entry 85%;
+        }
+    }
+}
+
+/*
+ * Landing page browsing polish (US-080). Section headings and desktop featured
+ * cards rise gently as they enter the viewport with native view timelines;
+ * the marquee sparkles drift a little. Transform only on content, gated behind
+ * view timeline support and no-preference motion, so unsupported browsers and
+ * reduced-motion visitors get the static landing page.
+ */
+@keyframes landing-rise {
+    from {
+        transform: translateY(18px);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes landing-spark-drift {
+    from {
+        transform: translateY(-4px) rotate(0deg);
+        opacity: 0.7;
+    }
+    to {
+        transform: translateY(4px) rotate(30deg);
+        opacity: 1;
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .landing-reveal {
+            animation: landing-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+
+        .landing-spark {
+            animation: landing-spark-drift linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 40%;
+        }
+    }
+
+    @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+        .landing-card-reveal {
+            animation: landing-rise linear both;
+            animation-timeline: view();
+        }
+
+        [data-landing-reveal='1'] {
+            animation-range: entry 0% entry 50%;
+        }
+
+        [data-landing-reveal='2'] {
+            animation-range: entry 10% entry 60%;
+        }
+
+        [data-landing-reveal='3'] {
+            animation-range: entry 20% entry 70%;
+        }
+
+        [data-landing-reveal='4'] {
+            animation-range: entry 30% entry 80%;
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after {
         scroll-behavior: auto !important;
+        animation-delay: 0s !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        transition-delay: 0s !important;
         transition-duration: 0.01ms !important;
     }
 }

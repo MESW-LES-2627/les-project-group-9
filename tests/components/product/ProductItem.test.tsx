@@ -118,6 +118,15 @@ describe('ProductItem 3D marker', () => {
   });
 });
 
+describe('ProductItem featured treatment', () => {
+  it('uses the larger editorial title when featured', () => {
+    render(<ProductItem product={product} featured />);
+
+    const title = screen.getByText('Test Piece');
+    expect(title).toHaveClass('text-lg', 'lg:text-xl');
+  });
+});
+
 describe('ProductItem colour swatches', () => {
   const withColours: CatalogProduct = {
     ...product,
