@@ -8,7 +8,6 @@ import {
   useOptimisticVariant,
   getProductOptions,
   getAdjacentAndFirstAvailableVariants,
-  useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
 import {ProductPrice} from '~/components/product/ProductPrice';
 import {ProductForm} from '~/components/product/ProductForm';
@@ -35,6 +34,7 @@ import {
   ProductReviewsLoading,
 } from '~/components/product/ProductReviews';
 import {loadProductReviews} from '~/lib/ratings/product-reviews.server';
+import {isReviewParam, parseReviewQuery} from '~/lib/ratings/review-listing';
 import {loadProductCare} from '~/lib/care/care.server';
 import {JEWELIETTE_CARE_PROFILE_FRAGMENT} from '~/lib/care/care';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -45,6 +45,8 @@ import {
 } from '~/lib/jeweliette-catalog';
 import {materialsForColor, parseProductMaterials} from '~/lib/materials';
 import {pick3dModel} from '~/lib/model3d';
+import {modelColorsFor} from '~/lib/model3d-color';
+import {useSelectedOptionsInUrl} from '~/lib/variant-url';
 import {hasHtmlContent} from '~/lib/html';
 import {parseSafeHtml} from '~/lib/safe-html';
 import {
@@ -88,6 +90,7 @@ export async function loader(args: Route.LoaderArgs) {
   const reviews = loadProductReviews({
     env: args.context.env,
     productId: product.id,
+    query: parseReviewQuery(new URL(args.request.url).searchParams),
     withCache: args.context.withCache,
   });
 
@@ -116,7 +119,10 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {product} = await context.storefront.query(PRODUCT_QUERY, {
     variables: {
       handle,
-      selectedOptions: getSelectedProductOptions(request),
+      // Every URL parameter counts as an option; the review list's are not.
+      selectedOptions: getSelectedProductOptions(request).filter(
+        (option) => !isReviewParam(option.name),
+      ),
     },
   });
 
@@ -152,7 +158,7 @@ export default function Product() {
   );
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
-  useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
+  useSelectedOptionsInUrl(selectedVariant.selectedOptions);
 
   // Try-on is per variant: only the selected colour may have an overlay.
   const tryOn = resolveTryOn(product, selectedVariant);
@@ -179,6 +185,10 @@ export default function Product() {
   const selectedColor = selectedVariant?.selectedOptions?.find((option) =>
     isColorOption(option.name),
   )?.value;
+  const modelColors = modelColorsFor(
+    product.options,
+    selectedVariant?.selectedOptions,
+  );
   const visibleMaterials = materialsForColor(
     materials,
     colorOption?.optionValues.map((value) => value.name) ?? [],
@@ -240,6 +250,8 @@ export default function Product() {
             images={orderImages(product.images.nodes, selectedVariant?.image)}
             title={product.title}
             model={model}
+            selectedColor={modelColors.selected}
+            defaultColor={modelColors.default}
             onLeadReady={markMainImageReady}
           />
         </div>

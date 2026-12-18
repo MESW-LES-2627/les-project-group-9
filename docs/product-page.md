@@ -14,7 +14,7 @@ X" are in [architecture.md](architecture.md#product-page-us-079).
 | Rail | A sticky column of 44px thumbnails beside the images: it marks the image crossing the viewport's centre line (`aria-current`), fills a thin progress line, and scrolls to an image when clicked. Thumbnails are 88px centre crops, lazy and low priority. | `ProductMediaGallery.tsx` |
 | Gallery, phone and tablet | A horizontal strip (native proximity scroll-snap, CSS only), the next image peeking, a "2 / 5" position line. A new variant brings the strip back to its first image. | `ProductMediaGallery.tsx` |
 | Zoom | Fine pointer: hovering magnifies the image inside its frame (2.2x) and pans with the pointer, from a 2000px rendition fetched on the first hover. It returns to the plain image when the pointer leaves, and also when a leave is missed: a pointer move elsewhere on the page, the mouse leaving the window, the window losing focus or the tab being hidden. Everyone: a visible 44px zoom button on each image, or a click/tap on the image, opens the zoom view (shared `Dialog`). | `ProductMediaGallery.tsx`, `ProductZoomViewer.tsx`, `lib/product-page/zoom.ts` |
-| 3D model | Its own tile, second in the sequence, with a sized poster and Rotate in 3D; the viewer loads on demand and a loading status shows while it downloads without blocking the page (US-015). The wheel always scrolls the page, while touch drag rotates the model and pinch zooms it (US-014). A model that fails to load disappears with its rail entry. | `ProductMediaGallery.tsx`, `Product3dViewer.tsx` (`disableWheelZoom`) |
+| 3D model | Its own tile, second in the sequence, with a sized poster and Rotate in 3D; the viewer loads on demand and a loading status shows while it downloads without blocking the page (US-015). The wheel always scrolls the page, while touch drag rotates the model and pinch zooms it (US-014). The model material follows the selected metal tone; an unsupported colour keeps the default look and shows a message (US-012). The GLB must be modelled in the metal of the colour option's **first** value: that value keeps the model's own material and every other metal replaces it with a flat tone (`modelColorsFor()`). A model that fails to load disappears with its rail entry. | `ProductMediaGallery.tsx`, `Product3dViewer.tsx` (`disableWheelZoom`), `lib/model3d-color.ts` |
 | Purchase panel | Sticky under the header on desktop, scrolling inside itself when taller than the viewport. Category, title, material descriptor, price with the rating summary (only when there are ratings), availability, the options, Add to bag with the favourite beside it, then the secondary actions and the information sections. | `products.$handle.tsx`, `ProductForm.tsx` |
 | Options | Native radio groups: material miniatures with the label always visible, genuine colour swatches, one scrolling row of sizes (edge fades, back/forward buttons only on overflow, selected size kept in view inside the row), other options as pills. | `ProductOptionSelector.tsx`, `lib/product-page/option-kind.ts`, `material-thumb.ts` |
 | Actions | Add to bag is the one primary action. Personalize, Try on and Add to fitting room are outlined 48px secondary buttons with a line icon: one is full width, two share a row, three put Personalize on its own row. | `ProductForm.tsx`, `FittingRoomButton.tsx` (`variant="action"`), `TryOnButton.tsx` |
@@ -36,6 +36,8 @@ written to Shopify.
   gemstone, gem colour; empty and sentinel metafields are left out. Materials are those of the
   selected colour.
 - **Rating summary**: only when the product has at least one verified rating (US-060 data).
+- **Reviews**: sorted, filtered and paged on the server from the URL (US-061, see
+  [architecture.md](architecture.md#sort-and-filter-reviews-us-061)).
 - **Availability**: "In stock" or "Sold out" from the selected variant; no stock counts.
 - **Shipping**: the existing sentence only. No delivery, return or guarantee claims.
 
@@ -87,7 +89,7 @@ Sold-out values are muted and struck through, and named "{value} (sold out)"
 ## Interaction and accessibility
 
 - **One variant state**: picking a value navigates in place (`?Color=Silver`, `replace`, no
-  scroll reset), as before; the Personalize dialog and the compact bar use the same state.
+  scroll reset), as before, and keeps the review list parameters (US-061); the Personalize dialog and the compact bar use the same state.
 - **One Add to bag**: `ProductForm` with `AddToBagGuard` (allergen confirmation, disabled while
   the profile loads). The compact bar's button clicks that button; it mirrors its label and
   disabled state ("Add to bag", "Adding…", "Sold out").

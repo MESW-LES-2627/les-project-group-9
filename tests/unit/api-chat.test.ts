@@ -40,22 +40,30 @@ function contextWith({
   language = 'EN',
   country = 'US',
   failQuery = false,
+  storeInfo = {shop: {}, page: null},
+  isLoggedIn = async () => false,
 }: {
   nodes?: Array<ReturnType<typeof productNode>>;
   env?: Record<string, string>;
   language?: string;
   country?: string;
   failQuery?: boolean;
+  /** The answer to the store information query. */
+  storeInfo?: Record<string, unknown>;
+  isLoggedIn?: () => Promise<boolean>;
 } = {}) {
-  const query = vi.fn(async (_document: string, options: unknown) => {
+  const query = vi.fn(async (document: string, options: unknown) => {
     // Echoes the search like a real GraphQL error can, so the log test below
     // proves that error messages stay out of the logs.
     if (failQuery) throw new Error(`storefront down ${JSON.stringify(options)}`);
-    return {products: {nodes}};
+    return document.includes('JewelietteChatStoreInfo')
+      ? storeInfo
+      : {products: {nodes}};
   });
   const cacheShort = vi.fn(() => 'short-cache');
   const context = {
     env,
+    customerAccount: {isLoggedIn},
     storefront: {
       i18n: {language, country},
       CacheShort: cacheShort,
@@ -518,5 +526,103 @@ describe('POST /api/chat', () => {
       'Cache-Control': 'private, no-store',
     });
     expect(JSON.stringify(errorLog.mock.calls)).not.toContain('secret query');
+  });
+
+  describe('store information', () => {
+    const REFUNDS = {
+      handle: 'refund-policy',
+      body: '<p>Last updated today</p><h2>Returns</h2><p>You have 14 days.</p><h2>Refunds</h2><p>Paid to your card.</p>',
+    };
+
+    it('quotes the refund policy in the active language, without Gemini', async () => {
+      const fetchMock = vi.fn<typeof fetch>();
+      vi.stubGlobal('fetch', fetchMock);
+      const {context, query} = contextWith({
+        language: 'FR',
+        env: {CHAT_LLM_API_KEY: 'key'},
+        storeInfo: {shop: {refundPolicy: REFUNDS}},
+      });
+      const result = await callAction(context, {message: 'Can I return a ring?'});
+
+      expect(dataOf(result)).toEqual({
+        kind: 'store-info',
+        topic: 'returns',
+        heading: 'Returns',
+        paragraphs: ['You have 14 days.'],
+        path: '/policies/refund-policy',
+      });
+      expect(query.mock.calls[0]![1]).toMatchObject({
+        variables: {
+          shipping: false,
+          returns: true,
+          sizing: false,
+          language: 'FR',
+          country: 'US',
+        },
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('quotes the shipping policy and the size guide page', async () => {
+      const {context} = contextWith({
+        storeInfo: {
+          shop: {
+            shippingPolicy: {handle: 'shipping-policy', body: '<p>Free over €100.</p>'},
+          },
+          page: {handle: 'size-guide', body: '<h2>Ring sizes</h2><p>US 7 is 17.3 mm.</p>'},
+        },
+      });
+
+      expect(
+        dataOf(await callAction(context, {message: 'How much is shipping?'})),
+      ).toEqual({
+        kind: 'store-info',
+        topic: 'shipping',
+        heading: null,
+        paragraphs: ['Free over €100.'],
+        path: '/policies/shipping-policy',
+      });
+      expect(
+        dataOf(await callAction(context, {message: 'What size am I?'})),
+      ).toMatchObject({
+        topic: 'sizing',
+        heading: 'Ring sizes',
+        path: '/pages/size-guide',
+      });
+    });
+
+    it.each([
+      ['the store has not published it', {shop: {shippingPolicy: null}}],
+      ['it is empty', {shop: {shippingPolicy: {handle: 'shipping-policy', body: ''}}}],
+    ])('does not know when %s', async (_label, storeInfo) => {
+      const {context} = contextWith({storeInfo});
+      const result = await callAction(context, {message: 'How much is shipping?'});
+      expect(dataOf(result)).toEqual({kind: 'unknown'});
+    });
+
+    it('answers 503 when the policy cannot be loaded', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const {context} = contextWith({failQuery: true});
+      const result = await callAction(context, {message: 'How much is shipping?'});
+      expect(initOf(result)?.status).toBe(503);
+    });
+  });
+
+  it.each([
+    ['a guest', async () => false, false],
+    ['a customer', async () => true, true],
+    ['a failed session check', async () => Promise.reject(new Error('session')), false],
+  ])('answers order questions for %s without reading any order', async (_label, isLoggedIn, loggedIn) => {
+    const {context, query} = contextWith({isLoggedIn});
+    const result = await callAction(context, {message: 'Where is my order?'});
+    expect(dataOf(result)).toEqual({kind: 'orders', loggedIn});
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('offers the team when the shopper asks for a person', async () => {
+    const {context, query} = contextWith();
+    const result = await callAction(context, {message: 'I want to talk to a person'});
+    expect(dataOf(result)).toEqual({kind: 'handoff'});
+    expect(query).not.toHaveBeenCalled();
   });
 });

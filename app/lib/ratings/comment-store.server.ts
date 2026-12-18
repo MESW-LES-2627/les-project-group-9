@@ -21,12 +21,20 @@ import {
 } from './comment';
 import {commentHandle, isRatingValue, type RatingKey} from './rating';
 import {fieldsMatchKey, readByHandles} from './rating-store.server';
+import {
+  COMMENT_METAOBJECT_TYPE,
+  isDemoRecord,
+  SUBMITTED_AT_FIELD,
+  submittedAtTime,
+} from './review-model';
 
-/** Metaobject definition type that holds comments (docs/architecture.md → Rating comments). */
-export const COMMENT_METAOBJECT_TYPE = 'product_review_comment';
+export {COMMENT_METAOBJECT_TYPE} from './review-model';
 
-/** Pages of comments read for a product page before giving up. */
-const MAX_COMMENT_PAGES = 4;
+/**
+ * Pages of 250 comments read for a product page. Beyond them, the least
+ * recently updated comments are not listed.
+ */
+export const MAX_COMMENT_PAGES = 4;
 
 /** The signed-in customer's own comment, as the order page shows it. */
 export type StoredComment = {
@@ -38,8 +46,13 @@ export type StoredComment = {
 export type PublicComment = {
   rating: number;
   text: string;
-  /** ISO date of the last edit (the version that was published). */
+  /**
+   * ISO date of the review: `submitted_at` when the record has it, otherwise
+   * the last edit (the version that was published).
+   */
   date: string;
+  /** `example` for demo reviews, which no real customer wrote (US-061). */
+  source: 'buyer' | 'example';
 };
 
 /** Persistence boundary for rating comments. */
@@ -51,8 +64,8 @@ export interface CommentStore {
    * review: it is saved as a draft until the team publishes it.
    */
   saveComment(key: RatingKey, rating: number, text: string): Promise<StoredComment>;
-  /** A product's published comments, newest first, at most `limit`. */
-  listPublished(productId: string, limit: number): Promise<PublicComment[]>;
+  /** A product's published comments, newest first (ties by record ID). */
+  listPublished(productId: string): Promise<PublicComment[]>;
 }
 
 /** Creates the Shopify-backed comment store, or `null` when it is not configured. */
@@ -125,8 +138,8 @@ export class ShopifyCommentStore implements CommentStore {
     return comment;
   }
 
-  async listPublished(productId: string, limit: number): Promise<PublicComment[]> {
-    const comments: PublicComment[] = [];
+  async listPublished(productId: string): Promise<PublicComment[]> {
+    const comments: ListedComment[] = [];
     let after: string | null = null;
     for (let page = 0; page < MAX_COMMENT_PAGES; page++) {
       const data: {
@@ -141,16 +154,36 @@ export class ShopifyCommentStore implements CommentStore {
       });
       for (const node of data.metaobjects.nodes) {
         const comment = toPublicComment(node, productId);
-        if (comment) comments.push(comment);
-        if (comments.length >= limit) return comments;
+        if (comment) comments.push({id: node.id, comment});
       }
       const {hasNextPage, endCursor} = data.metaobjects.pageInfo;
-      if (!hasNextPage || !endCursor) return comments;
+      if (!hasNextPage || !endCursor) return newestFirst(comments);
       after = endCursor;
     }
-    // Older published comments beyond these pages are simply not shown.
-    return comments;
+    console.warn('[ratings] a product has more comments than the page limit reads');
+    return newestFirst(comments);
   }
+}
+
+type ListedComment = {id: string; comment: PublicComment};
+
+/**
+ * Sorts by date, newest first. Shopify sorts by `updatedAt`, which is not the
+ * shown date when a record has `submitted_at`. Equal dates are ordered by
+ * record ID, so the list is the same on every load; the ID is then dropped.
+ */
+function newestFirst(comments: ListedComment[]): PublicComment[] {
+  return comments
+    .map((entry) => ({...entry, time: Date.parse(entry.comment.date)}))
+    .sort((a, b) => b.time - a.time || (a.id < b.id ? -1 : 1))
+    .map(({comment}) => comment);
+}
+
+/** `submitted_at` as an ISO date, or `null` when it is missing or invalid. */
+function submittedAt(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const time = submittedAtTime(value);
+  return Number.isNaN(time) ? null : new Date(time).toISOString();
 }
 
 function statusOf(node: MetaobjectNode): CommentStatus {
@@ -193,5 +226,15 @@ function toPublicComment(
   ) {
     return null;
   }
-  return {rating, text, date: node.updatedAt};
+  return {
+    rating,
+    text,
+    date: submittedAt(fields.get(SUBMITTED_AT_FIELD)) ?? node.updatedAt,
+    source: isDemoRecord({
+      customerId: fields.get('customer_id'),
+      orderId: fields.get('order_id'),
+    })
+      ? 'example'
+      : 'buyer',
+  };
 }

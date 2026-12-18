@@ -1,7 +1,7 @@
 import {data} from 'react-router';
 import type {Route} from './+types/api.chat';
 import {
-  answerProductQuestion,
+  answerQuestion,
   ChatUnavailableError,
 } from '~/lib/chat/chat.server';
 import {normalizeQuestion} from '~/lib/chat/question';
@@ -50,7 +50,7 @@ export async function action({request, context}: Route.ActionArgs) {
   if (!message) return invalid('invalid-message');
 
   try {
-    const reply: ChatReply = await answerProductQuestion({
+    const reply: ChatReply = await answerQuestion({
       question: message,
       context,
     });

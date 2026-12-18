@@ -14,6 +14,8 @@ const MAX_PRODUCTS = 20;
 
 const SHOW_3D = 'Show the 3D view';
 const ROTATE = 'Rotate in 3D';
+const UNSUPPORTED_COLOR =
+  'This option cannot be previewed in 3D. Showing the default finish.';
 
 /** The first collection product whose page offers the 3D entry, or null. */
 async function findProduct(
@@ -57,6 +59,30 @@ async function cameraOf(page: Page): Promise<CameraState> {
   const camera = await readCamera(page);
   if (!camera) throw new Error('model-viewer exposes no camera API');
   return camera;
+}
+
+type MaterialState = {factor: number[]; textured: boolean};
+
+/** Reads the first model material's base colour, or null before it loads. */
+async function readMaterial(page: Page): Promise<MaterialState | null> {
+  return page.evaluate(() => {
+    const viewer = document.querySelector('model-viewer') as {
+      model?: {
+        materials?: Array<{
+          pbrMetallicRoughness?: {
+            baseColorFactor: ReadonlyArray<number>;
+            baseColorTexture: {texture: unknown} | null;
+          };
+        }>;
+      };
+    } | null;
+    const pbr = viewer?.model?.materials?.[0]?.pbrMetallicRoughness;
+    if (!pbr) return null;
+    return {
+      factor: [...pbr.baseColorFactor],
+      textured: Boolean(pbr.baseColorTexture?.texture),
+    };
+  });
 }
 
 test('a product with a 3D model opens on the photos and its tile loads the viewer on demand', async ({
@@ -137,6 +163,59 @@ test('a product with a 3D model opens on the photos and its tile loads the viewe
   await expect(
     page.getByRole('main').getByRole('img').first(),
   ).toBeAttached();
+});
+
+test('the 3D model follows the selected metal and returns to its own material', async ({
+  page,
+}) => {
+  const href = await findProduct(page, true);
+
+  test.skip(!href, 'The active catalog has no product with a 3D model');
+  if (!href) return;
+
+  // Metal options are shown as material values. No value is named here: the
+  // first one is the metal the model was made in (docs/product-page.md), and
+  // a value that is not a known metal shows the "cannot be previewed" message.
+  const group = page
+    .locator('[data-purchase-panel] fieldset')
+    .filter({has: page.locator('[data-material-value]')})
+    .first();
+  const radios = group.locator('input[type="radio"]');
+  const count = await radios.count();
+  test.skip(count < 2, 'The 3D product has no second metal');
+  const choose = async (index: number) => {
+    await radios.nth(index).locator('xpath=ancestor::label[1]').click();
+    await expect(radios.nth(index)).toBeChecked();
+  };
+  const unsupported = page.getByText(UNSUPPORTED_COLOR);
+
+  // Start on the default, whatever variant the page opened on.
+  if (!(await radios.first().isChecked())) await choose(0);
+
+  await page.getByRole('button', {name: ROTATE}).click();
+  await expect(page.locator('model-viewer')).toBeAttached({timeout: 20_000});
+  await page.waitForFunction(
+    () => Boolean(document.querySelector('model-viewer')?.loaded),
+    null,
+    {timeout: 60_000},
+  );
+  const original = await readMaterial(page);
+  expect(original).not.toBeNull();
+
+  let changed = false;
+  for (let index = 1; index < count && !changed; index++) {
+    if (await radios.nth(index).isDisabled()) continue;
+    await choose(index);
+    if (await unsupported.isVisible()) continue;
+    await expect
+      .poll(async () => await readMaterial(page))
+      .not.toEqual(original);
+    changed = true;
+  }
+  test.skip(!changed, 'No other value of the 3D product is a known metal');
+
+  await choose(0);
+  await expect.poll(async () => await readMaterial(page)).toEqual(original);
 });
 
 test('shows a loading indicator while the 3D view loads and keeps the page usable', async ({

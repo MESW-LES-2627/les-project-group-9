@@ -1,3 +1,5 @@
+import type {StoreTopic} from './intent';
+
 export type ChatMoney = {amount: string; currencyCode: string};
 
 export type ChatProductImage = {
@@ -36,6 +38,18 @@ export type ChatReply =
       text: string | null;
       products: ChatProduct[];
     }
+  | {
+      /** An excerpt of a store policy or the size guide, word for word. */
+      kind: 'store-info';
+      topic: StoreTopic;
+      heading: string | null;
+      paragraphs: string[];
+      /** Storefront path of the full policy or page. */
+      path: string;
+    }
+  | {kind: 'orders'; loggedIn: boolean}
+  /** The shopper asked for a person. */
+  | {kind: 'handoff'}
   | {kind: 'unknown'};
 
 /** Raw JSON shape requested from the model. */
