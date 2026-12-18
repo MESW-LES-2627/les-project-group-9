@@ -150,8 +150,9 @@ Request
   them** (verified in `node_modules/@shopify/hydrogen/dist`). Passing `language: 'EN'`
   explicitly overrides the active locale.
 - **Shared fragments** (`app/lib/jeweliette-catalog.ts`):
-  - `JEWELIETTE_PRODUCT_CARD_FRAGMENT`: everything a product card needs (images, options and
-    swatches, price range, `custom.allergens`, `custom.product_badge`). Used by collections,
+  - `JEWELIETTE_PRODUCT_CARD_FRAGMENT`: everything a product card needs (images, media types
+    for the 3D marker, options and swatches, price range, `custom.allergens`,
+    `custom.product_badge`). Used by collections,
     search, favorites, fitting room and product recommendations.
   - `JEWELIETTE_RECOMMENDATION_PRODUCT_FRAGMENT`: card fields plus the traits used by the
     recommendation engine (`shopify.jewelry-material`, `shopify.watch-material`, category,

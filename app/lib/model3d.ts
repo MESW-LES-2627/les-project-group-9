@@ -18,6 +18,15 @@ export type Product3dModel = {
 
 const GLB_MIME_TYPE = 'model/gltf-binary';
 
+export type ProductMediaTypeNode = {__typename?: string | null};
+
+/** Whether a product has at least one 3D model in its media, for card markers. */
+export function has3dModel(
+  media: ProductMediaTypeNode[] | null | undefined,
+): boolean {
+  return Boolean(media?.some((node) => node.__typename === 'Model3d'));
+}
+
 export function pick3dModel(media: Model3dMediaNode[]): Product3dModel | null {
   for (const node of media) {
     if (node.__typename !== 'Model3d') continue;

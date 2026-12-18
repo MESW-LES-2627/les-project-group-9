@@ -3,6 +3,7 @@ import {Link} from 'react-router';
 import {CartForm, Image} from '@shopify/hydrogen';
 import {Money} from '~/components/shared/Money';
 import {type CatalogImage, type CatalogProduct} from '~/lib/jeweliette-catalog';
+import {has3dModel} from '~/lib/model3d';
 import {isColorOption} from '~/lib/options';
 import {useTranslation} from '~/lib/i18n';
 import {FavoriteButton} from '~/components/product/FavoriteButton';
@@ -45,6 +46,7 @@ export function ProductItem({
   const hasMultipleVariants = variants.length > 1;
 
   const canQuickAdd = variant?.availableForSale === true;
+  const has3d = has3dModel(product.media?.nodes);
 
   const overlay =
     'absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition duration-300 ' +
@@ -87,6 +89,7 @@ export function ProductItem({
         <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-2">
           <ProductBadge value={product.badge?.value} />
           <AllergenBadge allergens={product.allergens} />
+          {has3d ? <ProductBadge value="3D" /> : null}
         </div>
 
         <FavoriteButton

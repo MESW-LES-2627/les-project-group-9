@@ -44,6 +44,7 @@ export type CatalogProduct = {
   productType?: string;
   allergens?: {value: string} | null;
   badge?: {value: string} | null;
+  media?: {nodes: Array<{__typename?: string | null}>} | null;
   variants?: {
     nodes: Array<{
       id: string;
@@ -87,6 +88,7 @@ export const JEWELIETTE_PRODUCT_CARD_FRAGMENT = `#graphql
     badge: metafield(namespace: "custom", key: "product_badge") { value }
     featuredImage { id url altText width height }
     images(first: 2) { nodes { id url altText width height } }
+    media(first: 10) { nodes { __typename } }
     options {
       name
       optionValues {
