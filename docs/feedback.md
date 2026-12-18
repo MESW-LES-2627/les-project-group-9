@@ -110,13 +110,22 @@ Nothing is created by the app or by a script. The app cannot create or change de
    | Name | `Store feedback` |
    | Type (API handle) | **`store_feedback`** |
    | Admin API access | **`PUBLIC_READ_WRITE`** ("merchant and other apps can read and write"). With merchant-only access the app cannot create entries. |
-   | Storefronts access | **Off** (`NONE`): entries hold personal data |
-   | Active-draft status | Off (triage uses the `status` field) |
+   | Storefronts access | **Off** (`NONE`). Required, see below. |
+   | Active-draft status | **Off**, if Shopify allows it (triage uses the `status` field) |
    | Translations, web pages | Off |
 
-   Fields, with exactly these keys:
+   - **Storefronts access must be off.** The public Storefront API token is sent to every
+     shopper's browser on every page. With Storefronts access set to read
+     (`PUBLIC_READ`), anyone holding that token could list the feedback, including the
+     email addresses. The admin may offer it as an option when the definition is created;
+     leave it unchecked.
+   - **Active-draft status off**, if Shopify allows it: feedback is never published, so a
+     draft/active state would only add a second, meaningless status next to `status`. The app
+     sends no publish status.
 
-   | Key | Name | Type | Required | Validation | Written by the app |
+   Fields, with exactly these keys and display names:
+
+   | Key | Display name | Type | Required | Validation | Written by the app |
    | --- | --- | --- | --- | --- | --- |
    | `message` | Message | Multi-line text | yes | maximum 1000 characters | the normalised message |
    | `email` | Email | Single line text | no | maximum 254 characters | only when the shopper gave one |
@@ -135,8 +144,28 @@ Nothing is created by the app or by a script. The app cannot create or change de
    the definition exists, the form answers "Your feedback was not sent" (503) and saves
    nothing.
 
-**Status (2026-12-18): not created yet.** The project owner creates it by hand. Whether the
-US-074 `support_message` definition exists in the live store is also **unverified**.
+**Status (2026-12-18).**
+
+- The project owner created `store_feedback` by hand. A read-only check of the project store
+  found Storefronts access on (`PUBLIC_READ`) and Active-draft status on at first. Both were
+  turned off, and the check was repeated: Admin access `PUBLIC_READ_WRITE`, Storefronts
+  `NONE`, publishable, translatable, renderable and online store off, and the five fields with
+  the keys, display names, types, required flags and validations above.
+- The same check found the US-074 `support_message` definition **in the store**, with one
+  entry (its content was not read), and Storefronts access `NONE` on `support_message`,
+  `product_rating` and `product_review_comment`.
+- One marked test entry and one empty submission were sent through the real page; see
+  [Staging check](#staging-check-manual-after-the-definition-exists).
+
+### What Shopify does with an entry (seen on 2026-12-18)
+
+- **Handle:** the app sends no handle, so Shopify derives one from the display name field
+  (`message`), for example `test-us-063-delete-me-testing-the-feedback-form`. The handle
+  and the admin list therefore show the start of the message. It is visible only in the
+  admin (Storefronts access is off), but a message that starts with personal data shows it
+  there too. Sending a neutral handle is a possible follow-up.
+- **`submitted_at`:** the app sends milliseconds; Shopify stores whole seconds (in UTC).
+- **No email:** the field is left out of the create and reads back as empty (`null`).
 
 ## For the team: reading and triaging feedback
 

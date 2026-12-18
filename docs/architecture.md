@@ -653,7 +653,9 @@ the orders page without reading order data (US-073). A shopper who wants a perso
 gets no answer, can send a message: `POST /api/support-messages` validates it
 (`app/lib/support/message.ts`) and saves a private `support_message` metaobject
 through the Admin client shared with the ratings (`message-store.server.ts`, US-074).
-See [chatbot.md](chatbot.md), including the Shopify setup.
+See [chatbot.md](chatbot.md), including the Shopify setup. A read-only check on 2026-12-18
+found the `support_message` definition in the project store, with Storefronts access
+`NONE` and one entry (not read).
 
 ## Store feedback (US-063)
 
@@ -665,8 +667,11 @@ and a cooldown of five sends per hour kept in the session cookie. It then saves 
 `store_feedback` metaobject through the ratings Admin client (`feedback-store.server.ts` →
 `createPrivateEntry()` in `app/lib/ratings/private-entry.server.ts`, shared with the US-074
 messages) and redirects (303) to the page, which shows a one-time confirmation. Only error
-codes are logged. The team reads and triages entries in the Shopify admin. See
-[feedback.md](feedback.md), including the definition to create by hand.
+codes are logged. The team reads and triages entries in the Shopify admin. The definition
+must have **Storefronts access off**: the public Storefront token is in every page, so a
+public-read definition would expose the feedback and the emails. See
+[feedback.md](feedback.md), including the definition to create by hand and its verification
+on 2026-12-18.
 
 ## Trending page (US-076)
 
