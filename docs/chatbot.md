@@ -82,7 +82,9 @@ The chatbot never reads order data. It only checks `customerAccount.isLoggedIn()
 The handoff and unknown replies have a "Talk to a person" button. It opens
 `ContactForm` (email and message) inside the dialog, filled with the last question
 that had no answer. The form posts to `/api/support-messages`, which saves a
-`support_message` metaobject through the Admin API client shared with the ratings.
+`support_message` metaobject through the Admin API client shared with the ratings
+(`createPrivateEntry()` in `app/lib/ratings/private-entry.server.ts`, also used by the
+US-063 store feedback).
 Only after Shopify confirms the save does the thread show the confirmation with
 the expected reply time (`SUPPORT_REPLY_BUSINESS_DAYS` in
 `app/lib/support/message.ts`, 2 business days). On failure the message stays in

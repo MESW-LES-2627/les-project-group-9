@@ -23,6 +23,14 @@ export type SupportMessageError =
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;.]+(?:\.[^\s@<>"',;.]+)+$/;
 
 /**
+ * Whether a trimmed address looks like an email a reply can go to. Shared by
+ * the US-074 messages and the US-063 feedback.
+ */
+export function isEmailAddress(address: string): boolean {
+  return address.length <= MAX_EMAIL_LENGTH && EMAIL.test(address);
+}
+
+/**
  * Validates and normalises a message to the team (US-074). Used by the form
  * for early feedback and by the server, which decides.
  */
@@ -38,7 +46,7 @@ export function parseSupportMessage(
   }
 
   const address = email.trim();
-  if (address.length > MAX_EMAIL_LENGTH || !EMAIL.test(address)) {
+  if (!isEmailAddress(address)) {
     return {error: 'invalid_email'};
   }
   const text = normalizeComment(message);

@@ -46,6 +46,7 @@ export const pt: Messages = {
   'footer.discover': 'Descobrir',
   'footer.journal': 'Jornal',
   'footer.information': 'Informação',
+  'footer.feedback': 'Enviar opinião',
   'footer.newsletterTitle': 'Histórias na sua caixa de correio',
   'footer.newsletterText': 'Novidades, guias de estilo e acesso antecipado.',
   'footer.email': 'Endereço de e-mail',
@@ -138,6 +139,42 @@ export const pt: Messages = {
     'A sua mensagem pode ter no máximo {max} caracteres.',
   'support.error.failed':
     'A sua mensagem não foi enviada. Tente novamente dentro de momentos.',
+
+  'feedback.eyebrow': 'Ajude-nos a melhorar',
+  'feedback.title': 'Partilhe a sua opinião',
+  'feedback.intro':
+    'Diga-nos o que gosta na loja e o que podemos fazer melhor. A nossa equipa lê todas as mensagens.',
+  'feedback.formTitle': 'Formulário de opinião',
+  'feedback.message': 'A sua opinião',
+  'feedback.counter': {
+    one: '{count} de {max} caracteres',
+    other: '{count} de {max} caracteres',
+  },
+  'feedback.email': 'E-mail (opcional)',
+  'feedback.emailHelp': 'Apenas se quiser uma resposta.',
+  'feedback.honeypot': 'Deixe este campo vazio',
+  'feedback.privacy':
+    'Lemos todas as mensagens para melhorar a loja. Indique o seu e-mail apenas se quiser uma resposta; usamo-lo só para responder a esta opinião.',
+  'feedback.send': 'Enviar opinião',
+  'feedback.sending': 'A enviar…',
+  'feedback.sentTitle': 'Obrigado pela sua opinião',
+  'feedback.sentText': 'A nossa equipa recebeu-a.',
+  'feedback.sendMore': 'Enviar outra opinião',
+  'feedback.error.invalid_payload':
+    'Não foi possível ler a sua opinião. Tente novamente.',
+  'feedback.error.empty_message': 'Escreva a sua opinião antes de a enviar.',
+  'feedback.error.message_too_long':
+    'A sua opinião pode ter no máximo {max} caracteres.',
+  'feedback.error.invalid_email':
+    'Verifique o seu endereço de e-mail ou deixe o campo vazio.',
+  'feedback.error.cross_origin':
+    'A sua opinião não foi enviada. Recarregue a página e tente novamente.',
+  'feedback.error.method_not_allowed':
+    'A sua opinião não foi enviada. Recarregue a página e tente novamente.',
+  'feedback.error.too_many_requests':
+    'Enviou muitas opiniões num curto espaço de tempo. Tente novamente mais tarde.',
+  'feedback.error.unavailable':
+    'A sua opinião não foi enviada. Tente novamente dentro de momentos.',
 
   // Cart (shared layout)
   'cart.loading': 'A carregar o saco de compras',

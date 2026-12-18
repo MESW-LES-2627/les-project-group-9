@@ -34,3 +34,24 @@ export async function postJson(
     await context.dispose();
   }
 }
+
+/**
+ * Sends a URL-encoded form to a page action from its own request context, for
+ * the same reason as {@link postJson}: a rejected request leaves a keep-alive
+ * connection that the preview server resets. Returns the status only.
+ */
+export async function sendForm(
+  playwright: PlaywrightWorkerArgs['playwright'],
+  baseURL: string | undefined,
+  path: string,
+  form: Record<string, string>,
+  {method = 'POST', headers = {}}: {method?: string; headers?: Record<string, string>} = {},
+): Promise<number> {
+  const context = await playwright.request.newContext({baseURL});
+  try {
+    const response = await context.fetch(path, {method, form, headers, maxRedirects: 0});
+    return response.status();
+  } finally {
+    await context.dispose();
+  }
+}

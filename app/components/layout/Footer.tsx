@@ -83,6 +83,15 @@ export function Footer({
                     publicStoreDomain={publicStoreDomain}
                   />
                 ) : null}
+                {/* Outside the Shopify menu, so it stays when the store has its own (US-063). */}
+                <NavLink
+                  className="mt-1 inline-flex min-h-[44px] items-center text-sm text-white/75 hover:text-white"
+                  end
+                  prefetch="intent"
+                  to="/feedback"
+                >
+                  {t('footer.feedback')}
+                </NavLink>
               </div>
 
               <div>
