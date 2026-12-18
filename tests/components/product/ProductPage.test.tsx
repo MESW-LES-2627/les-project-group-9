@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   loadProductReviews: vi.fn(),
   tryOnButton: vi.fn(),
   productForm: vi.fn(),
+  gallery: vi.fn(),
 }));
 
 vi.mock('react-router', async (importOriginal) => {
@@ -45,7 +46,12 @@ vi.mock('~/lib/ratings/product-reviews.server', () => ({
 }));
 
 // Child components have their own tests.
-vi.mock('~/components/product/ProductMediaGallery', () => ({ProductMediaGallery: () => <div data-testid="gallery" />}));
+vi.mock('~/components/product/ProductMediaGallery', () => ({
+  ProductMediaGallery: (props: unknown) => {
+    mocks.gallery(props);
+    return <div data-testid="gallery" />;
+  },
+}));
 vi.mock('~/components/product/ProductPrice', () => ({ProductPrice: () => <div data-testid="price" />}));
 vi.mock('~/components/product/ProductForm', () => ({
   // Renders what the page hands it beside and under Add to bag (US-079).
@@ -283,6 +289,7 @@ describe('product page', () => {
   beforeEach(() => {
     mocks.tryOnButton.mockReset();
     mocks.productForm.mockReset();
+    mocks.gallery.mockReset();
   });
 
   function renderProduct(item: ReturnType<typeof product>, extra: Record<string, unknown> = {}) {
@@ -299,6 +306,25 @@ describe('product page', () => {
     };
     render(<Product />);
   }
+
+  it('gives the gallery the selected colour and the first colour as the 3D default (US-012)', () => {
+    renderProduct(product({selectedOrFirstAvailableVariant: variant({selectedOptions: [{name: 'Color', value: 'Silver'}]})}));
+    expect(mocks.gallery).toHaveBeenLastCalledWith(
+      expect.objectContaining({selectedColor: 'Silver', defaultColor: 'Gold'}),
+    );
+  });
+
+  it('gives the gallery no 3D colour for a product without a colour option (US-012)', () => {
+    renderProduct(
+      product({
+        options: [{name: 'Size', optionValues: [{name: '5'}, {name: '6'}]}],
+        selectedOrFirstAvailableVariant: variant({selectedOptions: [{name: 'Size', value: '5'}]}),
+      }),
+    );
+    expect(mocks.gallery).toHaveBeenLastCalledWith(
+      expect.objectContaining({selectedColor: null, defaultColor: null}),
+    );
+  });
 
   it('shows the breadcrumb, description, details, shipping and the materials of the selected color', () => {
     renderProduct(product(), {

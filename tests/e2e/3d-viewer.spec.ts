@@ -14,6 +14,8 @@ const MAX_PRODUCTS = 20;
 
 const SHOW_3D = 'Show the 3D view';
 const ROTATE = 'Rotate in 3D';
+const UNSUPPORTED_COLOR =
+  'This option cannot be previewed in 3D. Showing the default finish.';
 
 /** The first collection product whose page offers the 3D entry, or null. */
 async function findProduct(
@@ -163,21 +165,32 @@ test('a product with a 3D model opens on the photos and its tile loads the viewe
   ).toBeAttached();
 });
 
-test('the 3D model follows the selected metal colour', async ({page}) => {
+test('the 3D model follows the selected metal and returns to its own material', async ({
+  page,
+}) => {
   const href = await findProduct(page, true);
 
   test.skip(!href, 'The active catalog has no product with a 3D model');
   if (!href) return;
 
-  const panel = page.locator('[data-purchase-panel]');
-  const silver = panel.locator(
-    'input[type="radio"][value="Silver"]',
-  );
-  const gold = panel.locator('input[type="radio"][value="Gold"]');
-  test.skip(
-    (await silver.count()) === 0 || (await gold.count()) === 0,
-    'The 3D product has no Silver/Gold options',
-  );
+  // Metal options are shown as material values. No value is named here: the
+  // first one is the metal the model was made in (docs/product-page.md), and
+  // a value that is not a known metal shows the "cannot be previewed" message.
+  const group = page
+    .locator('[data-purchase-panel] fieldset')
+    .filter({has: page.locator('[data-material-value]')})
+    .first();
+  const radios = group.locator('input[type="radio"]');
+  const count = await radios.count();
+  test.skip(count < 2, 'The 3D product has no second metal');
+  const choose = async (index: number) => {
+    await radios.nth(index).locator('xpath=ancestor::label[1]').click();
+    await expect(radios.nth(index)).toBeChecked();
+  };
+  const unsupported = page.getByText(UNSUPPORTED_COLOR);
+
+  // Start on the default, whatever variant the page opened on.
+  if (!(await radios.first().isChecked())) await choose(0);
 
   await page.getByRole('button', {name: ROTATE}).click();
   await expect(page.locator('model-viewer')).toBeAttached({timeout: 20_000});
@@ -186,19 +199,23 @@ test('the 3D model follows the selected metal colour', async ({page}) => {
     null,
     {timeout: 60_000},
   );
+  const original = await readMaterial(page);
+  expect(original).not.toBeNull();
 
-  const goldState = await readMaterial(page);
-  expect(goldState).not.toBeNull();
-  expect(goldState?.textured).toBe(true);
+  let changed = false;
+  for (let index = 1; index < count && !changed; index++) {
+    if (await radios.nth(index).isDisabled()) continue;
+    await choose(index);
+    if (await unsupported.isVisible()) continue;
+    await expect
+      .poll(async () => await readMaterial(page))
+      .not.toEqual(original);
+    changed = true;
+  }
+  test.skip(!changed, 'No other value of the 3D product is a known metal');
 
-  await silver.locator('xpath=ancestor::label[1]').click();
-  await expect
-    .poll(async () => (await readMaterial(page))?.textured)
-    .toBe(false);
-  expect((await readMaterial(page))?.factor).not.toEqual(goldState?.factor);
-
-  await gold.locator('xpath=ancestor::label[1]').click();
-  await expect.poll(async () => await readMaterial(page)).toEqual(goldState);
+  await choose(0);
+  await expect.poll(async () => await readMaterial(page)).toEqual(original);
 });
 
 test('shows a loading indicator while the 3D view loads and keeps the page usable', async ({

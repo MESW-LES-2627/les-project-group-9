@@ -25,6 +25,31 @@ export function findModelColorOption<T extends ColorOptionLike>(
   return null;
 }
 
+/** The colour the 3D model should show, and the one it was modelled in. */
+export type ModelColors = {
+  selected: string | null;
+  /**
+   * The first value of the colour option. The GLB is assumed to be modelled
+   * in this metal, so choosing it keeps the model's own material.
+   */
+  default: string | null;
+};
+
+/** The selected and default colours of a product's colour or material option. */
+export function modelColorsFor<T extends ColorOptionLike>(
+  options: ReadonlyArray<T> | null | undefined,
+  selectedOptions: ReadonlyArray<{name: string; value: string}> | null | undefined,
+): ModelColors {
+  const option = findModelColorOption(options);
+  if (!option) return {selected: null, default: null};
+  return {
+    selected:
+      selectedOptions?.find((selected) => selected.name === option.name)
+        ?.value ?? null,
+    default: option.optionValues[0]?.name ?? null,
+  };
+}
+
 /** How the selected option maps onto the model's original material. */
 export function resolveModelColor(
   value?: string | null,
