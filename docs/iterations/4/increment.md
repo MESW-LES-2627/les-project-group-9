@@ -45,7 +45,7 @@ The "we built" column lists code in this repository. Each file named was checked
 | Languages | Translated catalog content | EN/PT/FR dictionaries (`lib/messages/`), locale negotiation (`lib/i18n.ts`), price, date and list formatting, lint rules that reject untranslated UI text |
 | Accessibility | none | 44px touch targets, focus handling, keyboard support, axe scans in E2E (`@axe-core/playwright`) |
 | Hosting | Oxygen runtime and deployments | Worker entry (`server.ts`), response headers and session cookie (`lib/response.server.ts`, `lib/session.ts`), same-origin checks for writes (`lib/request-origin.server.ts`) |
-| Content scripts | Admin API | 10 local Node scripts (`scripts/`): dry run by default, Shopify writes only with `--write` after explicit approval |
+| Content scripts | Admin API | 7 `npm run` content commands (`scripts/`): those that write to Shopify are dry runs by default and write only with `--write` after explicit approval |
 | Tests and CI | none | Vitest unit and component tests, Playwright E2E tests, GitHub Actions ([cicd.md](./cicd.md)) |
 
 ## How much is custom code
@@ -57,7 +57,7 @@ The "we built" column lists code in this repository. Each file named was checked
 | Routes | 44 route files, of which 10 are JSON endpoints (`api.*`) | `git ls-tree -r --name-only 7985a67 app/routes` |
 | Domain modules | 124 files in `app/lib` (15,783 lines): recommendation engine, try-on geometry, ratings, chat, care, blog, feedback, product-page rules | as above |
 | Shopify integrations written by the team | Storefront API (queries and fragments), Customer Account API, Admin API (private metaobject stores, content scripts), Gemini API (chatbot) | `app/graphql/`, `app/lib/ratings/admin-client.server.ts`, `app/lib/chat/llm.server.ts` |
-| Content scripts | 10 (`scripts/`), each a dry run by default | `git ls-tree -r --name-only 7985a67 scripts` |
+| Content commands | 7 `npm run` commands (blog, care and demo-review scripts) built from 10 files in `scripts/`; each command that writes to Shopify is a dry run by default | `package.json`, `git ls-tree -r --name-only 7985a67 scripts` |
 | Tests | 2,388 Vitest tests (1,645 unit, 743 component) and 208 Playwright tests; 41,466 lines of test code, more than the 36,252 lines of application code | see below |
 
 ## Growth in Iteration 4, compared with Iteration 3
@@ -73,7 +73,7 @@ Both iterations are measured the same way, between tags: Iteration 3 is `iter-2`
 | Vitest tests (unit + component) | 1,098 | 1,755 | 2,388 | +657 | +633 |
 | Line coverage in CI | 72.88% | 93.25% | 94.30% | | +1.05 points |
 | Route files / JSON endpoints | 40 / 8 | 41 / 8 | 44 / 10 | +1 / 0 | +3 / +2 |
-| Content scripts | 0 | 6 | 10 | +6 | +4 |
+| Files in `scripts/` | 0 | 6 | 10 | +6 | +4 |
 | Documentation (`docs/`, Markdown files / lines) | 22 / 3,110 | 29 / 4,425 | 35 / 6,015 | +7 / +1,315 | +6 / **+1,590** |
 | Merged PRs | | | | 15 | 11 |
 | Commits (non-merge) | | | | | 97 (80) |
