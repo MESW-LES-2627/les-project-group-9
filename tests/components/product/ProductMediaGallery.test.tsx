@@ -359,6 +359,68 @@ describe('ProductMediaGallery zoom', () => {
       expect(loads).toHaveLength(1);
     });
 
+    describe('goes back to the plain image', () => {
+      async function zoomIn() {
+        render(
+          <>
+            <ProductMediaGallery images={images(1)} title="Ring" />
+            <p data-testid="elsewhere" />
+          </>,
+        );
+        const area = document.querySelector<HTMLElement>('[data-zoom]');
+        if (!area) throw new Error('No zoom area');
+        fireEvent.pointerEnter(area, {pointerType: 'mouse', clientX: 10, clientY: 10});
+        act(() => loads[0]());
+        fireEvent.pointerMove(area, {pointerType: 'mouse', clientX: 20, clientY: 20});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'on'));
+        return area;
+      }
+
+      it('when the pointer leaves the image', async () => {
+        const area = await zoomIn();
+        fireEvent.pointerLeave(area);
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the pointer moves over the rest of the page, even if the leave was missed', async () => {
+        const area = await zoomIn();
+        // Moving over the image itself keeps the zoom.
+        fireEvent.pointerMove(area, {pointerType: 'mouse', clientX: 30, clientY: 30});
+        expect(area).toHaveAttribute('data-zoom', 'on');
+
+        fireEvent.pointerMove(screen.getByTestId('elsewhere'), {pointerType: 'mouse'});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the mouse leaves the browser window', async () => {
+        const area = await zoomIn();
+        fireEvent.mouseOut(area, {relatedTarget: null});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the window loses focus (another app or a screenshot tool)', async () => {
+        const area = await zoomIn();
+        fireEvent.blur(window);
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('when the tab is hidden', async () => {
+        const area = await zoomIn();
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+        fireEvent(document, new Event('visibilitychange'));
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+      });
+
+      it('and zooms again on the next hover', async () => {
+        const area = await zoomIn();
+        fireEvent.blur(window);
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'off'));
+        fireEvent.pointerEnter(area, {pointerType: 'mouse', clientX: 10, clientY: 10});
+        fireEvent.pointerMove(area, {pointerType: 'mouse', clientX: 20, clientY: 20});
+        await waitFor(() => expect(area).toHaveAttribute('data-zoom', 'on'));
+      });
+    });
+
     it('does not zoom on touch', () => {
       render(<ProductMediaGallery images={images(1)} title="Ring" />);
       const area = document.querySelector<HTMLElement>('[data-zoom]')!;

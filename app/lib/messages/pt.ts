@@ -152,6 +152,7 @@ export const pt: Messages = {
   'home.intro':
     'Encontre as peças que combinam consigo. Descubra novos favoritos, crie as suas combinações do dia a dia e torne cada detalhe seu.',
   'home.exploreCollection': 'Explorar a coleção',
+  'home.exploreFeatured': 'Explorar peças em destaque',
   'home.exploreTitle': 'Explorar {title}',
   'home.exploreAll': 'Explorar todas as peças',
   'home.heroAlt': 'Explorar a coleção Jeweliette',
@@ -159,6 +160,9 @@ export const pt: Messages = {
   'home.bestsellerRank': '#{rank} Mais vendido',
   'home.previousSlide': 'Diapositivo anterior',
   'home.nextSlide': 'Diapositivo seguinte',
+  'home.pauseSlideshow': 'Pausar apresentação',
+  'home.playSlideshow': 'Reproduzir apresentação',
+  'home.viewPiece': 'Ver peça',
   'home.chooseSlide': 'Escolher um diapositivo',
   'home.showSlide': 'Mostrar diapositivo {index}: {title}',
   'home.slideStatus': 'Diapositivo {index} de {total}: {title}',
@@ -179,6 +183,9 @@ export const pt: Messages = {
     'Comece com uma peça de que gosta. Acrescente os detalhes que a tornam sua.',
   'home.discoverCollection': 'Descobrir a coleção',
   'home.exploreCollections': 'Explorar as coleções',
+  'home.discoverEdit': 'Descobrir a seleção',
+  'home.scrollPrevious': 'Voltar atrás',
+  'home.scrollNext': 'Avançar',
   'home.detailsTitle': 'Detalhes pensados',
   'home.detailsText':
     'Conheça os materiais e acabamentos indicados na página de cada produto.',

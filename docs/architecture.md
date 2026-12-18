@@ -3,31 +3,42 @@
 How the Jeweliette storefront is structured and why. Everything below was checked against
 the code; anything that was not is marked **unverified**.
 
-- [Stack](#stack)
-- [Request and data flow](#request-and-data-flow)
-- [Routing](#routing)
-- [Shopify APIs and GraphQL](#shopify-apis-and-graphql)
-- [Product customization](#product-customization)
-- [Blog (US-044)](#blog-us-044)
-- [Product care instructions (US-077)](#product-care-instructions-us-077)
-- [Product page (US-079)](#product-page-us-079)
-- [Order ratings (US-058)](#order-ratings-us-058)
-- [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
-- [Sort and filter reviews (US-061)](#sort-and-filter-reviews-us-061)
-- [Session and cart](#session-and-cart)
-- [Customer authentication](#customer-authentication)
-- [Customer profile: favorites, fitting room, preferences](#customer-profile-favorites-fitting-room-preferences)
-- [Front-camera try-on](#front-camera-try-on)
-- [Recommendation engine](#recommendation-engine)
-- [Search and filters](#search-and-filters)
-- [Chatbot (US-072 to US-074)](#chatbot-us-072-to-us-074)
-- [Trending page (US-076)](#trending-page-us-076)
-- [Internationalisation](#internationalisation)
-- [Styling](#styling)
-- [Testing](#testing)
-- [Generated types](#generated-types)
-- [Where do I change X?](#where-do-i-change-x)
-- [Known issues](#known-issues)
+- [Architecture](#architecture)
+  - [Stack](#stack)
+  - [Request and data flow](#request-and-data-flow)
+  - [Routing](#routing)
+  - [Shopify APIs and GraphQL](#shopify-apis-and-graphql)
+  - [Product customization](#product-customization)
+  - [Session and cart](#session-and-cart)
+  - [Customer authentication](#customer-authentication)
+  - [Customer profile: favorites, fitting room, preferences](#customer-profile-favorites-fitting-room-preferences)
+  - [Front-camera try-on](#front-camera-try-on)
+  - [Recommendation engine](#recommendation-engine)
+  - [Search and filters](#search-and-filters)
+  - [Product chatbot (US-072)](#product-chatbot-us-072)
+  - [Trending page (US-076)](#trending-page-us-076)
+  - [Internationalisation](#internationalisation)
+  - [Styling](#styling)
+  - [Blog (US-044)](#blog-us-044)
+  - [Product care instructions (US-077)](#product-care-instructions-us-077)
+  - [Product page (US-079)](#product-page-us-079)
+  - [Order ratings (US-058)](#order-ratings-us-058)
+    - [Approved rules and requirement clarification](#approved-rules-and-requirement-clarification)
+    - [Delivery predicate](#delivery-predicate)
+    - [Flow](#flow)
+    - [Storage: private metaobjects](#storage-private-metaobjects)
+    - [Shopify setup (manual, by a store admin)](#shopify-setup-manual-by-a-store-admin)
+    - [Staging verification](#staging-verification)
+  - [Rating comments and product reviews (US-059, US-060)](#rating-comments-and-product-reviews-us-059-us-060)
+    - [Decisions (2026-11-20)](#decisions-2026-11-20)
+    - [Flow](#flow-1)
+    - [Storage](#storage)
+    - [Shopify setup for comments and reviews (manual, by a store admin)](#shopify-setup-for-comments-and-reviews-manual-by-a-store-admin)
+    - [Staging verification for comments and reviews (manual)](#staging-verification-for-comments-and-reviews-manual)
+  - [Testing](#testing)
+  - [Generated types](#generated-types)
+  - [Where do I change X?](#where-do-i-change-x)
+  - [Known issues](#known-issues)
 
 ## Stack
 
@@ -1250,7 +1261,7 @@ See [testing.md](testing.md). In short:
 | Change the review sort, filter or page size | `REVIEW_SORTS`, `REVIEWS_PER_PAGE` and `listReviews()` in `app/lib/ratings/review-listing.ts`; UI in `components/product/ReviewList.tsx`. See [Sort and filter reviews](#sort-and-filter-reviews-us-061). |
 | Add a sort option | `CATALOG_SORT_OPTIONS` in `app/lib/catalog-sort.ts` (collection and Trending toolbars; Trending excludes options outside `TRENDING_SORTS` in `app/lib/trending.ts`). |
 | Change the Trending selection | Shopify admin only: the `trending` collection's products and sort order. Page and states: `app/routes/trending.tsx`, rules in `app/lib/trending.ts`. See [Trending page](#trending-page-us-076). |
-| Change the home hero slideshow | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)`; UI and autoplay are in `components/product/ProductSlideshow.tsx`. |
+| Change the home hero, slideshow, story banner or landing browsing | `app/routes/_index.tsx` loads the four products with `topSellingProducts: products(first: 4, sortKey: BEST_SELLING)` and composes the hero, story banner, featured showcase and collections rail; slideshow UI/autoplay/swipe/pause in `components/product/ProductSlideshow.tsx`; card styles in `components/product/ProductItem.tsx`; horizontal rails in `components/shared/ScrollRail.tsx`; pointer enhancement in `components/home/HeroEnhancer.tsx`; motion CSS in `app/styles/tailwind.css`. See [home-hero.md](home-hero.md). |
 | Change the 3D product viewer | Model choice in `pick3dModel()` (`app/lib/model3d.ts`: the first `Model3d` media with a GLB source); media query in `PRODUCT_FRAGMENT` (`products.$handle.tsx`); viewer `components/product/Product3dViewer.tsx` (`@google/model-viewer`, imported on demand; `disableWheelZoom` in the page so touch pinch still zooms; selected metal colour applied to the model material); colour mapping in `lib/model3d-color.ts`; the 3D tile, unsupported-colour notice, rail entry and fallback to the photos in `components/product/ProductMediaGallery.tsx`. |
 | Change the product image reveal gate | Readiness starts at the lead image in `components/product/ProductMediaGallery.tsx` (`onLeadReady`); the skeleton and reveal are `components/product/ProductMediaGate.tsx` and `ProductPageSkeleton.tsx`; `routes/products.$handle.tsx` tracks readiness per product. |
 | Change the product gallery layout, rail or zoom | Rules in `app/lib/product-page/media.ts` (order, cells, rail progress, CDN renditions) and `zoom.ts`; UI `components/product/ProductMediaGallery.tsx` and `ProductZoomViewer.tsx`; parallax CSS in `app/styles/tailwind.css`. See [product-page.md](product-page.md). |

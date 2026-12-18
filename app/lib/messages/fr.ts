@@ -158,6 +158,7 @@ export const fr: Messages = {
   'home.intro':
     'Trouvez les pièces qui vous ressemblent. Découvrez de nouveaux favoris, composez vos superpositions du quotidien et faites de chaque détail le vôtre.',
   'home.exploreCollection': 'Découvrir la collection',
+  'home.exploreFeatured': 'Découvrir les pièces en vedette',
   'home.exploreTitle': 'Découvrir {title}',
   'home.exploreAll': 'Découvrir toutes les pièces',
   'home.heroAlt': 'Découvrir la collection Jeweliette',
@@ -165,6 +166,9 @@ export const fr: Messages = {
   'home.bestsellerRank': '#{rank} Meilleure vente',
   'home.previousSlide': 'Diapositive précédente',
   'home.nextSlide': 'Diapositive suivante',
+  'home.pauseSlideshow': 'Mettre le diaporama en pause',
+  'home.playSlideshow': 'Lire le diaporama',
+  'home.viewPiece': 'Voir la pièce',
   'home.chooseSlide': 'Choisir une diapositive',
   'home.showSlide': 'Afficher la diapositive {index}\u202f: {title}',
   'home.slideStatus': 'Diapositive {index} sur {total}\u202f: {title}',
@@ -185,6 +189,9 @@ export const fr: Messages = {
     'Commencez par une pièce que vous aimez. Ajoutez les détails qui la rendent unique.',
   'home.discoverCollection': 'Découvrir la collection',
   'home.exploreCollections': 'Découvrir les collections',
+  'home.discoverEdit': 'Découvrir la sélection',
+  'home.scrollPrevious': 'Reculer',
+  'home.scrollNext': 'Avancer',
   'home.detailsTitle': 'Des détails soignés',
   'home.detailsText':
     'Découvrez les matières et finitions indiquées sur chaque fiche produit.',

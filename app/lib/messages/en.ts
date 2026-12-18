@@ -161,6 +161,7 @@ export const en = {
   'home.intro':
     'Find the pieces that feel like you. Discover new favorites, create your everyday layers and make every detail your own.',
   'home.exploreCollection': 'Explore the collection',
+  'home.exploreFeatured': 'Explore featured pieces',
   'home.exploreTitle': 'Explore {title}',
   'home.exploreAll': 'Explore all pieces',
   'home.heroAlt': 'Explore the Jeweliette collection',
@@ -168,6 +169,9 @@ export const en = {
   'home.bestsellerRank': '#{rank} Best seller',
   'home.previousSlide': 'Previous slide',
   'home.nextSlide': 'Next slide',
+  'home.pauseSlideshow': 'Pause slideshow',
+  'home.playSlideshow': 'Play slideshow',
+  'home.viewPiece': 'View piece',
   'home.chooseSlide': 'Choose a slide',
   'home.showSlide': 'Show slide {index}: {title}',
   'home.slideStatus': 'Slide {index} of {total}: {title}',
@@ -188,6 +192,9 @@ export const en = {
     'Start with a piece you love. Add the details that make it yours.',
   'home.discoverCollection': 'Discover the collection',
   'home.exploreCollections': 'Explore the collections',
+  'home.discoverEdit': 'Discover the edit',
+  'home.scrollPrevious': 'Scroll back',
+  'home.scrollNext': 'Scroll forward',
   'home.detailsTitle': 'Considered details',
   'home.detailsText':
     'Explore the materials and finishes listed on each product page.',
