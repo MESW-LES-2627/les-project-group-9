@@ -1,4 +1,37 @@
-# How to run the tests
+# Testing: policy and how to run the tests
+
+## Testing policy
+
+The [Definition of Done](dod.md) refers to this policy. Each rule is marked:
+
+- **Practice:** what the project does today, with the evidence named.
+- **Proposal:** not yet agreed by the team. Proposals are also listed as actions in the [Iteration 4 retrospective](iterations/4/retrospective.md).
+
+| # | Rule | Status |
+| --- | --- | --- |
+| 1 | **Unit tests** (`tests/unit`, Vitest, node) for every change to `app/lib` and to API routes. | Practice (CLAUDE.md "Tests") |
+| 2 | **Component tests** (`tests/components`, Vitest, jsdom) for every interactive component. They check a component on its own, with stubbed loaders and APIs. They are developer tests, **not acceptance tests**. | Practice (CLAUDE.md "Tests") |
+| 3 | **Coverage gate:** CI runs `npm run test:coverage` and fails below **85%** statements, branches, functions or lines (`vitest.config.ts`). Never lower a threshold or add files to `coverage.exclude` to pass. | Practice, enforced by CI (`test.yml`) |
+| 4 | **CI on every PR and every push to `main`:** lint, typecheck, Vitest with coverage, Playwright on mock.shop. | Practice (`test.yml`) |
+| 5 | **Merge only when "Tests" is green.** | Practice by convention (all 14 PRs merged in Iteration 4 were green on their last commit). Not enforced: `main` has no branch protection. Enforcing it is a proposal |
+| 6 | **E2E rules:** no product names or prices in assertions; selectors by role, label or text; pick products at runtime (see [Writing E2E tests](#writing-e2e-tests)). | Practice |
+| 7 | **Acceptance tests** are E2E tests that walk an acceptance criterion's Given/When/Then as the shopper or admin would (through the UI or the public endpoint), plus manual or staging checks recorded with date, environment, who and result. Every acceptance criterion has one of the two. A test that skips in CI counts only with a recorded run. | Proposal |
+| 8 | **Accessibility:** every new page or redesigned area has an axe scan (WCAG 2.2 AA tags, no serious or critical violation) and a 44x44 CSS px target check in E2E, on a phone and a desktop viewport. | Practice for US-079, US-080, US-063, US-061 and the chatbot (`@axe-core/playwright`). Making it mandatory is a proposal |
+| 9 | **Fakes match the real API:** a fake of a Shopify or Google API is checked against the real schema (codegen types, or a schema check for Admin API documents). A new write flow is also exercised once against the real store, read-only or with a marked test entry that is deleted afterwards. | Partly practice: the stricter Admin fake after the Iteration 3 Journal upload failure; the read-only `store_feedback` check and the marked test entry for US-063 ([feedback.md](feedback.md)). Making it a rule is a proposal |
+| 10 | **No writes to real stores from automated tests:** CI uses mock.shop; E2E tests use the build-time fixture or route stubs for writes; `tests/staging` is opt-in, never in CI, and writes only with `RATINGS_STAGING_CONFIRM_WRITES`. | Practice |
+| 11 | **Flaky tests:** rerun the test alone; compare with a clean `origin/main` worktree on the same machine; record the result in [architecture.md → Known issues](architecture.md#known-issues) or the PR; never weaken an assertion or skip a test without a recorded reason. A test that passes only on a CI retry counts as flaky and is recorded. | Applied once (known issue 25, 2026-12-11). Making it the rule is a proposal |
+| 12 | **Who reviews tests:** the PR reviewer checks that the tests cover each acceptance criterion and reviews test changes like code. | Done in four Iteration 4 reviews (PRs #202, #203, #204, #207). Making it the rule is a proposal |
+| 13 | **Before each commit:** codegen if GraphQL changed, typecheck, lint, test, build, and E2E when it can run (CLAUDE.md "Verification before every commit"). | Practice as a written rule; not checked per commit |
+
+### Test levels
+
+| Level | Where | Counts as acceptance evidence |
+| --- | --- | --- |
+| Unit | `tests/unit` | No |
+| Component | `tests/components` | No |
+| Integration (adapter against a fake API) | `tests/unit` (e.g. `ratings-store.test.ts`) | No |
+| End-to-end | `tests/e2e` | Yes, when the test follows a criterion and runs (in CI, or in a recorded run) |
+| Real-store checks | `tests/staging`, manual checks in the feature docs | Yes, with a recorded result |
 
 ## Requirements
 
