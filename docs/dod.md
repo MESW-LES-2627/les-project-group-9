@@ -1,10 +1,10 @@
 # Definition of Done
 
-A user story is done when every item below is met **and** its evidence is recorded in the story's issue. A box is ticked only when the evidence exists. If an item cannot be met, the box stays unticked and the reason is written next to it.
+A user story is done when every item below is met **and** its evidence is recorded in the story's issue. A box is ticked when its evidence exists; otherwise the next step is written next to it.
 
 Tests follow the [testing policy](testing.md#testing-policy).
 
-The six items are unchanged and match the user story template. The evidence column was added in Iteration 4. It is a **proposal, not yet agreed by the team**, and is applied in [verification.md](iterations/4/verification.md) to decide which boxes can honestly be ticked.
+The six items are in force and match the user story template. The evidence column, added in Iteration 4, is proposed for the team to adopt; [verification.md](iterations/4/verification.md) already applies it.
 
 | Item | Evidence that allows the box to be ticked |
 | --- | --- |
