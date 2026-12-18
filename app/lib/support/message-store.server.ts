@@ -1,12 +1,9 @@
-import {ADMIN_SUPPORT_MESSAGE_CREATE_MUTATION} from '~/graphql/admin/SupportMessages';
 import {
   createAdminClient,
-  logUserErrors,
-  RatingStoreError,
   type AdminClient,
-  type AdminUserError,
   type RatingStoreEnv,
 } from '~/lib/ratings/admin-client.server';
+import {createPrivateEntry} from '~/lib/ratings/private-entry.server';
 import type {SupportMessage} from './message';
 
 /** Metaobject definition type that holds the messages (docs/chatbot.md → Shopify setup). */
@@ -34,13 +31,9 @@ class ShopifySupportMessageStore implements SupportMessageStore {
   constructor(private readonly client: AdminClient) {}
 
   async save({email, message}: SupportMessage, language: string) {
-    const {metaobjectCreate} = await this.client.request<{
-      metaobjectCreate: {
-        metaobject: {id: string} | null;
-        userErrors: AdminUserError[];
-      } | null;
-    }>(ADMIN_SUPPORT_MESSAGE_CREATE_MUTATION, {
-      metaobject: {
+    await createPrivateEntry(
+      this.client,
+      {
         type: SUPPORT_MESSAGE_METAOBJECT_TYPE,
         fields: [
           {key: 'email', value: email},
@@ -48,11 +41,7 @@ class ShopifySupportMessageStore implements SupportMessageStore {
           {key: 'language', value: language},
         ],
       },
-    });
-
-    logUserErrors('supportMessageCreate', metaobjectCreate?.userErrors ?? []);
-    if (!metaobjectCreate?.metaobject) {
-      throw new RatingStoreError('save_rejected');
-    }
+      'supportMessageCreate',
+    );
   }
 }
