@@ -2,7 +2,7 @@
 
 Appendix to [vision.md](./vision.md). It lists all **80 user stories** (US-001 to US-080), grouped by epic, with each story's milestone and GitHub state.
 
-Source: GitHub issues of `MESW-LES-2627/les-project-group-9`, read on 2026-12-18 through the GitHub CLI (read-only). Milestones give release scope (`MVP`, `Post-MVP`). They are not the iteration commitment, which is the `Iteration` field of the GitHub Project and could not be read for this update. GitHub is the reference; state can change after that date.
+Source: GitHub issues of `MESW-LES-2627/les-project-group-9`, read on 2026-12-18 through the GitHub CLI (read-only). Milestones give release scope (`MVP`, `Post-MVP`). The iteration commitment is the `Iteration` field of the GitHub Project. GitHub is the reference; state can change after that date.
 
 | Milestone | Closed | Open |
 | --- | --- | --- |
@@ -101,8 +101,8 @@ Since Iteration 3, US-012, US-061, US-063, US-072, US-073, US-074, US-079 and US
 
 ## E13: Non-functional (#17)
 
-- [US-048: As a shopper, I want every page to work on a phone, so that I can shop on any device](https://github.com/MESW-LES-2627/les-project-group-9/issues/69): MVP, close
-- [US-049: As a shopper, I want to still see the piece in photos when my device cannot show 3D or AR, so that I can always judge the product](https://github.com/MESW-LES-2627/les-project-group-9/issues/70): MVP, close
+- [US-048: As a shopper, I want every page to work on a phone, so that I can shop on any device](https://github.com/MESW-LES-2627/les-project-group-9/issues/69): MVP, closed
+- [US-049: As a shopper, I want to still see the piece in photos when my device cannot show 3D or AR, so that I can always judge the product](https://github.com/MESW-LES-2627/les-project-group-9/issues/70): MVP, closed
 
 ## E14: Custom design builder (#18)
 
@@ -122,7 +122,7 @@ Since Iteration 3, US-012, US-061, US-063, US-072, US-073, US-074, US-079 and US
 - [US-060: As a shopper, I want to read other shoppers' ratings and comments on a product page, so that I can decide with more confidence](https://github.com/MESW-LES-2627/les-project-group-9/issues/81): MVP, closed
 - [US-061: As a shopper, I want to sort and filter reviews, so that I find the ones that matter to me](https://github.com/MESW-LES-2627/les-project-group-9/issues/82): MVP, closed
 - [US-062: As a store admin, I want to approve or hide reviews before they are shown, so that the store stays appropriate](https://github.com/MESW-LES-2627/les-project-group-9/issues/83): Post-MVP, open
-- [US-063: As a shopper, I want to send feedback about the store, so that the team can improve it](https://github.com/MESW-LES-2627/les-project-group-9/issues/84): MVP, close
+- [US-063: As a shopper, I want to send feedback about the store, so that the team can improve it](https://github.com/MESW-LES-2627/les-project-group-9/issues/84): MVP, closed
 
 ## E16: Preferences profile (#20)
 

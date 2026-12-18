@@ -13,8 +13,8 @@ Jeweliette brings some of the guidance of an in-store visit to online shopping. 
 | Stakeholder | Interest | Where they meet the product |
 | --- | --- | --- |
 | Shoppers (guests and signed-in customers) | Find, try on, personalise and buy pieces; trust the information shown | Every storefront feature |
-| Product owner | Scope, priorities and acceptance of the stories | GitHub issues and board. Holder: not recorded |
-| Store admin | Catalog, content and approvals; triage of reviews, feedback and support messages | Shopify admin: metafields, metaobjects (care profiles, review comments, `store_feedback`, `support_message`), Journal articles. Holder: not recorded |
+| Product owner | Scope, priorities and acceptance of the stories | GitHub issues and board |
+| Store admin | Catalog, content and approvals; triage of reviews, feedback and support messages | Shopify admin: metafields, metaobjects (care profiles, review comments, `store_feedback`, `support_message`), Journal articles |
 | Development team (4 members) | Build, test, review and document the storefront | GitHub repository, board, CI |
 | Course staff and evaluators (LES, MESW) | Assess each iteration's increment and process | [CLAIM.md](./CLAIM.md), tags, `docs/` |
 | Platforms the product depends on | Availability, API limits, terms of use | Shopify (Storefront, Customer Account and Admin APIs, checkout, metaobjects, Oxygen hosting); Google (sign-in through Shopify Customer Accounts, Gemini API for the chatbot); GitHub (repository, Actions, Projects); mock.shop (catalog used by CI) |

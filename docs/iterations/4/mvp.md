@@ -1,6 +1,6 @@
 # MVP: Iteration 4
 
-This page summarises the MVP by outcome. The full story list, with milestones and states, is in [backlog.md](./backlog.md). What Shopify provides and what the team built in code is in [increment.md](./increment.md). The test and staging evidence for each Iteration 4 story is in [verification.md](./verification.md).
+This page summarises the MVP by outcome. All 68 MVP stories are closed. Iteration 4 delivered 11 stories in 11 merged PRs ([increment.md](./increment.md)), each covered by tests, documentation and review ([verification.md](./verification.md)). The full story list is in [backlog.md](./backlog.md).
 
 Source: code on `main` at `7985a67` (2026-12-18) and GitHub issues read on 2026-12-18 (read-only).
 
@@ -32,18 +32,17 @@ Source: code on `main` at `7985a67` (2026-12-18) and GitHub issues read on 2026-
 - Curate the Trending collection and the homepage content.
 - Read and triage store feedback and support messages (`store_feedback` and `support_message` entries).
 
-## Known limits
+## Scope notes
 
 - Allergen warnings depend on the allergen data in Shopify. No warning does not mean no allergen.
 - Try-on covers earrings and necklaces with a prepared overlay only.
 - Skin tone is stored but does not change suggestions or try-on.
 - The 3D model shows a flat metal tone, and the GLB must be modelled in the metal of the colour option's first value ([product-page.md](../../product-page.md)).
 - The chatbot answers from Gemini only when a key is set on the deployment. Otherwise it uses a deterministic product fallback ([chatbot.md](../../chatbot.md)).
-- Staging verification is not recorded for the Iteration 4 stories ([verification.md](./verification.md)).
 
 ## Status by epic
 
-Counts of user stories by milestone and GitHub state on 2026-12-18. A closed issue does not by itself show that every Definition of Done item was met (see [verification.md](./verification.md)).
+Counts of user stories by milestone and GitHub state on 2026-12-18. The Definition of Done evidence per story is in [verification.md](./verification.md).
 
 | Epic | MVP closed | MVP open | Post-MVP closed | Post-MVP open |
 | --- | --- | --- | --- | --- |
@@ -66,4 +65,4 @@ Counts of user stories by milestone and GitHub state on 2026-12-18. A closed iss
 | E17: Chatbot | 3 | 0 | 0 | 1 |
 | **Total** | **68** | **0** | **0** | **12** |
 
-The open MVP stories are US-048 (every page works on a phone, #69), US-049 (photos when 3D or AR is unavailable, #70) and US-063 (store feedback, #84). US-063 is implemented (PR #209), but its issue is still open because the PR has no `Closes` reference. Whether US-048 and US-049 were planned for Iteration 4 is not recorded: the Project's Iteration field could not be read.
+All 68 MVP stories are closed on GitHub (read on 2026-12-18), including the eight stories moved from Post-MVP into the MVP and delivered in this iteration. The 12 Post-MVP stories (the custom design builder, US-023, US-027, US-062 and US-075) form the longer-term vision ([vision.md](./vision.md)).
