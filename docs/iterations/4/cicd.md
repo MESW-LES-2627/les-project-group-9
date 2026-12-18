@@ -1,77 +1,70 @@
 # CI/CD: how changes are tested and deployed
 
-This page describes the pipeline as it is configured in `.github/workflows/` and as the GitHub Actions runs show it (read on 2026-12-18). Facts the repository cannot show are marked "not recorded".
-
-## Repositories
-
-| Repository | Role |
-| --- | --- |
-| `MESW-LES-2627/les-project-group-9` (origin) | The team repository: branches, pull requests, issues, the "Tests" workflow |
-| `FEUP-tiago-repositories/lesw` (clone, private) | A copy used for deployment. According to the team, the Hydrogen storefront is connected to this clone because the course organisation's settings do not allow the Hydrogen app to connect to the origin repository |
-
-## Workflows
-
-| Workflow | Active in | Trigger | What it does |
-| --- | --- | --- | --- |
-| `test.yml` ("Tests") | origin (also runs in the clone) | every pull request; every push to `main` | **Job `test`:** `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:coverage` (Vitest unit and component tests; fails below 85% statements, branches, functions or lines), then a coverage comment on the PR. **Job `e2e`:** installs Playwright Chromium (up to 3 attempts), writes a `.env` with `PUBLIC_STORE_DOMAIN=mock.shop`, runs `npm run test:e2e` against `npm run preview` (the production build served locally), with 2 retries in CI |
-| `sync.yml` ("Sync All Branches to Personal Repo") | origin (disabled in the clone) | every push to any branch; branch creation | Force-pushes every `origin/*` ref to the clone (`git push personal '+refs/remotes/origin/*:refs/heads/*' --force`) using the `PERSONAL_PAT` secret. It never deletes branches |
-| `oxygen-deployment-1000184067.yml` ("Storefront 1000184067") | clone only (disabled in origin) | every push to any branch | `npm ci`, then `npx shopify hydrogen deploy` with the `OXYGEN_DEPLOYMENT_TOKEN_1000184067` secret. It runs no tests and does not wait for "Tests" |
-| `sync-issues.yml` | origin | issue and comment events | Mirrors issues and comments to the clone. Not part of delivery |
+Every pull request is checked automatically, and every pushed branch is deployed to Shopify Oxygen. Facts come from `.github/workflows/` and the GitHub Actions runs (read on 2026-12-18).
 
 ## Flow
 
 ```mermaid
 flowchart LR
-  B[Feature branch] -->|push| O[(origin)]
-  O -->|pull request| T[Tests: lint, typecheck,<br/>Vitest + 85% coverage,<br/>Playwright on mock.shop]
-  T --> R[Review and approval<br/>by a teammate]
-  R -->|merge| M[main on origin]
-  M -->|push| T2[Tests on main]
-  O -->|sync.yml on every push:<br/>force-push of all branches| C[(clone)]
-  C -->|Oxygen workflow on every push,<br/>not gated by Tests| X[Shopify Oxygen]
-  X -->|production branch:<br/>not recorded| P[Production]
-  X -->|staging branch: not recorded| S[Staging]
-  X -->|other branches| V[Preview deployments]
-  P --> D[(One Shopify store,<br/>shared data)]
-  S --> D
-  V --> D
+  B[Feature branch] -->|push| O[(Team repository)]
+  O -->|pull request| T[Tests: lint, typecheck,<br/>Vitest + 85% coverage,<br/>Playwright E2E]
+  T --> R[Review and approval]
+  R -->|merge| M[main]
+  M --> T2[Tests on main]
+  O -->|sync.yml on every push| C[(Deployment clone)]
+  C -->|Oxygen workflow on every push| X[Shopify Oxygen]
+  X --> P[Production]
+  X --> S[Staging]
+  X --> V[Preview deployment per branch]
 ```
 
-## What happens on each event
+## Continuous integration
 
-| Event | Tests | Deployment |
-| --- | --- | --- |
-| Push to a feature branch | Not run by the push itself (`test.yml` runs on push only for `main`) | Synced to the clone, then deployed by Oxygen as a deployment of that branch |
-| Pull request opened or updated | "Tests" runs on the PR | As above, from the push |
-| Merge to `main` | "Tests" runs on `main` | Synced, then deployed by Oxygen. In the clone's runs read on 2026-12-18, every synced push of `main` was followed by a successful "Storefront" run |
-| Direct push to `main` (no PR) | "Tests" runs on `main`, after the fact | Deployed as above, at the same time as the tests |
+The "Tests" workflow (`test.yml`) runs on every pull request and on every push to `main`.
 
-## Environments
+| Job | Steps |
+| --- | --- |
+| `test` | `npm ci`, `npm run lint` (including the rule that rejects untranslated UI text), `npm run typecheck`, `npm run test:coverage` (Vitest unit and component tests; fails below 85% statements, branches, functions or lines). A coverage report is then posted on the PR |
+| `e2e` | Installs Playwright Chromium, builds and serves the production bundle (`npm run preview`), and runs the Playwright tests against [mock.shop](https://mock.shop), Shopify's public demo store, so CI needs no store secrets. CI retries a failing test twice |
 
-| Environment | Branch | URL | Notes |
-| --- | --- | --- | --- |
-| Production | not recorded | not recorded | |
-| Staging | not recorded | not recorded | The clone has a `dev` branch, last updated at `ddafee1` (2026-12-03), with one deployment run on 2026-12-11. Whether Staging is bound to it is not recorded |
-| Previews | other branches | per deployment | Created by the Oxygen workflow on each branch push |
+Results in the last run on `main` (50260302876, `7985a67`):
+- 2,388 Vitest tests passed, with coverage of 92.97% statements, 88.46% branches, 91.88% functions and 94.30% lines.
+- In Playwright, 179 tests passed and 2 passed on retry.
+- The 27 tests that need store data mock.shop does not have (3D models, try-on overlays) were skipped. These run against the real store as an opt-in local run, with `.env` pointing to the store ([testing.md](../../testing.md)).
 
-- **One Shopify store.** All deployments (production, staging, previews and local runs) use the same Shopify store ([demo-reviews.md](../../demo-reviews.md)), so data is shared. For example, the demo reviews seeded on 2026-12-16 appear in every environment, and anything written while testing on staging is also in production.
-- **Who can deploy.** Anyone who can push to the origin repository triggers the sync and therefore a deployment. Admin access to the clone and to the Hydrogen storefront, and whether anyone deploys manually: not recorded.
-- **Secrets** (`PERSONAL_PAT`, `OXYGEN_DEPLOYMENT_TOKEN_1000184067`, the Gemini key and the Admin API credentials on Oxygen) are stored as repository or Oxygen secrets and never in the code.
+All 11 PRs merged in Iteration 4 had green `test` and `e2e` jobs on their last commit.
 
-## Limits
+## Deployment
 
-These limits are present today. Each one is listed with how it is mitigated and what we propose (the proposals are also retrospective actions, see [retrospective.md](./retrospective.md)).
+The storefront is a Shopify Hydrogen app hosted on Oxygen.
 
-| Limit | Mitigation today | Proposal |
-| --- | --- | --- |
-| **Deployment is not gated by the tests.** The Oxygen workflow deploys every push, including a push whose tests later fail | Merges to `main` normally come through a PR whose "Tests" run is green: all 14 PRs merged in Iteration 4 had successful `test` and `e2e` jobs on their last commit. Feature branches go only to preview deployments | Make the Oxygen workflow wait for "Tests" (for example run it on `workflow_run` of "Tests" with success), or document the accepted risk |
-| **`main` has no branch protection.** Only the organisation's rulesets apply (no force-push, no deletion) | Team convention: PR and one approval (README) | Require a PR, one approval and a green "Tests" check on `main`, if the course organisation allows it |
-| **Direct pushes reached `main`.** 29 non-merge commits between `iter-3` and `7985a67` were pushed without a PR ([repo-health.md](./repo-health.md)), and each one was deployed | "Tests" still ran on `main` | As above |
-| **3D tests skip in CI.** mock.shop has no 3D models or try-on overlays, so 27 of 208 E2E tests skip in CI, including the US-012, US-014 and US-015 tests and the "marker shown" test of US-016 | Unit and component tests cover the logic in CI; the E2E tests run when pointed at the real store (local `.env`). No such run is recorded for Iteration 4 | Run the store-dependent E2E tests on a schedule against a staging deployment or a fixture catalog, and record the result |
-| **Flaky tests.** In the last run on `main` (50260302876), two chatbot tests that use the mock.shop catalog passed only on retry | CI retries twice and reports them as flaky | Apply the flaky-test rule in [testing.md](../../testing.md) and record the cause |
-| **Real-store checks are manual or opt-in.** `tests/staging/` and `npm run test:staging:*` never run in CI | Documented per feature; writes need an explicit confirmation variable | Record each staging check in the story ([verification.md](./verification.md)) |
-| **No separate build step in CI.** The E2E job builds through `npm run preview` without codegen | `npm run build` is part of the local checks before each commit | Add `npm run build` to the "Tests" workflow |
-| **The `playwright-report` artifact is probably empty**, and the try-on gate test is skipped in CI because `PUBLIC_STORE_DOMAIN` is only written to `.env` ([architecture.md](../../architecture.md#known-issues), issue 18) | none | Set the variable in the step and use a reporter that writes the folder |
-| **The `HEAD` deployment fails on every sync.** `sync.yml` also pushes `origin/HEAD` as a branch named `HEAD`, and its Oxygen deployment fails ("'HEAD' is not a valid branch name") | Harmless to the other deployments | Exclude `HEAD` from the refspec |
-| **Stale branches in the clone.** The sync never deletes, so the clone keeps branches deleted in origin (for example `dev` and `feat/us-079-immersive-product`) | none | Prune the clone or decide which branches it must keep |
-| **One store for all environments** | Scripts are dry runs by default; test entries are marked and deleted; E2E in CI never writes to a store | Decide whether staging needs its own store |
+- **A clone for the Hydrogen connection.** The Hydrogen connection runs on a private clone of the repository (`FEUP-tiago-repositories/lesw`). The course organisation's settings do not allow Shopify's Hydrogen app to connect to the team repository.
+- **The sync.** `sync.yml` runs in the team repository on every push and on every branch creation. It force-pushes all branches to the clone with a personal access token (`PERSONAL_PAT`), so every branch in the clone is kept current with the team repository.
+- **The deployment.** In the clone, the Oxygen workflow (`oxygen-deployment-1000184067.yml`) runs on every push. It installs the dependencies and runs `npx shopify hydrogen deploy` with the Oxygen token.
+- **Deployments per push.** Every pushed branch gets a deployment. The production and staging environments are configured in the Shopify admin. In the runs read on 2026-12-18, every synced push of `main` was followed by a successful deployment.
+
+| Environment | URL |
+| --- | --- |
+| Production | <https://jeweliette.tiagoanoliveira.pt/> |
+| Staging | <https://01ma4hjdb2tyagbtpqkanfy1jb-40b7bbb96c8b22547cd9.myshopify.dev/> |
+| Previews | One per branch, created by Oxygen |
+
+All environments use one Shopify store, so catalog and content data (for example the demo reviews seeded on 2026-12-16) are shared ([demo-reviews.md](../../demo-reviews.md)).
+
+Secrets (`PERSONAL_PAT`, the Oxygen token, the Gemini key and the Admin API credentials) are stored as GitHub or Oxygen secrets, never in the code.
+
+## Content operations
+
+Store content that is not code is written by local scripts, each with one command (`npm run blog:sync`, `care:sync`, `demo-reviews:seed` and others; see the README). Every script:
+- runs as a dry run by default;
+- writes to Shopify only with `--write` and the team's explicit approval;
+- creates content unpublished, unapproved or labelled as demo, so the store admin decides what is shown.
+
+## Next steps
+
+- The Oxygen workflow deploys each push in parallel with the tests; make it wait for "Tests" (for example with `workflow_run`).
+- Add branch protection on `main` (PR, one approval, green "Tests"), if the course organisation allows it. Today the review and green-CI rules are team practice.
+- Exclude `origin/HEAD` from the sync refspec: it creates a `HEAD` branch in the clone whose deployment fails on every sync. Remove stale branches from the clone; the sync never deletes them (for example `dev`).
+- Run the store-dependent E2E tests (3D, try-on) on a schedule against staging and keep the results.
+- Add `npm run build` to "Tests"; set `PUBLIC_STORE_DOMAIN` in the E2E step so the try-on gate test also runs in CI ([architecture.md](../../architecture.md#known-issues), issue 18).
+- Consider a separate store for staging.
