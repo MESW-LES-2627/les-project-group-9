@@ -45,6 +45,7 @@ import {
 } from '~/lib/jeweliette-catalog';
 import {materialsForColor, parseProductMaterials} from '~/lib/materials';
 import {pick3dModel} from '~/lib/model3d';
+import {modelColorsFor} from '~/lib/model3d-color';
 import {useSelectedOptionsInUrl} from '~/lib/variant-url';
 import {hasHtmlContent} from '~/lib/html';
 import {parseSafeHtml} from '~/lib/safe-html';
@@ -184,6 +185,10 @@ export default function Product() {
   const selectedColor = selectedVariant?.selectedOptions?.find((option) =>
     isColorOption(option.name),
   )?.value;
+  const modelColors = modelColorsFor(
+    product.options,
+    selectedVariant?.selectedOptions,
+  );
   const visibleMaterials = materialsForColor(
     materials,
     colorOption?.optionValues.map((value) => value.name) ?? [],
@@ -245,6 +250,8 @@ export default function Product() {
             images={orderImages(product.images.nodes, selectedVariant?.image)}
             title={product.title}
             model={model}
+            selectedColor={modelColors.selected}
+            defaultColor={modelColors.default}
             onLeadReady={markMainImageReady}
           />
         </div>

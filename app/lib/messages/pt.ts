@@ -264,6 +264,8 @@ export const pt: Messages = {
   'product.nextImage': 'Imagem seguinte',
   'product.rotate3d': 'Rodar em 3D',
   'product.loading3d': 'A carregar a vista 3D…',
+  'product.modelColorUnsupported':
+    'Esta opção não pode ser mostrada em 3D. A mostrar o acabamento predefinido.',
   'product.rotate3dHint': 'Arraste para rodar a peça',
   'product.price': 'Preço',
   'product.allergenBadge': 'Alergénio',
