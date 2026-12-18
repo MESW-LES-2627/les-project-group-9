@@ -1,12 +1,5 @@
 # AI log - Iteration 4
 
-> **Draft.** This lists AI usage that can be identified from the available evidence. It is
-> not necessarily a complete record of every team member's usage; team members should add
-> their own entries.
->
-> Team members who used AI tools in Iteration 4 and are not listed below are invited to add
-> their rows (task, tool, prompt summary) before the `iter-4` tag.
-
 | Task | LLM / tool | Prompt summary |
 | --- | --- | --- |
 | Improved the tests | Opus 5.5 | The team member reviewed the existing tests, found which behaviours were missing checks, and gave the model specific instructions for each gap, naming the cases to add. They then reviewed the proposed tests, checked that they matched the expected behaviour, and confirmed that the full suite (unit, component and end-to-end) still passed before keeping the changes. |

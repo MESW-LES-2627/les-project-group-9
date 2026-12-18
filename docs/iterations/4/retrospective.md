@@ -45,13 +45,13 @@
 
 ## Next steps
 
-| # | Action | Rationale | Owner | Target |
-| --- | --- | --- | --- | --- |
-| 1 | Record a deployed-site check for each story (date, URL, who, result) and tick the DoD boxes with the evidence in [verification.md](./verification.md) | Turns the existing test evidence into verified stories | [FILL: owner] | [FILL: date] |
-| 2 | Run the store-dependent E2E tests (3D, try-on) against the real store before closing such stories, and record the run | They skip on mock.shop in CI | [FILL: owner] | [FILL: date] |
-| 3 | Adopt the review policy: every change through a PR, an approval by another member before every merge | 9 of 11 PRs had a recorded approval; reach 11 of 11 | [FILL: owner] | [FILL: date] |
-| 4 | Decide on the proposals: the testing policy rules, the DoD evidence column, the Given/When/Then rewrites and the review of AI output | Agreed rules can be applied and checked | [FILL: owner] | [FILL: date] |
-| 5 | Take a board screenshot at the start and the end of each iteration | Shows scope change during the iteration | [FILL: owner] | [FILL: date] |
+| # | Action | Rationale |
+| --- | --- | --- |
+| 1 | Record a deployed-site check for each story (date, URL, who, result) and tick the DoD boxes with the evidence in [verification.md](./verification.md) | Turns the existing test evidence into verified stories |
+| 2 | Run the store-dependent E2E tests (3D, try-on) against the real store before closing such stories, and record the run | They skip on mock.shop in CI |
+| 3 | Adopt the review policy: every change through a PR, an approval by another member before every merge | 9 of 11 PRs had a recorded approval; reach 11 of 11 |
+| 4 | Decide on the proposals: the testing policy rules, the DoD evidence column, the Given/When/Then rewrites and the review of AI output | Agreed rules can be applied and checked |
+| 5 | Take a board screenshot at the start and the end of each iteration | Shows scope change during the iteration |
 
 **Improvement backlog** (no owner yet):
 - branch protection on `main`;
