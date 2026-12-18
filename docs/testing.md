@@ -1,4 +1,37 @@
-# How to run the tests
+# Testing: policy and how to run the tests
+
+## Testing policy
+
+The [Definition of Done](dod.md) refers to this policy. Each rule is marked:
+
+- **In force:** applied today, with the evidence named.
+- **Proposed:** written down for the team to adopt; listed as a next-step action in the [Iteration 4 retrospective](iterations/4/retrospective.md).
+
+| # | Rule | Status |
+| --- | --- | --- |
+| 1 | **Unit tests** (`tests/unit`, Vitest, node) for every change to `app/lib` and to API routes. | In force (CLAUDE.md "Tests") |
+| 2 | **Component tests** (`tests/components`, Vitest, jsdom) for every interactive component. They check a component on its own, with stubbed loaders and APIs. They are developer tests, **not acceptance tests**. | In force (CLAUDE.md "Tests") |
+| 3 | **Coverage gate:** CI runs `npm run test:coverage` and fails below **85%** statements, branches, functions or lines (`vitest.config.ts`). Never lower a threshold or add files to `coverage.exclude` to pass. | In force, enforced by CI (`test.yml`). Coverage on `main` on 2026-12-18: 92.97% statements, 88.46% branches, 91.88% functions, 94.30% lines |
+| 4 | **CI on every PR and every push to `main`:** lint, typecheck, Vitest with coverage, Playwright on mock.shop. | In force (`test.yml`) |
+| 5 | **Merge only when "Tests" is green.** | In force as team practice: all 11 PRs merged in Iteration 4 were green on their last commit. A branch protection rule to enforce it is proposed |
+| 6 | **E2E rules:** no product names or prices in assertions; selectors by role, label or text; pick products at runtime (see [Writing E2E tests](#writing-e2e-tests)). | In force |
+| 7 | **Acceptance tests** are E2E tests that walk an acceptance criterion's Given/When/Then as the shopper or admin would (through the UI or the public endpoint), plus manual or deployed-site checks recorded with date, environment, who and result. Every acceptance criterion has one of the two. A store-dependent test (3D, try-on) counts with a recorded run against the real store. | Proposed |
+| 8 | **Accessibility:** every new page or redesigned area has an axe scan (WCAG 2.2 AA tags, no serious or critical violation) and a 44x44 CSS px target check in E2E, on a phone and a desktop viewport. | In force for US-079, US-080, US-063, US-061 and the chatbot (`@axe-core/playwright`); proposed for every new page |
+| 9 | **Fakes match the real API:** a fake of a Shopify or Google API is checked against the real schema (codegen types, or a schema check for Admin API documents). A new write flow is also exercised once against the real store, read-only or with a marked test entry that is deleted afterwards. | Applied for the Journal upload fake (Iteration 3), the `store_feedback` definition and the US-063 test entry, and the demo review field check ([feedback.md](feedback.md), [demo-reviews.md](demo-reviews.md)); proposed as a general rule |
+| 10 | **No writes to real stores from automated tests:** CI uses mock.shop; E2E tests use the build-time fixture or route stubs for writes; `tests/staging` is opt-in, never in CI, and writes only with `RATINGS_STAGING_CONFIRM_WRITES`. | In force |
+| 11 | **Flaky tests:** rerun the test alone; compare with a clean `origin/main` worktree on the same machine; record the result in [architecture.md → Known issues](architecture.md#known-issues) or the PR; never weaken an assertion or skip a test without a recorded reason. A test that passes only on a CI retry counts as flaky and is recorded. | Applied on 2026-12-11 (known issue 25); proposed as the rule |
+| 12 | **Who reviews tests:** the PR reviewer checks that the tests cover each acceptance criterion and reviews test changes like code. | Applied in PRs #202, #203, #204 and #207; proposed as the rule |
+| 13 | **Before each commit:** codegen if GraphQL changed, typecheck, lint, test, build, and E2E when it can run (CLAUDE.md "Verification before every commit"). | In force as a written rule for every contributor |
+
+### Test levels
+
+| Level | Where | Counts as acceptance evidence |
+| --- | --- | --- |
+| Unit | `tests/unit` | No |
+| Component | `tests/components` | No |
+| Integration (adapter against a fake API) | `tests/unit` (e.g. `ratings-store.test.ts`) | No |
+| End-to-end | `tests/e2e` | Yes, when the test follows a criterion and runs (in CI, or in a recorded run against the real store) |
+| Real-store checks | `tests/staging`, manual checks in the feature docs | Yes, with a recorded result |
 
 ## Requirements
 

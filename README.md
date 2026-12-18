@@ -172,7 +172,7 @@ See [docs/testing.md](docs/testing.md).
 | [docs/architecture.md](docs/architecture.md) | Structure, data flow, "Where do I change X?", known issues |
 | [docs/i18n.md](docs/i18n.md) | Languages and translations |
 | [docs/responsive.md](docs/responsive.md) | Breakpoints, touch targets, mobile testing |
-| [docs/testing.md](docs/testing.md) | Test layout and how to run tests |
+| [docs/testing.md](docs/testing.md) | Testing policy, test layout and how to run tests |
 | [docs/blog.md](docs/blog.md) | Blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044) |
 | [docs/care.md](docs/care.md) | Product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077) |
 | [docs/demo-reviews.md](docs/demo-reviews.md) | Demo reviews: content, order of the steps, seed, removal and the `submitted_at` field |

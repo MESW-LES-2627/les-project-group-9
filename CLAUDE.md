@@ -9,7 +9,7 @@ to Oxygen. This file holds the standing rules for every session. Details live in
 - [docs/architecture.md](docs/architecture.md): structure, data flow, "Where do I change X?", known issues
 - [docs/i18n.md](docs/i18n.md): languages and translations
 - [docs/responsive.md](docs/responsive.md): breakpoints, touch targets, mobile testing
-- [docs/testing.md](docs/testing.md): test layout and how to run the tests
+- [docs/testing.md](docs/testing.md): testing policy, test layout and how to run the tests
 - [docs/dod.md](docs/dod.md): Definition of Done
 - [docs/blog.md](docs/blog.md): blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044)
 - [docs/care.md](docs/care.md): product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077)
