@@ -161,6 +161,9 @@ export function ProductSlideshow({products, className = ''}: Props) {
   const handleClickCapture = (event: ReactMouseEvent<HTMLElement>) => {
     if (!swiped.current) return;
     swiped.current = false;
+    // Browsers often fire no click after a swipe, so the flag can outlive it.
+    // A keyboard or assistive-technology click (detail 0) is never blocked.
+    if (event.detail === 0) return;
     event.preventDefault();
     event.stopPropagation();
   };

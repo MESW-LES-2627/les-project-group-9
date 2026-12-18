@@ -459,6 +459,41 @@ describe('ProductSlideshow', () => {
     expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
   });
 
+  it('keeps playing after Play while hovered, until focus leaves the slideshow', async () => {
+    vi.useFakeTimers();
+    render(
+      <>
+        <ProductSlideshow products={products} />
+        <button type="button">Outside</button>
+      </>,
+    );
+    const region = screen.getByRole('region', {name: 'Top-selling products'});
+    fireEvent.mouseEnter(region);
+    fireEvent.click(screen.getByRole('button', {name: 'Pause slideshow'}));
+    const play = screen.getByRole('button', {name: 'Play slideshow'});
+    await act(async () => {
+      play.focus();
+      fireEvent.click(play);
+    });
+
+    // Leaving and coming back with the mouse does not pause it again.
+    fireEvent.mouseLeave(region);
+    fireEvent.mouseEnter(region);
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
+
+    // Once focus leaves, hovering pauses it as before.
+    await act(async () => {
+      screen.getByRole('button', {name: 'Outside'}).focus();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('link', {name: 'View Piece B'})).toBeInTheDocument();
+  });
+
   it('moves slides with horizontal touch swipes and ignores vertical ones', () => {
     render(<ProductSlideshow products={products} />);
     const region = screen.getByRole('region', {name: 'Top-selling products'});
@@ -504,6 +539,35 @@ describe('ProductSlideshow', () => {
       clientY: 60,
     });
     expect(screen.getByRole('link', {name: 'View Piece A'})).toBeInTheDocument();
+  });
+
+  describe('a click after a swipe', () => {
+    function swipe() {
+      render(<ProductSlideshow products={products} />);
+      const region = screen.getByRole('region', {name: 'Top-selling products'});
+      fireEvent.pointerDown(region, {pointerType: 'touch', pointerId: 1, clientX: 200, clientY: 100});
+      fireEvent.pointerUp(region, {pointerType: 'touch', pointerId: 1, clientX: 100, clientY: 100});
+      const reached = vi.fn();
+      document.addEventListener('click', reached);
+      return {link: screen.getByRole('link', {name: 'View Piece B'}), reached};
+    }
+
+    it('blocks the click that the swipe itself fires, so the slide does not open', () => {
+      const {link, reached} = swipe();
+      const event = new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1});
+      link.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(reached).not.toHaveBeenCalled();
+      document.removeEventListener('click', reached);
+    });
+
+    it('never blocks a keyboard click, even when the swipe fired no click', () => {
+      const {link, reached} = swipe();
+      // Enter on the focused slide link: a click with no press (detail 0).
+      fireEvent.click(link, {detail: 0});
+      expect(reached).toHaveBeenCalledTimes(1);
+      document.removeEventListener('click', reached);
+    });
   });
 
   it('hides the pause control when reduced motion is requested', async () => {

@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import type {Locator, Page} from '@playwright/test';
 
 /**
  * Waits until the page and the purchase panel stop scrolling. The site uses
@@ -16,5 +16,22 @@ export async function waitForScrollToSettle(page: Page) {
       stable = position === last ? stable + 1 : 0;
       last = position;
     }
+  });
+}
+
+/**
+ * Waits until an element stops scrolling sideways (scroll snap may still be
+ * settling) and returns its final `scrollLeft`.
+ */
+export async function horizontalScrollWhenSettled(element: Locator): Promise<number> {
+  return element.evaluate(async (node) => {
+    let last = -1;
+    let stable = 0;
+    while (stable < 6) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      stable = node.scrollLeft === last ? stable + 1 : 0;
+      last = node.scrollLeft;
+    }
+    return last;
   });
 }

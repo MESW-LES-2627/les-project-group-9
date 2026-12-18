@@ -14,6 +14,16 @@ function activeSlide(page: Page) {
   return slideshow(page).getByRole('link', {name: /^View /});
 }
 
+/** The product the slideshow shows now. */
+async function activeHref(page: Page): Promise<string> {
+  const href = await activeSlide(page).getAttribute('href');
+  if (!href) throw new Error('The active slide has no link');
+  return href;
+}
+
+/** Longer than one autoplay step (5 s): checks that nothing advances. */
+const LONGER_THAN_ONE_SLIDE_MS = 5600;
+
 test.describe('homepage hero', () => {
   test.beforeEach(async ({page}) => {
     await page.goto('/');
@@ -28,24 +38,25 @@ test.describe('homepage hero', () => {
     ).toBeVisible();
     await expect(slideshow(page)).toBeVisible();
 
-    const first = await activeSlide(page).getAttribute('href');
-    expect(first).toBeTruthy();
+    const first = await activeHref(page);
 
     const pause = slideshow(page).getByRole('button', {name: 'Pause slideshow'});
     await expect(pause).toBeVisible();
     await expectTouchTarget(pause);
     await pause.click();
 
-    await expect(
-      slideshow(page).getByRole('button', {name: 'Play slideshow'}),
-    ).toBeVisible();
-    await page.waitForTimeout(5600);
-    await expect(activeSlide(page)).toHaveAttribute('href', first!);
+    const play = slideshow(page).getByRole('button', {name: 'Play slideshow'});
+    await expect(play).toBeVisible();
+    // Hover and focus inside also pause the slideshow, so both leave it first:
+    // only the Pause control can be what keeps it still.
+    await page.mouse.move(0, 0);
+    await play.evaluate((button) => (button as HTMLElement).blur());
+    // A real wait: proving that nothing happens takes the full autoplay step.
+    await page.waitForTimeout(LONGER_THAN_ONE_SLIDE_MS);
+    await expect(activeSlide(page)).toHaveAttribute('href', first);
 
-    await slideshow(page)
-      .getByRole('button', {name: 'Play slideshow'})
-      .click();
-    await expect(activeSlide(page)).not.toHaveAttribute('href', first!, {
+    await play.click();
+    await expect(activeSlide(page)).not.toHaveAttribute('href', first, {
       timeout: 8000,
     });
   });
@@ -58,16 +69,16 @@ test.describe('homepage hero', () => {
       await expectTouchTarget(button);
     }
 
-    const first = await activeSlide(page).getAttribute('href');
+    const first = await activeHref(page);
     const next = show.getByRole('button', {name: 'Next slide'});
     await next.focus();
     await page.keyboard.press('Enter');
-    await expect(activeSlide(page)).not.toHaveAttribute('href', first!);
+    await expect(activeSlide(page)).not.toHaveAttribute('href', first);
 
     const choose = show.getByRole('group', {name: 'Choose a slide'});
     await choose.getByRole('button').first().focus();
     await page.keyboard.press('Enter');
-    await expect(activeSlide(page)).toHaveAttribute('href', first!);
+    await expect(activeSlide(page)).toHaveAttribute('href', first);
 
     expect(await seriousViolations(page, ['[data-hero]'])).toEqual([]);
   });
@@ -92,7 +103,7 @@ test.describe('homepage hero on a phone', () => {
       await expectTouchTarget(button);
     }
 
-    const first = await activeSlide(page).getAttribute('href');
+    const first = await activeHref(page);
     await show.evaluate((element) => {
       const rect = element.getBoundingClientRect();
       const y = rect.top + rect.height / 2;
@@ -116,7 +127,14 @@ test.describe('homepage hero on a phone', () => {
       );
     });
 
-    await expect(activeSlide(page)).not.toHaveAttribute('href', first!);
+    await expect(activeSlide(page)).not.toHaveAttribute('href', first);
+
+    // A swipe fires no click, but Enter on the slide must still open it.
+    const swipedTo = await activeHref(page);
+    await activeSlide(page).focus();
+    await page.keyboard.press('Enter');
+    // The product page then adds the selected options to the query string.
+    await expect(page).toHaveURL(new RegExp(`${swipedTo}(\\?|$)`));
   });
 });
 
@@ -133,12 +151,12 @@ test.describe('homepage hero with reduced motion', () => {
     await expect(show.getByRole('button', {name: 'Pause slideshow'})).toHaveCount(0);
     await expect(show.getByRole('button', {name: 'Play slideshow'})).toHaveCount(0);
 
-    const first = await activeSlide(page).getAttribute('href');
-    await page.waitForTimeout(5600);
-    await expect(activeSlide(page)).toHaveAttribute('href', first!);
+    const first = await activeHref(page);
+    await page.waitForTimeout(LONGER_THAN_ONE_SLIDE_MS);
+    await expect(activeSlide(page)).toHaveAttribute('href', first);
 
     await show.getByRole('button', {name: 'Next slide'}).click();
-    await expect(activeSlide(page)).not.toHaveAttribute('href', first!);
+    await expect(activeSlide(page)).not.toHaveAttribute('href', first);
   });
 });
 

@@ -1,6 +1,7 @@
 import {expect, test} from '@playwright/test';
 import {seriousViolations} from './support/a11y';
 import {expectTouchTarget} from './support/layout';
+import {horizontalScrollWhenSettled} from './support/scroll';
 
 // US-080 landing refresh: editorial featured product showcase, collections
 // scroll rail and the hero scroll cue. Runs on any catalog; no product names
@@ -81,27 +82,28 @@ test.describe('landing page browsing', () => {
       element.scrollLeft = 0;
     });
     const box = await rail.boundingBox();
-    expect(box).not.toBeNull();
+    if (!box) throw new Error('The collections rail has no box');
 
-    await page.mouse.move(box!.x + box!.width - 20, box!.y + box!.height / 2);
+    // Half the way, at most 300px: a rail that only just overflows still counts.
+    const target = await rail.evaluate((element) =>
+      Math.min(300, (element.scrollWidth - element.clientWidth) / 2),
+    );
+    await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
     await expect
       .poll(() => rail.evaluate((element) => element.scrollLeft), {
         timeout: 3000,
       })
-      .toBeGreaterThan(300);
+      .toBeGreaterThan(target);
 
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await page.waitForTimeout(300);
-    const stopped = await rail.evaluate((element) => element.scrollLeft);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // Snap returns once auto-scroll stops; wait for it, then it must stay put.
+    const stopped = await horizontalScrollWhenSettled(rail);
     expect(stopped).toBeGreaterThan(0);
-    await page.waitForTimeout(400);
     expect(
-      Math.abs(
-        (await rail.evaluate((element) => element.scrollLeft)) - stopped,
-      ),
+      Math.abs((await horizontalScrollWhenSettled(rail)) - stopped),
     ).toBeLessThanOrEqual(1);
 
-    await page.mouse.move(box!.x + 20, box!.y + box!.height / 2);
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
     await expect
       .poll(() => rail.evaluate((element) => element.scrollLeft), {
         timeout: 3000,
@@ -124,8 +126,8 @@ test.describe('landing page browsing', () => {
       element.scrollLeft = 0;
     });
     const box = await rail.boundingBox();
-    expect(box).not.toBeNull();
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    if (!box) throw new Error('The collections rail has no box');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, 260);
     await expect
       .poll(() => rail.evaluate((element) => element.scrollLeft))
@@ -135,13 +137,13 @@ test.describe('landing page browsing', () => {
       element.scrollLeft = 0;
     });
     await page.mouse.move(
-      box!.x + box!.width * 0.75,
-      box!.y + box!.height / 2,
+      box.x + box.width * 0.75,
+      box.y + box.height / 2,
     );
     await page.mouse.down();
     await page.mouse.move(
-      box!.x + box!.width * 0.25,
-      box!.y + box!.height / 2,
+      box.x + box.width * 0.25,
+      box.y + box.height / 2,
       {steps: 8},
     );
     await page.mouse.up();

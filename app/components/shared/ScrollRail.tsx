@@ -161,11 +161,13 @@ export function ScrollRail({
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    // Any new press starts clean, so a drag that ended without a click never
+    // swallows the next tap.
+    suppressClick.current = false;
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
     stopAutoScroll();
     const rail = railRef.current;
     if (!rail) return;
-    suppressClick.current = false;
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -224,6 +226,9 @@ export function ScrollRail({
   const onClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (!suppressClick.current) return;
     suppressClick.current = false;
+    // A keyboard or assistive-technology click has no press (detail 0): it is
+    // never the click that ends a drag.
+    if (event.detail === 0) return;
     event.preventDefault();
     event.stopPropagation();
   };

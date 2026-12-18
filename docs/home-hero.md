@@ -61,8 +61,9 @@ The landing page also focuses on browsing the pieces:
   scrolls sideways while the mouse rests near its left or right edge (stopping when the mouse
   leaves, moves toward the centre, drags, wheels or the rail reaches that end; disabled under
   reduced motion), with a mouse wheel while it has room in that direction (at the ends the
-  wheel scrolls the page normally), by click-dragging with the mouse (suppressing accidental
-  link clicks), by touch swipe and by trackpad horizontal gestures. The buttons scroll by
+  wheel scrolls the page normally), by click-dragging with the mouse (the click that ends a
+  drag is blocked; keyboard and assistive-technology clicks, which have no press, never are,
+  and every new press clears the block), by touch swipe and by trackpad horizontal gestures. The buttons scroll by
   about a viewport, disable at the ends and use instant scrolling under reduced motion.
 - **Scroll cue**: the hero copy includes a small "Discover the edit" anchor to `#featured`;
   native smooth scrolling is used and reduced motion jumps instantly.
@@ -81,7 +82,9 @@ The landing page also focuses on browsing the pieces:
 - Pause/play is an explicit control; focus or hover pauses autoplay without losing progress;
   pressing play resumes even while the control keeps focus.
 - Touch swipes are horizontal (minimum 44px, ignored when vertical) and the carousel uses
-  `touch-action: pan-y`, so vertical page scrolling is never trapped.
+  `touch-action: pan-y`, so vertical page scrolling is never trapped. A click fired by the
+  swipe itself does not open the slide, but browsers often fire none, so a keyboard or
+  assistive-technology click (`detail` 0) is never blocked.
 - Animated properties are limited to transform and opacity; the page is never scrolled or
   locked by the hero.
 

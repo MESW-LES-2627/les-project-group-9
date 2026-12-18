@@ -372,9 +372,16 @@ function ZoomableImage({
   const [large, setLarge] = useState<'idle' | 'loading' | 'ready'>('idle');
   const [dismissed, setDismissed] = useState(false);
   const frame = useRef<number | null>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const mounted = useRef(true);
   const largeSrc = cdnImageUrl(image.url, 2000);
+
+  const endHover = useCallback(() => {
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    setHover(null);
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -410,6 +417,36 @@ function ZoomableImage({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [hover]);
+
+  // The browser sends no pointerleave when the pointer goes straight out of
+  // the window or another app takes over (Alt+Tab, a screenshot tool), which
+  // left the image magnified. While zoomed, any of these ends the hover too.
+  const hovering = hover !== null;
+  useEffect(() => {
+    if (!hovering) return;
+    const onPageMove = (event: PointerEvent) => {
+      const area = areaRef.current;
+      if (area && event.target instanceof Node && !area.contains(event.target)) {
+        endHover();
+      }
+    };
+    const onPageOut = (event: MouseEvent) => {
+      if (event.relatedTarget === null) endHover();
+    };
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') endHover();
+    };
+    document.addEventListener('pointermove', onPageMove);
+    document.addEventListener('mouseout', onPageOut);
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('blur', endHover);
+    return () => {
+      document.removeEventListener('pointermove', onPageMove);
+      document.removeEventListener('mouseout', onPageOut);
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('blur', endHover);
+    };
+  }, [hovering, endHover]);
 
   const canHoverZoom = (event: React.PointerEvent) =>
     event.pointerType === 'mouse' && mediaMatches(MEDIA.finePointer);
@@ -447,10 +484,8 @@ function ZoomableImage({
       onPointerMove={(event) => {
         if (canHoverZoom(event)) track(event);
       }}
-      onPointerLeave={() => {
-        if (frame.current) cancelAnimationFrame(frame.current);
-        setHover(null);
-      }}
+      onPointerLeave={endHover}
+      ref={areaRef}
       className="group relative block h-full w-full cursor-zoom-in"
       data-zoom={zoomShown ? 'on' : 'off'}
     >
