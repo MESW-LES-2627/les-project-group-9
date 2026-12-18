@@ -8,6 +8,7 @@ type Hooks = {
 };
 const plugin = (env: Record<string, string | undefined>) => reviewsFixture(env) as unknown as Hooks;
 const LOADER = 'C:\\shop\\app\\lib\\ratings\\product-reviews.server.ts';
+const FEEDBACK_STORE = 'C:\\shop\\app\\lib\\feedback\\feedback-store.server.ts';
 
 describe('reviewsFixture (US-061 E2E reviews)', () => {
   it('replaces nothing unless the flag is exactly 1', () => {
@@ -23,6 +24,19 @@ describe('reviewsFixture (US-061 E2E reviews)', () => {
     expect(resolveId?.('./admin-client.server')).toBeNull();
   });
 
+  it('with the flag, replaces only the Admin client of the feedback store (US-063)', () => {
+    const {resolveId} = plugin({[REVIEWS_FIXTURE_FLAG]: '1'});
+    expect(resolveId?.('../ratings/admin-client.server', FEEDBACK_STORE)).toMatch(
+      /feedback-admin-client\.ts$/,
+    );
+    expect(resolveId?.('~/lib/ratings/private-entry.server', FEEDBACK_STORE)).toBeNull();
+    // The shared create helper and the US-074 messages keep the real client.
+    expect(resolveId?.('./admin-client.server', 'C:\\shop\\app\\lib\\ratings\\private-entry.server.ts')).toBeNull();
+    expect(
+      resolveId?.('~/lib/ratings/admin-client.server', 'C:\\shop\\app\\lib\\support\\message-store.server.ts'),
+    ).toBeNull();
+  });
+
   it('stops a normal build that contains a fixture module', () => {
     const error = vi.fn((message: string): never => {
       throw new Error(message);
@@ -34,6 +48,9 @@ describe('reviewsFixture (US-061 E2E reviews)', () => {
     expect(() => build([LOADER, 'C:\\shop\\tests\\e2e\\fixtures\\reviews-data.ts'])).toThrow(
       'E2E fixture in a production bundle',
     );
+    expect(() =>
+      build([FEEDBACK_STORE, 'C:\\shop\\tests\\e2e\\fixtures\\feedback-admin-client.ts']),
+    ).toThrow('E2E fixture in a production bundle');
   });
 
   it('refuses to run in a deployment', () => {

@@ -6,6 +6,7 @@ import {meta as blogsMeta} from '../../app/routes/blogs._index';
 import {meta as cartMeta} from '../../app/routes/cart';
 import {meta as allPiecesMeta} from '../../app/routes/collections.all';
 import {meta as favoritesMeta} from '../../app/routes/favorites';
+import {meta as feedbackMeta} from '../../app/routes/feedback';
 import {meta as fittingRoomMeta} from '../../app/routes/fitting-room';
 import {meta as productMeta} from '../../app/routes/products.$handle';
 import {meta as searchMeta} from '../../app/routes/search';
@@ -49,6 +50,11 @@ const PAGES: Array<[string, MetaFunction, Record<LocaleCode, string>]> = [
     {en: 'All pieces', pt: 'Todas as peças', fr: 'Toutes les pièces'},
   ],
   ['favorites', favoritesMeta, {en: 'Favorites', pt: 'Favoritos', fr: 'Favoris'}],
+  [
+    'feedback',
+    feedbackMeta,
+    {en: 'Share your feedback', pt: 'Partilhe a sua opinião', fr: 'Votre avis sur la boutique'},
+  ],
   [
     'fitting-room',
     fittingRoomMeta,

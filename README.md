@@ -27,6 +27,8 @@ code offers:
   which shoppers sort and filter by stars
 - A **3D product viewer** for products with a 3D model in Shopify, falling back to the
   image gallery (US-011, US-013)
+- A **feedback** page (`/feedback`, linked from the footer) where shoppers send feedback
+  about the store, read and triaged by the team in the Shopify admin (US-063)
 - A **Trending** page (`/trending`) showing the editorial `trending` collection managed in
   Shopify (US-076)
 - The **Journal** blog (US-044), with articles kept in `content/blog/journal/` and synced
@@ -123,7 +125,7 @@ app/
                           recommendation, ratings, try-on, search filters, i18n,
                           blog, care, safe HTML, session, Hydrogen context
   graphql/customer-account/  Customer Account API documents
-  graphql/admin/          Admin API documents (ratings and reviews server-side; blog and care scripts)
+  graphql/admin/          Admin API documents (ratings, reviews, messages and feedback server-side; blog and care scripts)
   styles/tailwind.css     Theme tokens
 tests/unit|components|e2e
 tests/staging             Opt-in checks against a real store (not in CI)
@@ -174,6 +176,7 @@ See [docs/testing.md](docs/testing.md).
 | [docs/blog.md](docs/blog.md) | Blog pages, article layout blocks, Journal articles, images and the sync scripts (US-044) |
 | [docs/care.md](docs/care.md) | Product care instructions, the Shopify care model, approval workflow and `care:sync` (US-077) |
 | [docs/demo-reviews.md](docs/demo-reviews.md) | Demo reviews: content, order of the steps, seed, removal and the `submitted_at` field |
+| [docs/feedback.md](docs/feedback.md) | Store feedback (US-063): the form, abuse and privacy controls, the `store_feedback` definition to create by hand, team triage and tests |
 | [docs/chatbot.md](docs/chatbot.md) | Chatbot (US-072 to US-074): retrieval, store policies, messages to the team and their Shopify setup, Gemini grounding and env setup, API contract, fallback and tests |
 | [docs/design.md](docs/design.md) | Domain model and design decisions |
 | [docs/dod.md](docs/dod.md) | Definition of Done |

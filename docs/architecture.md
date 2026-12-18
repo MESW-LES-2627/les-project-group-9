@@ -102,6 +102,7 @@ Request
 | Customer | `account` (layout), `account._index`, `account.profile`, `account.addresses`, `account.orders._index`, `account.orders.$id`, `account.$`, `account_.login`, `account_.authorize`, `account_.logout` |
 | Personal | `favorites`, `fitting-room` |
 | Language | `locale` (POST only: sets the language cookie and redirects back) |
+| Feedback | `feedback` (page and form action, US-063) |
 | JSON API | `api.profile`, `api.profile.favorites`, `api.profile.fitting-room`, `api.profile.preferences`, `api.profile.preferences.export` (GET, JSON download, US-071), `api.recommendations`, `api.chat` (POST only, chatbot, US-072 and US-073), `api.support-messages` (POST only, message to the team, US-074), `api.order-ratings` (POST only, US-058), `api.rating-comments` (POST only, US-059) |
 | Content | `pages.$handle`, `policies._index`, `policies.$handle`, `blogs._index`, `blogs.$blogHandle._index`, `blogs.$blogHandle.$articleHandle` |
 | SEO | `[robots.txt]`, `[sitemap.xml]`, `sitemap.$type.$page[.xml]` |
@@ -654,6 +655,19 @@ gets no answer, can send a message: `POST /api/support-messages` validates it
 through the Admin client shared with the ratings (`message-store.server.ts`, US-074).
 See [chatbot.md](chatbot.md), including the Shopify setup.
 
+## Store feedback (US-063)
+
+`/feedback` (`app/routes/feedback.tsx`), linked from the footer on every page, lets a shopper
+send feedback about the store: a message and an optional email. The page posts a plain form
+to its own action, so it works without JavaScript. The action checks the origin, the size
+(16 KB), a honeypot, `parseFeedback()` (`app/lib/feedback/feedback.ts`, also run by the form)
+and a cooldown of five sends per hour kept in the session cookie. It then saves a private
+`store_feedback` metaobject through the ratings Admin client (`feedback-store.server.ts` →
+`createPrivateEntry()` in `app/lib/ratings/private-entry.server.ts`, shared with the US-074
+messages) and redirects (303) to the page, which shows a one-time confirmation. Only error
+codes are logged. The team reads and triages entries in the Shopify admin. See
+[feedback.md](feedback.md), including the definition to create by hand.
+
 ## Trending page (US-076)
 
 `/trending` (`app/routes/trending.tsx`) shows the store's **editorial** Trending selection:
@@ -784,7 +798,8 @@ repository; the decision below is the reference.
   [Rating comments and product reviews](#rating-comments-and-product-reviews-us-059-us-060).
   Sorting and filtering are in [Sort and filter reviews](#sort-and-filter-reviews-us-061).
   Still out of scope: a moderation screen in the app (US-062;
-  comments are reviewed in the Shopify admin for now), store feedback (US-063). No
+  comments are reviewed in the Shopify admin for now). Store feedback (US-063) is separate:
+  see [Store feedback](#store-feedback-us-063). No
   `reviews.rating`/`reviews.rating_count` metafields are written.
 
 ### Delivery predicate
@@ -1273,6 +1288,7 @@ See [testing.md](testing.md). In short:
 | Add a test | Unit: `tests/unit/<module>.test.ts`. Component: `tests/components/<group>/<Component>.test.tsx`. E2E: `tests/e2e/<flow>.spec.ts`. See [testing.md](testing.md). |
 | Add an environment variable | `.env.example` (no real secrets), `env.d.ts` if it needs typing (`interface Env`, as for `PRIVATE_ADMIN_API_TOKEN`), and the Oxygen environment. |
 | Change the chatbot | Which source answers: `app/lib/chat/intent.ts`; policy excerpts: `store-info.ts`; message to the team and promised reply time: `app/lib/support/message.ts`, `routes/api.support-messages.tsx`; stopwords: `question.ts`; ranking and answer validation: `answer.ts`; retrieval: `retrieval.server.ts`; Gemini prompt/config/API: `prompt.ts`, `llm.server.ts`; endpoint: `routes/api.chat.tsx`; UI: `components/chat/`; strings: `chat.*`, `support.*`. Env: `CHAT_LLM_PROVIDER`, `CHAT_LLM_API_KEY`, `CHAT_LLM_MODEL`. See [chatbot.md](chatbot.md). |
+| Change the store feedback form | Rules, limits and cooldown: `app/lib/feedback/feedback.ts`; saved fields: `feedback-store.server.ts` (and the `store_feedback` definition in the admin); action and page: `routes/feedback.tsx`; UI: `components/feedback/`; footer link: `Footer.tsx`; strings: `feedback.*`. See [feedback.md](feedback.md). |
 
 ## Known issues
 

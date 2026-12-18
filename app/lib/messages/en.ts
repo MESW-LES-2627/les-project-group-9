@@ -58,6 +58,7 @@ export const en = {
   'footer.discover': 'Discover',
   'footer.journal': 'Journal',
   'footer.information': 'Information',
+  'footer.feedback': 'Send feedback',
   'footer.newsletterTitle': 'Stories in your inbox',
   'footer.newsletterText': 'News, style guides and early access.',
   'footer.email': 'Email address',
@@ -147,6 +148,42 @@ export const en = {
     'Your message can have at most {max} characters.',
   'support.error.failed':
     'Your message was not sent. Please try again in a moment.',
+
+  'feedback.eyebrow': 'Help us improve',
+  'feedback.title': 'Share your feedback',
+  'feedback.intro':
+    'Tell us what you enjoy about the store and what we could do better. Our team reads every message.',
+  'feedback.formTitle': 'Feedback form',
+  'feedback.message': 'Your feedback',
+  'feedback.counter': {
+    one: '{count} of {max} characters',
+    other: '{count} of {max} characters',
+  },
+  'feedback.email': 'Email (optional)',
+  'feedback.emailHelp': 'Only if you would like a reply.',
+  'feedback.honeypot': 'Leave this field empty',
+  'feedback.privacy':
+    'We read every message to improve the store. Add your email only if you would like a reply; we use it just to answer this feedback.',
+  'feedback.send': 'Send feedback',
+  'feedback.sending': 'Sending…',
+  'feedback.sentTitle': 'Thank you for your feedback',
+  'feedback.sentText': 'Our team has received it.',
+  'feedback.sendMore': 'Send more feedback',
+  'feedback.error.invalid_payload':
+    'Your feedback could not be read. Please try again.',
+  'feedback.error.empty_message': 'Write your feedback before sending it.',
+  'feedback.error.message_too_long':
+    'Your feedback can have at most {max} characters.',
+  'feedback.error.invalid_email':
+    'Check your email address, or leave it empty.',
+  'feedback.error.cross_origin':
+    'Your feedback was not sent. Reload the page and try again.',
+  'feedback.error.method_not_allowed':
+    'Your feedback was not sent. Reload the page and try again.',
+  'feedback.error.too_many_requests':
+    'You have sent a lot of feedback in a short time. Please try again later.',
+  'feedback.error.unavailable':
+    'Your feedback was not sent. Please try again in a moment.',
 
   // Cart (shared layout)
   'cart.loading': 'Loading cart',

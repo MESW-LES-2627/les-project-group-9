@@ -49,6 +49,7 @@ export const fr: Messages = {
   'footer.discover': 'Découvrir',
   'footer.journal': 'Journal',
   'footer.information': 'Informations',
+  'footer.feedback': 'Donner votre avis',
   'footer.newsletterTitle': 'Nos histoires dans votre boîte mail',
   'footer.newsletterText':
     'Nouveautés, conseils de style et accès en avant-première.',
@@ -144,6 +145,42 @@ export const fr: Messages = {
     'Votre message peut contenir au maximum {max} caractères.',
   'support.error.failed':
     'Votre message n’a pas été envoyé. Réessayez dans un instant.',
+
+  'feedback.eyebrow': 'Aidez-nous à progresser',
+  'feedback.title': 'Votre avis sur la boutique',
+  'feedback.intro':
+    'Dites-nous ce que vous aimez dans la boutique et ce que nous pourrions améliorer. Notre équipe lit chaque message.',
+  'feedback.formTitle': 'Formulaire d’avis',
+  'feedback.message': 'Votre avis',
+  'feedback.counter': {
+    one: '{count} caractère sur {max}',
+    other: '{count} caractères sur {max}',
+  },
+  'feedback.email': 'E-mail (facultatif)',
+  'feedback.emailHelp': 'Seulement si vous souhaitez une réponse.',
+  'feedback.honeypot': 'Laissez ce champ vide',
+  'feedback.privacy':
+    'Nous lisons chaque message pour améliorer la boutique. Indiquez votre e-mail seulement si vous souhaitez une réponse. Nous l’utilisons uniquement pour répondre à cet avis.',
+  'feedback.send': 'Envoyer mon avis',
+  'feedback.sending': 'Envoi en cours…',
+  'feedback.sentTitle': 'Merci pour votre avis',
+  'feedback.sentText': 'Notre équipe l’a bien reçu.',
+  'feedback.sendMore': 'Envoyer un autre avis',
+  'feedback.error.invalid_payload':
+    'Votre avis n’a pas pu être lu. Réessayez.',
+  'feedback.error.empty_message': 'Écrivez votre avis avant de l’envoyer.',
+  'feedback.error.message_too_long':
+    'Votre avis peut contenir au maximum {max} caractères.',
+  'feedback.error.invalid_email':
+    'Vérifiez votre adresse e-mail ou laissez le champ vide.',
+  'feedback.error.cross_origin':
+    'Votre avis n’a pas été envoyé. Rechargez la page et réessayez.',
+  'feedback.error.method_not_allowed':
+    'Votre avis n’a pas été envoyé. Rechargez la page et réessayez.',
+  'feedback.error.too_many_requests':
+    'Vous avez envoyé beaucoup d’avis en peu de temps. Réessayez plus tard.',
+  'feedback.error.unavailable':
+    'Votre avis n’a pas été envoyé. Réessayez dans un instant.',
 
   // Cart (shared layout)
   'cart.loading': 'Chargement du panier',
